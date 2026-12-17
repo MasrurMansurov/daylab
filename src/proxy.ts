@@ -29,6 +29,10 @@ export const config = {
     //    (config must be static literals: the Supabase session cookie, whole or chunked)
     { source: "/(en|ru)/:path*", has: [{ type: "cookie", key: "sb-oypfnyzhyyyrinxwtagz-auth-token" }] },
     { source: "/(en|ru)/:path*", has: [{ type: "cookie", key: "sb-oypfnyzhyyyrinxwtagz-auth-token.0" }] },
+    //    the same for the local Supabase the end-to-end tests use (127.0.0.1 → "sb-127-…");
+    //    a production visitor never has this cookie
+    { source: "/(en|ru)/:path*", has: [{ type: "cookie", key: "sb-127-auth-token" }] },
+    { source: "/(en|ru)/:path*", has: [{ type: "cookie", key: "sb-127-auth-token.0" }] },
     // 4. /en/u/Demo → /en/u/demo (only URLs with a capital letter reach the proxy; the rest stay on the CDN)
     "/(en|ru)/u/:username([^/]*[A-Z][^/]*)",
     // 5. auth errors that Supabase appends to the Site URL (?error=…)
