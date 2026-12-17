@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import type { Habit } from "@/lib/data"
 import { ConfettiBurst } from "@/components/confetti-burst"
+import { useEarlyTap } from "@/components/early-tap"
 import { Link } from "@/components/link"
 import { Notice } from "@/components/notice"
 import { formatDay } from "@/i18n"
@@ -119,6 +120,10 @@ export function HabitCard({
   // bumped on every check-in → replays the pop + confetti
   const [bursts, setBursts] = useState(0)
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  // a tap before the page came alive (slow phone) still opens what was tapped
+  useEarlyTap(`note:${habit.id}`, () => setNoteOpen(true))
+  useEarlyTap(`menu:${habit.id}`, () => setMenuOpen(true))
   const [pending, startTransition] = useTransition()
 
   const run = (action: () => Promise<{ ok: boolean; error?: string }>, success: string) =>
@@ -266,15 +271,16 @@ export function HabitCard({
             title={todayNote ?? t.notes.add}
             // on a phone it's in the "…" menu: three 44px buttons would leave the name ~40px
             className={cn("max-sm:hidden", todayNote ? color.text : "text-muted-foreground")}
+            data-early-tap={`note:${habit.id}`}
             onClick={() => setNoteOpen(true)}
           >
             {todayNote ? <StickyNoteIcon /> : <MessageSquarePlusIcon />}
           </Button>
         )}
         {dragHandle}
-        <DropdownMenu>
+        <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
           <DropdownMenuTrigger
-            render={<Button variant="ghost" size="icon-sm" aria-label={t.habit.actions} disabled={pending} />}
+            render={<Button variant="ghost" size="icon-sm" aria-label={t.habit.actions} disabled={pending} data-early-tap={`menu:${habit.id}`} />}
           >
             <MoreHorizontalIcon />
           </DropdownMenuTrigger>

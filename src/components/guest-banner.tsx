@@ -1,30 +1,24 @@
 "use client"
 
-import dynamic from "next/dynamic"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import { HourglassIcon } from "lucide-react"
 
+import { lazyDialog, OnceOpened, useIdlePreload } from "@/components/lazy-dialog"
 import { Notice } from "@/components/notice"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/i18n/client"
 
 // The sign-up form (zod, react-hook-form) loads when the browser is idle, not with
 // the page: a guest's first look at the demo shouldn't wait for it.
-const loadDialog = () => import("./guest-save-dialog")
-const GuestSaveDialog = dynamic(() => loadDialog().then((m) => m.GuestSaveDialog), { ssr: false })
+const saveDialog = lazyDialog(() => import("./guest-save-dialog").then((m) => m.GuestSaveDialog))
+const GuestSaveDialog = saveDialog.Lazy
 
 /** Shown to demo guests on every app page: the data is temporary — save it as an account. */
 export function GuestBanner() {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
-  const [opened, setOpened] = useState(false)
-  if (open && !opened) setOpened(true)
-  useEffect(() => {
-    if (!("requestIdleCallback" in window)) return void setTimeout(loadDialog, 1500)
-    const id = requestIdleCallback(() => void loadDialog(), { timeout: 4000 })
-    return () => cancelIdleCallback(id)
-  }, [])
+  useIdlePreload(saveDialog)
 
   return (
     <>
@@ -42,7 +36,9 @@ export function GuestBanner() {
       >
         {t.demo.bannerHint}
       </Notice>
-      {opened && <GuestSaveDialog open={open} onOpenChange={setOpen} />}
+      <OnceOpened open={open}>
+        <GuestSaveDialog open={open} onOpenChange={setOpen} />
+      </OnceOpened>
     </>
   )
 }

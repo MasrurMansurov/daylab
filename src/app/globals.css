@@ -419,3 +419,12 @@ body:has([data-tabbar]) {
 :root[data-character="off"] .day-character-fallback {
   display: inline-block;
 }
+
+/*
+ * A tap that landed before the page came alive (early-tap.tsx): the button looks
+ * pressed until the app catches up and opens what was tapped.
+ */
+[data-early-tapped] {
+  opacity: 0.6;
+  cursor: progress;
+}

@@ -7,6 +7,7 @@ import { Martian_Mono, Onest, Unbounded } from "next/font/google"
 import { notFound } from "next/navigation"
 
 import { CharacterPref } from "@/components/character-pref"
+import { EARLY_TAP_SCRIPT } from "@/lib/early-tap-script"
 import { ThemeProvider } from "@/components/theme-provider"
 import { AttributionCapture } from "@/components/attribution"
 import { DayRollover } from "@/components/day-rollover"
@@ -80,6 +81,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
           }}
         />
         <CharacterPref />
+        {/* a tap before the page comes alive is remembered, not lost (see early-tap.tsx) */}
+        <script dangerouslySetInnerHTML={{ __html: EARLY_TAP_SCRIPT }} />
         {/* WCAG 2.4.1: the first Tab jumps past the header straight to the page */}
         <a
           href="#main"

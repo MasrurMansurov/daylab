@@ -1,6 +1,7 @@
 "use client"
 
 import { DayCharacter } from "@/components/day-character"
+import { useEarlyTap } from "@/components/early-tap"
 import {
   BellRingIcon,
   ChevronRightIcon,
@@ -92,6 +93,8 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
   const [createOpen, setCreateOpen] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
   usePreloadDialogs()
+  useEarlyTap("new-habit", () => setCreateOpen(true))
+  useEarlyTap("share", () => setShareOpen(true))
 
   // celebrate achievements unlocked by a check-in (the server re-renders with new stats)
   const previous = useRef(achievements)
@@ -401,11 +404,11 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
         </div>
         <div className="flex gap-2">
           {habits.length > 0 && (
-            <Button variant="outline" onClick={() => setShareOpen(true)}>
+            <Button variant="outline" data-early-tap="share" onClick={() => setShareOpen(true)}>
               <Share2Icon aria-hidden /> <span className="max-sm:sr-only">{t.share.button}</span>
             </Button>
           )}
-          <Button onClick={() => setCreateOpen(true)}>
+          <Button data-early-tap="new-habit" onClick={() => setCreateOpen(true)}>
             <PlusIcon /> {t.dashboard.newHabit}
           </Button>
         </div>
@@ -444,7 +447,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
             </div>
             <HabitTemplates />
             <div>
-              <Button variant="outline" onClick={() => setCreateOpen(true)}>
+              <Button variant="outline" data-early-tap="new-habit" onClick={() => setCreateOpen(true)}>
                 <PlusIcon /> {t.templates.orOwn}
               </Button>
             </div>

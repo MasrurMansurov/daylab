@@ -1304,6 +1304,15 @@ export const en = {
     text: "This page doesn't exist or the profile is private.",
     backHome: "Back home",
   },
+  lazyDialog: {
+    loading: "Opening…",
+    offlineTitle: "No connection",
+    offlineText: "This window needs the internet the first time it opens. Check-ins still work offline.",
+    failedTitle: "This window didn't load",
+    failedText: `${BRAND_NAME} may have just been updated. Reload the page to get the new version. Your check-ins are safe.`,
+    retry: "Try again",
+    reload: "Reload the page",
+  },
   errorPage: {
     title: "This page didn't load",
     text: "Something went wrong on our side. Your check-ins are safe. Try again in a moment.",
