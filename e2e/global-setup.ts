@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs"
-
 import { createClient } from "@supabase/supabase-js"
+
+import { e2eSupabase } from "./local-db"
 
 /**
  * Before every run: put the shared "tester" account back to a clean state.
@@ -23,25 +23,9 @@ const DEMO_DAILY = "Learn TypeScript"
 /** the tests run in this time zone (playwright.config.ts) */
 const TIME_ZONE = "Asia/Dushanbe"
 
-function env(name: string): string | undefined {
-  if (process.env[name]) return process.env[name]
-  try {
-    const line = readFileSync(".env.local", "utf8")
-      .split("\n")
-      .find((l) => l.startsWith(`${name}=`))
-    return line?.slice(name.length + 1).trim().replace(/^["']|["']$/g, "")
-  } catch {
-    return undefined
-  }
-}
-
 export default async function globalSetup() {
-  const url = env("NEXT_PUBLIC_SUPABASE_URL")
-  const key = env("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY")
-  if (!url || !key) {
-    console.warn("[e2e setup] Supabase env not found — the tester account is not reset")
-    return
-  }
+  // first, before any query: stops unless the database is the local one (e2e/local-db.ts)
+  const { url, key } = e2eSupabase()
   const supabase = createClient(url, key, { auth: { persistSession: false } })
   const { data, error } = await supabase.auth.signInWithPassword(TESTER)
   if (error || !data.user) throw new Error(`[e2e setup] tester sign-in failed: ${error?.message}`)

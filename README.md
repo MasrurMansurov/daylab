@@ -271,13 +271,13 @@ Security is enforced in Postgres, not in the UI:
 ## Testing & CI
 
 - **190 unit tests** (Vitest) for the pure logic: streaks, freezes, repairs, vacation bridges, comebacks, insights (including the no-pattern simulations), the feeling comparison, fresh starts, the open challenge, the Lab analysis (calibrated on simulated seasons) and its push copy, weekly review, duo streaks, ranks, share summaries, year in review, attribution, the offline queue, CSV — plus TS ↔ SQL parity of the streak rules and of every list the database checks (badges, profile presets, rewards, growth events).
-- **118 end-to-end runs** (Playwright) against a real build — two-user pacts and high fives, the open challenge, data isolation, offline check-ins, the notification check-in endpoint, vacation mode, invite links, the no-sign-up demo, accessibility (axe, WCAG 2.2 AA, both themes) and a 320px phone layout check on every page. The same suite runs against production with `E2E_BASE_URL`.
+- **118 end-to-end runs** (Playwright) against a real build — two-user pacts and high fives, the open challenge, data isolation, offline check-ins, the notification check-in endpoint, vacation mode, invite links, the no-sign-up demo, accessibility (axe, WCAG 2.2 AA, both themes) and a 320px phone layout check on every page. The suite changes data, so it runs only against a local Supabase and stops at once if pointed at anything else (`e2e/local-db.ts`).
 - **GitHub Actions** runs lint, typecheck, unit tests and a production build on every push.
 
 ```bash
 npm test                 # unit tests
-npm run e2e              # builds the app and runs Playwright on :3100
-E2E_BASE_URL=https://streakly-pied-six.vercel.app npm run e2e   # against production
+# end-to-end, against a local Supabase only (needs Docker)
+E2E_SUPABASE_URL=http://127.0.0.1:54321 E2E_SUPABASE_KEY=<local anon key> npm run e2e   # builds and runs on :3200
 npm run typecheck && npm run lint && npm run build
 ```
 

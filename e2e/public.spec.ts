@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test"
 
+import { e2eSupabase } from "./local-db"
+
 test("landing page: try the live card, then go to sign-up", async ({ page }) => {
   await page.goto("/")
   await expect(page.getByRole("heading", { level: 1 })).toContainText("The habit tracker that forgives")
@@ -81,7 +83,7 @@ test("service worker and reminder function are reachable", async ({ request }) =
   expect(sw.status()).toBe(200)
   expect(await sw.text()).toContain('addEventListener("push"')
   // the function must refuse calls without the cron token / a user JWT
-  const res = await request.post("https://oypfnyzhyyyrinxwtagz.supabase.co/functions/v1/send-reminders", {
+  const res = await request.post(`${e2eSupabase().url}/functions/v1/send-reminders`, {
     data: { action: "send" },
   })
   expect(res.status()).toBe(401)

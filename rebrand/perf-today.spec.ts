@@ -1,7 +1,10 @@
 import { expect, test, type Browser } from "@playwright/test"
 
 // Today (dashboard) timing, signed in as the demo account, each run with a cold browser cache.
-// Read-only: it never taps a cell. Against the live site: PERF_URL=https://… (default: local build).
+// Read-only: it signs in once and opens Today, it never taps anything. Checked on the live site
+// (2026-12-17, counts before/after): no guests, habits, check-ins, moods, analytics events or
+// attribution rows; the only new row is the demo's sign-in session.
+// Against the live site: PERF_URL=https://… (default: local build).
 // Run: npx playwright test -c rebrand/playwright.config.ts perf-today
 const BASE = process.env.PERF_URL ?? "http://localhost:3100"
 const RUNS = Number(process.env.PERF_RUNS ?? 4)
