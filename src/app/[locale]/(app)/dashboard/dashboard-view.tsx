@@ -55,6 +55,7 @@ import { bridgesFor, completionRate, daysBetween, habitStreak, isDueToday } from
 import { asPauseReason, type PauseReason } from "@/lib/pause"
 
 import { HabitCard } from "./habit-card"
+import { AccountNotice } from "./account-notice"
 import { HabitFormDialog, OnceOpened, ShareDialog, usePreloadDialogs } from "./lazy-dialogs"
 import { SortableHabits } from "./sortable-habits"
 
@@ -413,6 +414,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
           </Button>
         </div>
       </div>
+      <AccountNotice />
       <OnceOpened open={shareOpen}>
         <ShareDialog open={shareOpen} onOpenChange={setShareOpen} />
       </OnceOpened>

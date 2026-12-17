@@ -37,5 +37,7 @@ export const config = {
     "/(en|ru)/u/:username([^/]*[A-Z][^/]*)",
     // 5. auth errors that Supabase appends to the Site URL (?error=…)
     { source: "/(en|ru)", has: [{ type: "query", key: "error" }] },
+    // 6. an email link that fell back to the Site URL (?code=…) → /auth/callback
+    { source: "/(en|ru)", has: [{ type: "query", key: "code" }] },
   ],
 }

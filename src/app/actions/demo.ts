@@ -1,12 +1,13 @@
 "use server"
 
 import { refresh } from "next/cache"
-import { cookies } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { z } from "zod"
 
 import { getActionLocale, getActionT, localeRedirect } from "@/i18n/server"
 import { getCurrentUser } from "@/lib/data"
 import { DEFAULT_TIMEZONE, isValidTimezone, logicalToday, parseDayStart, TIMEZONE_COOKIE } from "@/lib/dates"
+import { authErrorKey } from "@/lib/auth-errors"
 import { normalizeDemoSource, type DemoSource } from "@/lib/demo-source"
 import { pwnedCount } from "@/lib/pwned"
 import { createClient } from "@/lib/supabase/server"
@@ -37,8 +38,23 @@ export async function startDemo(source?: DemoSource): Promise<ActionResult> {
 
 const convertSchema = authSchema.extend({ keepSamples: z.boolean() })
 
-/** Turn the guest into an account: everything done in the demo stays; sample habits optionally go. */
-export async function convertGuest(input: z.infer<typeof convertSchema>): Promise<ActionResult> {
+/** Where the confirmation link lands: back in the app, which says the progress is saved. */
+async function savedUrl() {
+  const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? ""
+  return `${origin}/auth/callback?next=${encodeURIComponent(`/${await getActionLocale()}/dashboard?account=saved`)}`
+}
+
+/**
+ * Turn the guest into an account: everything done in the demo stays; sample habits optionally go.
+ *
+ * It's the same user throughout, so nothing moves. With "Confirm email" off the email and
+ * password apply at once. With it on, Supabase keeps the address as `new_email` and sends a
+ * link; the password is set now (checked locally with GoTrue v2.199, production's version),
+ * and until the link is opened the user is still a guest: the demo keeps working and the data
+ * waits (the nightly cleanup removes guests only after 7 days). The link signs the person in
+ * through /auth/callback and lands on Today with "your progress is saved".
+ */
+export async function convertGuest(input: z.infer<typeof convertSchema>): Promise<ActionResult & { pending?: boolean }> {
   const { t } = await getActionT()
   const parsed = convertSchema.safeParse(input)
   if (!parsed.success) return { ok: false, error: t.auth.invalidCredentials }
@@ -47,10 +63,14 @@ export async function convertGuest(input: z.infer<typeof convertSchema>): Promis
   if (((await pwnedCount(parsed.data.password)) ?? 0) > 0) return { ok: false, error: t.auth.pwnedPassword }
 
   const supabase = await createClient()
-  const { data, error } = await supabase.auth.updateUser({ email: parsed.data.email, password: parsed.data.password })
+  const { data, error } = await supabase.auth.updateUser(
+    { email: parsed.data.email, password: parsed.data.password },
+    { emailRedirectTo: await savedUrl() }
+  )
   if (error) {
-    const taken = error.code === "email_exists" || error.code === "user_already_exists"
-    return { ok: false, error: taken ? t.demo.emailTaken : error.message }
+    const key = authErrorKey(error.code, error.status)
+    if (key === "unknown") console.error("convertGuest", error.code, error.status, error.message)
+    return { ok: false, error: key === "userExists" ? t.demo.emailTaken : t.auth.errors[key] }
   }
 
   if (!parsed.data.keepSamples) {
@@ -62,8 +82,23 @@ export async function convertGuest(input: z.infer<typeof convertSchema>): Promis
   await supabase.from("events").insert({ name: "demo_converted", props: { kept: parsed.data.keepSamples } })
 
   // the email needs confirming first (when "Confirm email" is on in Supabase)
-  if (data.user?.new_email && !data.user.email) return { ok: true, message: t.demo.confirmEmail(parsed.data.email) }
+  if (data.user?.new_email && !data.user.email) return { ok: true, message: t.demo.confirmEmail(parsed.data.email), pending: true }
   await supabase.auth.refreshSession() // a fresh token without is_anonymous
   refresh()
   return { ok: true, message: t.demo.saved }
+}
+
+/** The guest's confirmation email, again (only the newest link works afterwards). */
+export async function resendGuestConfirmation(email: string): Promise<ActionResult> {
+  const { t } = await getActionT()
+  const user = await getCurrentUser()
+  if (!user?.isGuest) return { ok: false, error: t.validation.notSignedIn }
+  const parsed = authSchema.shape.email.safeParse(email)
+  if (!parsed.success) return { ok: false, error: t.auth.invalidCredentials }
+  const supabase = await createClient()
+  // asking for the address change again sends a fresh link (Supabase's resend({ type:
+  // "email_change" }) answers "ok" for a guest but sends nothing: the address isn't theirs yet)
+  const { error } = await supabase.auth.updateUser({ email: parsed.data }, { emailRedirectTo: await savedUrl() })
+  if (error) return { ok: false, error: t.auth.errors[authErrorKey(error.code, error.status)] }
+  return { ok: true, message: t.auth.resent }
 }

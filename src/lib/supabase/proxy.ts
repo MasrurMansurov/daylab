@@ -46,6 +46,16 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
+  // An email link that fell back to the Site URL (its target isn't in Supabase's Redirect URLs)
+  // arrives as /?code=…: finish it in /auth/callback instead of dropping it on the landing page.
+  const code = request.nextUrl.searchParams.get("code")
+  if (code && path === "/") {
+    const url = request.nextUrl.clone()
+    url.pathname = "/auth/callback"
+    url.search = `?code=${encodeURIComponent(code)}&next=${encodeURIComponent(localizePath(locale, "/dashboard"))}`
+    return NextResponse.redirect(url)
+  }
+
   let response = NextResponse.next({ request })
 
   const finish = (res: NextResponse) => {
@@ -110,11 +120,11 @@ export async function updateSession(request: NextRequest) {
   }
 
   // Supabase sends auth errors (e.g. an expired email link) as query params
-  // to the Site URL. Show them on the login page instead of ignoring them.
+  // to the Site URL. Show them on the login page instead of ignoring them; someone
+  // signed in (a guest confirming their address) sees them on Today instead.
   const authError = request.nextUrl.searchParams.get("error_code") ?? request.nextUrl.searchParams.get("error")
-  if (authError && path !== "/login") {
-    return isSignedIn ? redirectTo("/dashboard") : redirectTo("/login", `?error=${encodeURIComponent(authError)}`)
-  }
+  if (authError && isSignedIn) return redirectTo("/dashboard", `?link=${encodeURIComponent(authError)}`)
+  if (authError && path !== "/login") return redirectTo("/login", `?error=${encodeURIComponent(authError)}`)
 
   if (!isSignedIn && isProtected(path)) return redirectTo("/login")
   if (isSignedIn && AUTH_PAGES.includes(path)) return redirectTo("/dashboard")

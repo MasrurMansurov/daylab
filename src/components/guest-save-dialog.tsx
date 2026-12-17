@@ -2,12 +2,12 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter } from "next/navigation"
-import { useTransition } from "react"
+import { useState, useTransition } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 
-import { convertGuest } from "@/app/actions/demo"
+import { convertGuest, resendGuestConfirmation } from "@/app/actions/demo"
 import { acceptInvite } from "@/app/actions/invites"
 import { inviteAcceptedMessage } from "@/lib/invite"
 import { Button } from "@/components/ui/button"
@@ -31,11 +31,17 @@ export function GuestSaveDialog({ open, onOpenChange }: { open: boolean; onOpenC
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: "", password: "", keepSamples: false } })
   const { errors } = form.formState
   const keepSamples = useWatch({ control: form.control, name: "keepSamples" })
+  // "Confirm email" on in Supabase: the address waits for its link; until then it's still the demo
+  const [waitingFor, setWaitingFor] = useState<string | null>(null)
 
   const onSubmit = form.handleSubmit((values) =>
     start(async () => {
       const res = await convertGuest(values)
       if (!res.ok) return void toast.error(res.error)
+      if (res.pending) {
+        setWaitingFor(values.email)
+        return void router.refresh() // sample habits may be gone already
+      }
       toast.success(res.message, { duration: 8000 })
       setOpen(false)
       // an invite opened before the demo applies now that there's an account
@@ -44,6 +50,33 @@ export function GuestSaveDialog({ open, onOpenChange }: { open: boolean; onOpenC
       router.refresh()
     })
   )
+
+  if (waitingFor) {
+    return (
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t.demo.pendingTitle}</DialogTitle>
+            <DialogDescription>{t.demo.pendingText(waitingFor)}</DialogDescription>
+          </DialogHeader>
+          <p className="text-xs text-muted-foreground">{t.auth.newestLinkHint}</p>
+          <Button
+            variant="outline"
+            disabled={pending}
+            onClick={() =>
+              start(async () => {
+                const res = await resendGuestConfirmation(waitingFor)
+                if (res.ok) toast.success(res.message)
+                else toast.error(res.error)
+              })
+            }
+          >
+            {pending ? t.common.pleaseWait : t.auth.resend}
+          </Button>
+        </DialogContent>
+      </Dialog>
+    )
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

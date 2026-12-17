@@ -1,11 +1,35 @@
 "use server"
 
 import { headers } from "next/headers"
+import { z } from "zod"
 
+import { authErrorKey } from "@/lib/auth-errors"
 import { pwnedCount } from "@/lib/pwned"
 import { createClient } from "@/lib/supabase/server"
 import { getActionLocale, getActionT, localeRedirect } from "@/i18n/server"
 import { authSchema, type ActionResult, type AuthInput } from "@/lib/validation"
+
+/*
+ * Email and password sign-in. Works the same with Supabase's "Confirm email" on or off:
+ * with it off, sign-up returns a session right away and the confirmation paths never run.
+ * Every email link comes back through /auth/callback (keep its URL in Supabase's
+ * Redirect URLs, or Supabase falls back to the Site URL).
+ */
+
+const emailSchema = z.object({ email: authSchema.shape.email })
+
+/** Where a link in an email should land: /auth/callback, then `next` (a path in the current language). */
+async function callbackUrl(next: string) {
+  const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? ""
+  return `${origin}/auth/callback?next=${encodeURIComponent(`/${await getActionLocale()}${next}`)}`
+}
+
+async function failure(error: { code?: string; status?: number; message: string }): Promise<ActionResult> {
+  const { t } = await getActionT()
+  const key = authErrorKey(error.code, error.status)
+  if (key === "unknown") console.error("auth error", error.code, error.status, error.message)
+  return { ok: false, error: t.auth.errors[key], reason: error.code }
+}
 
 export async function signIn(input: AuthInput): Promise<ActionResult> {
   const parsed = authSchema.safeParse(input)
@@ -14,7 +38,8 @@ export async function signIn(input: AuthInput): Promise<ActionResult> {
 
   const supabase = await createClient()
   const { error } = await supabase.auth.signInWithPassword(parsed.data)
-  if (error) return { ok: false, error: error.code === "invalid_credentials" ? t.auth.invalidCredentials : error.message }
+  // "email_not_confirmed": the form offers to send the confirmation email again
+  if (error) return failure(error)
 
   return localeRedirect("/dashboard")
 }
@@ -26,19 +51,63 @@ export async function signUp(input: AuthInput): Promise<ActionResult> {
   // leaked passwords are rejected (if the check service is down, sign-up still works)
   if (((await pwnedCount(parsed.data.password)) ?? 0) > 0) return { ok: false, error: t.auth.pwnedPassword }
 
-  const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? ""
   const supabase = await createClient()
   const { data, error } = await supabase.auth.signUp({
     ...parsed.data,
-    options: { emailRedirectTo: `${origin}/auth/callback?next=/${await getActionLocale()}/dashboard` },
+    options: { emailRedirectTo: await callbackUrl("/dashboard?account=confirmed") },
   })
-  // auth messages are meant for the person ("User already registered", rate limits)
-  if (error) return { ok: false, error: error.message }
+  if (error) return failure(error)
 
-  // "Confirm email" disabled in Supabase → we already have a session
+  // "Confirm email" off in Supabase → we already have a session
   if (data.session) return localeRedirect("/dashboard")
 
   return { ok: true, message: t.auth.confirmEmail }
+}
+
+/** Sends the confirmation email again (sign-up). Only the newest link works afterwards. */
+export async function resendConfirmation(email: string): Promise<ActionResult> {
+  const { t } = await getActionT()
+  const parsed = emailSchema.safeParse({ email })
+  if (!parsed.success) return { ok: false, error: t.auth.invalidCredentials }
+  const supabase = await createClient()
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: parsed.data.email,
+    options: { emailRedirectTo: await callbackUrl("/dashboard?account=confirmed") },
+  })
+  if (error) return failure(error)
+  return { ok: true, message: t.auth.resent }
+}
+
+/**
+ * "Forgot password?": a link to /reset. The answer is the same whether or not the
+ * address has an account, so the form can't be used to find out who uses Daylab.
+ */
+export async function requestPasswordReset(email: string): Promise<ActionResult> {
+  const { t } = await getActionT()
+  const parsed = emailSchema.safeParse({ email })
+  if (!parsed.success) return { ok: false, error: t.auth.invalidCredentials }
+  const supabase = await createClient()
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: await callbackUrl("/reset") })
+  // only a rate limit is worth telling; anything else would reveal whether the account exists
+  if (error && authErrorKey(error.code, error.status).startsWith("tooMany")) return failure(error)
+  if (error) console.error("password reset", error.code, error.status, error.message)
+  return { ok: true, message: t.auth.resetSent(parsed.data.email) }
+}
+
+/** The /reset page: the reset link signed the person in; now they choose a new password. */
+export async function setNewPassword(password: string): Promise<ActionResult> {
+  const { t } = await getActionT()
+  const parsed = authSchema.shape.password.safeParse(password)
+  if (!parsed.success) return { ok: false, error: t.auth.errors.weakPassword }
+  if (((await pwnedCount(parsed.data)) ?? 0) > 0) return { ok: false, error: t.auth.pwnedPassword }
+
+  const supabase = await createClient()
+  const { data } = await supabase.auth.getUser()
+  if (!data.user?.email) return { ok: false, error: t.auth.resetExpiredTitle, reason: "no_session" }
+  const { error } = await supabase.auth.updateUser({ password: parsed.data })
+  if (error) return failure(error)
+  return { ok: true, message: t.auth.passwordSaved }
 }
 
 export async function signOut() {

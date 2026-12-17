@@ -52,4 +52,5 @@ export const profileSchema = z.object({
 })
 export type ProfileInput = z.infer<typeof profileSchema>
 
-export type ActionResult = { ok: true; message?: string } | { ok: false; error: string }
+/** `reason`: a machine-readable cause the UI can act on (e.g. "email_not_confirmed" → offer to resend). */
+export type ActionResult = { ok: true; message?: string } | { ok: false; error: string; reason?: string }
