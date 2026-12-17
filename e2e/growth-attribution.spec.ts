@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test"
 
+import { signUpAndConfirm } from "./mail"
+
 // Growth analytics: a visitor from ?utm_source=… signs up, and the source is
 // handed to the new account (the first-touch cookie is consumed). The account
 // is deleted at the end (set E2E_KEEP_ACCOUNT=1 to keep it for a DB check).
@@ -13,10 +15,8 @@ test("a new user's source is saved at sign-up", async ({ page, context }) => {
   const email = `e2e-attr-${Date.now()}@example.com`
   await page.goto("/login")
   await page.getByRole("tab", { name: "Sign up" }).click()
-  await page.getByLabel("Email").fill(email)
-  await page.getByLabel("Password").fill(`Str3ak!y-${crypto.randomUUID()}`)
-  await page.getByRole("button", { name: "Create account" }).click()
-  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15_000 })
+  // with "Confirm email" on, the source is handed over once the link signs the person in
+  await signUpAndConfirm(page, email, `Str3ak!y-${crypto.randomUUID()}`)
 
   // the source went to the account → the cookie is gone
   await expect.poll(async () => (await context.cookies()).some((c) => c.name === "st_attr"), { timeout: 15_000 }).toBe(false)

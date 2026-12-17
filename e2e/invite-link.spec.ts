@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test"
 
+import { signUpAndConfirm } from "./mail"
+
 // Growth plan 1.2: an invite link works for someone without an account — the
 // page shows who invites and to which habit, the code survives sign-up, and
 // after it the two are friends with a pact proposal waiting.
@@ -38,10 +40,8 @@ test("invite link: a new person signs up through it and gets the pact", async ({
 
   await page.getByRole("link", { name: "Accept the invite" }).click()
   await expect(page.getByRole("tab", { name: "Sign up" })).toHaveAttribute("aria-selected", "true")
-  await page.getByLabel("Email").fill(`e2e-invite-${Date.now()}@example.com`)
-  await page.getByLabel("Password").fill(`Str3ak!y-${crypto.randomUUID()}`)
-  await page.getByRole("button", { name: "Create account" }).click()
-  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15_000 })
+  // the invite waits in this browser until the account exists (after the email link, if "Confirm email" is on)
+  await signUpAndConfirm(page, `e2e-invite-${Date.now()}@example.com`, `Str3ak!y-${crypto.randomUUID()}`)
   await expect(page.getByText("@demo proposes a pact")).toBeVisible({ timeout: 15_000 })
   // growth plan 3.3: accepting gives both a spare streak repair
   await expect(page.getByText(/You both get a spare streak repair/)).toBeVisible()

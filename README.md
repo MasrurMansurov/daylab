@@ -280,6 +280,8 @@ npm test                 # unit tests
 # rebuilt before every run; the tester and demo accounts are made afresh (e2e/global-setup.ts)
 npx supabase@3.6.0 start
 npm run e2e              # builds against the local database and runs Playwright on :3200
+                         # ("Confirm email" on, emails read from the local Mailpit;
+                         #  npm run e2e -- --confirm-email=off runs it the old way)
 npm run typecheck && npm run lint && npm run build
 ```
 

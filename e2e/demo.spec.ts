@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test"
 
+import { confirmEmailRequired, newestLink } from "./mail"
+
 // Growth plan 1.3: try the app without signing up. A guest gets two months of
 // sample habits, can use their own habits, can't reach other people, and can
 // turn the demo into an account without losing what they did.
@@ -39,10 +41,20 @@ test("demo: try without signing up, then save it as an account", async ({ browse
     await page.goto("/en/dashboard")
     await page.getByRole("button", { name: "Save progress" }).click()
     const dialog = page.getByRole("dialog")
-    await dialog.getByLabel("Email").fill(`e2e-demo-${Date.now()}@example.com`)
+    const email = `e2e-demo-${Date.now()}@example.com`
+    await dialog.getByLabel("Email").fill(email)
     await dialog.getByLabel("Password").fill(`Str3ak!y-${crypto.randomUUID()}`)
     await dialog.getByRole("button", { name: "Create account" }).click()
-    await expect(page.getByText(/Your account is ready/)).toBeVisible({ timeout: 15_000 })
+    if (await confirmEmailRequired()) {
+      // "Confirm email" on: still the demo until the link is opened (own habits: email-confirmation.spec.ts)
+      await expect(dialog.getByRole("heading", { name: "Check your inbox" })).toBeVisible({ timeout: 15_000 })
+      await page.reload()
+      await expect(page.getByText("This is a demo: data is kept for 7 days.")).toBeVisible()
+      await page.goto(await newestLink(email))
+      await expect(page.getByText("Email confirmed. Your progress is saved to your account.")).toBeVisible({ timeout: 15_000 })
+    } else {
+      await expect(page.getByText(/Your account is ready/)).toBeVisible({ timeout: 15_000 })
+    }
     converted = true
     await expect(page.getByText("This is a demo: data is kept for 7 days.")).toHaveCount(0)
     await expect(page.getByRole("link", { name: "Read 10 pages" })).toHaveCount(0)
