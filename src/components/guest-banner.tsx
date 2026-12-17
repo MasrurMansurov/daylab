@@ -4,6 +4,7 @@ import { useState } from "react"
 
 import { HourglassIcon } from "lucide-react"
 
+import { useEarlyTap } from "@/components/early-tap"
 import { lazyDialog, OnceOpened, useIdlePreload } from "@/components/lazy-dialog"
 import { Notice } from "@/components/notice"
 import { Button } from "@/components/ui/button"
@@ -19,6 +20,8 @@ export function GuestBanner() {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   useIdlePreload(saveDialog)
+  // a tap before the page came alive (slow phone) still opens it
+  useEarlyTap("guest-save", () => setOpen(true))
 
   return (
     <>
@@ -29,7 +32,7 @@ export function GuestBanner() {
         className="mb-6"
         title={t.demo.banner}
         action={
-          <Button size="sm" onClick={() => setOpen(true)}>
+          <Button size="sm" data-early-tap="guest-save" onClick={() => setOpen(true)}>
             {t.demo.save}
           </Button>
         }

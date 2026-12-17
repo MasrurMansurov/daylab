@@ -124,6 +124,14 @@ export function HabitCard({
   // a tap before the page came alive (slow phone) still opens what was tapped
   useEarlyTap(`note:${habit.id}`, () => setNoteOpen(true))
   useEarlyTap(`menu:${habit.id}`, () => setMenuOpen(true))
+
+  const toggleToday = () => {
+    if (!doneToday || miniToday) setBursts((n) => n + 1)
+    // mini → full upgrade; otherwise toggle
+    onToggle(habit.id, today, miniToday ? true : !doneToday)
+  }
+  // the check-in itself: an early tap counts once (the script keeps it from React, see src/lib/early-tap-script.ts)
+  useEarlyTap(`check:${habit.id}`, toggleToday)
   const [pending, startTransition] = useTransition()
 
   const run = (action: () => Promise<{ ok: boolean; error?: string }>, success: string) =>
@@ -144,11 +152,8 @@ export function HabitCard({
       <div className="flex items-start gap-2 sm:gap-3">
         <button
           type="button"
-          onClick={() => {
-            if (!doneToday || miniToday) setBursts((n) => n + 1)
-            // mini → full upgrade; otherwise toggle
-            onToggle(habit.id, today, miniToday ? true : !doneToday)
-          }}
+          data-early-tap={`check:${habit.id}`}
+          onClick={toggleToday}
           aria-pressed={doneToday && !miniToday}
           aria-label={doneToday && !miniToday ? t.habit.markUndone(habit.name) : t.habit.markDone(habit.name)}
           title={miniToday ? t.habit.miniDoneHint : undefined}
