@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from "@playwright/test"
+import { expect, test, type Browser, type Locator, type Page, type Request } from "@playwright/test"
 
 // Growth plan 3.1: a high five from the friends feed, seen by the friend on Today.
 
@@ -15,8 +15,25 @@ async function signedIn(browser: Browser, user: { email: string; password: strin
   return page
 }
 
-const serverAction = (page: Page) =>
-  page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers())
+// Click, then wait for the server action(s) *this click* started. A fresh page load starts its
+// own action (syncTimezone, on the first full load after sign-in); waiting for "any action"
+// used to catch that one, the test navigated away, and the browser cancelled the real request.
+async function clickAction(page: Page, target: Locator) {
+  // a tap before hydration does nothing, so wait until React is attached to the button
+  await expect.poll(() => target.evaluate((el) => Object.keys(el).some((k) => k.startsWith("__reactProps")))).toBe(true)
+  const started: Request[] = []
+  const onRequest = (r: Request) => {
+    if (r.method() === "POST" && "next-action" in r.headers()) started.push(r)
+  }
+  page.on("request", onRequest)
+  try {
+    await target.click()
+    await expect.poll(() => started.length).toBeGreaterThan(0)
+    await Promise.all(started.map((r) => r.response()))
+  } finally {
+    page.off("request", onRequest)
+  }
+}
 
 test("a high five in the feed reaches the friend, and can be taken back", async ({ browser }) => {
   test.slow()
@@ -24,17 +41,15 @@ test("a high five in the feed reaches the friend, and can be taken back", async 
   const demo = await signedIn(browser, DEMO)
 
   await tester.goto("/u/demo")
-  const followed = serverAction(tester)
-  await tester.getByRole("button", { name: "Follow", exact: true }).click()
-  await followed
+  await clickAction(tester, tester.getByRole("button", { name: "Follow", exact: true }))
+  // the button stays disabled until the server has answered
+  await expect(tester.getByRole("button", { name: "Following" })).toBeEnabled()
 
   try {
     await tester.goto("/friends")
     const five = () => tester.getByRole("button", { name: "High five to Demo User" }).first()
     await expect(five()).toHaveAttribute("aria-pressed", "false")
-    const sent = serverAction(tester)
-    await five().click()
-    await sent
+    await clickAction(tester, five())
     await expect(five()).toHaveAttribute("aria-pressed", "true")
     // saved, not just optimistic
     await tester.reload()
@@ -46,9 +61,7 @@ test("a high five in the feed reaches the friend, and can be taken back", async 
     await expect(demo.getByText(/^E2E Tester( and .+)? gave you a high five$/)).toBeVisible()
 
     // tap again: taken back
-    const undone = serverAction(tester)
-    await five().click()
-    await undone
+    await clickAction(tester, five())
     await tester.reload()
     await expect(five()).toHaveAttribute("aria-pressed", "false")
     await demo.reload()
@@ -58,13 +71,10 @@ test("a high five in the feed reaches the friend, and can be taken back", async 
     await tester.goto("/friends")
     const left = tester.getByRole("button", { name: "High five to Demo User", pressed: true })
     if (await left.count()) {
-      const undone = serverAction(tester)
-      await left.first().click()
-      await undone
+      await clickAction(tester, left.first())
     }
     await tester.goto("/u/demo")
-    const unfollowed = serverAction(tester)
-    await tester.getByRole("button", { name: "Following" }).click()
-    await unfollowed
+    await clickAction(tester, tester.getByRole("button", { name: "Following" }))
+    await expect(tester.getByRole("button", { name: "Follow", exact: true })).toBeEnabled()
   }
 })

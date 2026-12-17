@@ -70,9 +70,13 @@ test("today timing", async ({ browser }) => {
     }
   }
   console.table(rows)
-  const median = (xs: number[]) => xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)]
+  // median, then min–max, per profile
+  const spread = (xs: number[]) => {
+    const s = [...xs].sort((a, b) => a - b)
+    return `${s[Math.floor(s.length / 2)]} (${s[0]}–${s[s.length - 1]})`
+  }
   for (const profile of ["desktop", "phone"]) {
     const r = rows.filter((x) => x.profile === profile)
-    console.log(profile, Object.fromEntries(["ttfb", "fcp", "htmlDone", "cardsVisible", "interactive", "jsKB", "totalKB"].map((k) => [k, median(r.map((x) => x[k] as number))])))
+    console.log(profile, Object.fromEntries(["ttfb", "fcp", "htmlDone", "cardsVisible", "interactive", "jsKB", "totalKB"].map((k) => [k, spread(r.map((x) => x[k] as number))])))
   }
 })
