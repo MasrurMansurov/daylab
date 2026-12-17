@@ -191,13 +191,15 @@ export async function toggleHabitLog(habitId: string, date: string, done: boolea
   if (error) return { ok: false, error: error.code === "22008" ? t.validation.tooOldDate : dbFailure(t, error) }
 
   await invalidatePublicProfile(supabase, user.id)
-  if (done && date >= addDays(today, -1)) {
-    // after the response: if this habit is part of a pact, nudge the partner
-    after(() => nudgePactPartner(supabase, habitId))
-  }
   // the database decides (rare, capped, the same answer all day); only for today's check-ins
   const reward = done && date === today ? await maybeSurprise(supabase, today) : null
   refresh()
+  // after the response: if this habit is part of a pact, nudge the partner.
+  // Registered last, after refresh(): once after() is called, Next switches this request to its
+  // "after" phase as soon as the response closes, and a visitor who leaves the page mid-request
+  // (closes the app, reloads) closes it early. Registered before the await above, that made
+  // refresh() throw "can only be called from within a Server Action" (habits.test.ts).
+  if (done && date >= addDays(today, -1)) after(() => nudgePactPartner(supabase, habitId))
   return reward ? { ok: true, reward } : { ok: true }
 }
 
