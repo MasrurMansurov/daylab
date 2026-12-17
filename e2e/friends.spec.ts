@@ -15,7 +15,8 @@ async function signIn(page: Page) {
 test("anonymous visitors are asked to sign in to follow", async ({ page }) => {
   await page.goto("/u/demo")
   await expect(page.getByRole("link", { name: "Sign in to follow" })).toBeVisible()
-  await expect(page.getByText(/\d+ followers? · \d+ following/)).toBeVisible()
+  // inside #main: while a streamed part of the page is swapped in, React keeps a hidden copy outside it
+  await expect(page.locator("#main").getByText(/\d+ followers? · \d+ following/)).toBeVisible()
 })
 
 test("follow a public profile, see their check-ins, unfollow", async ({ page }) => {

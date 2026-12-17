@@ -32,15 +32,18 @@ export class ProductionDatabaseError extends Error {
     super(
       `\n\n[e2e] Stopped before touching any data: ${detail}\n` +
         "The end-to-end tests change data and run only against a local Supabase.\n" +
-        "Start it with `npx supabase start`, then run the tests with\n" +
-        "E2E_SUPABASE_URL and E2E_SUPABASE_KEY set to its API URL and publishable (anon) key.\n"
+        "Start it with `npx supabase@3.6.0 start` and run `npm run e2e` (scripts/e2e-local.mjs\n" +
+        "reads the local URL and keys from `supabase status`).\n"
     )
     this.name = "ProductionDatabaseError"
   }
 }
 
-/** The Supabase the suite will use, after checking it is local. Throws otherwise. */
-export function e2eSupabase(): { url: string; key: string } {
+/**
+ * The Supabase the suite will use, after checking it is local. Throws otherwise.
+ * `needSecret`: global-setup also needs the local secret (service) key to remake the accounts.
+ */
+export function e2eSupabase({ needSecret = false } = {}): { url: string; key: string; secretKey?: string } {
   if (process.env.E2E_BASE_URL) {
     throw new ProductionDatabaseError(`E2E_BASE_URL=${process.env.E2E_BASE_URL} points the tests at a deployed site, which uses the production database.`)
   }
@@ -60,5 +63,7 @@ export function e2eSupabase(): { url: string; key: string } {
   }
   if (url.includes(PRODUCTION_REF)) throw new ProductionDatabaseError(`E2E_SUPABASE_URL=${url} is the production project.`)
   if (!LOCAL_HOSTS.has(host)) throw new ProductionDatabaseError(`E2E_SUPABASE_URL=${url} is not a local address.`)
-  return { url, key }
+  const secretKey = process.env.E2E_SUPABASE_SECRET_KEY
+  if (needSecret && !secretKey) throw new ProductionDatabaseError("E2E_SUPABASE_SECRET_KEY (the local secret key) is not set.")
+  return { url, key, secretKey }
 }

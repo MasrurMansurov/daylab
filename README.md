@@ -276,8 +276,10 @@ Security is enforced in Postgres, not in the UI:
 
 ```bash
 npm test                 # unit tests
-# end-to-end, against a local Supabase only (needs Docker)
-E2E_SUPABASE_URL=http://127.0.0.1:54321 E2E_SUPABASE_KEY=<local anon key> npm run e2e   # builds and runs on :3200
+# end-to-end, against a local Supabase only (needs Docker): schema from supabase/migrations,
+# rebuilt before every run; the tester and demo accounts are made afresh (e2e/global-setup.ts)
+npx supabase@3.6.0 start
+npm run e2e              # builds against the local database and runs Playwright on :3200
 npm run typecheck && npm run lint && npm run build
 ```
 
