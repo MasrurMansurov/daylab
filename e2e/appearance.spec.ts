@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-const serverAction = (page: import("@playwright/test").Page) =>
-  page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers())
+import { clickAction } from "./actions"
 
 test("customize the profile look with a live preview", async ({ page }) => {
   await page.goto("/login")
@@ -24,18 +23,14 @@ test("customize the profile look with a live preview", async ({ page }) => {
 
   // a bad link is rejected by the server
   await card.getByLabel("Links 1").fill("javascript:alert(1)")
-  let saved = serverAction(page)
-  await card.getByRole("button", { name: "Save look" }).click()
-  await saved
+  await clickAction(page, card.getByRole("button", { name: "Save look" }))
   await expect(page.getByText(/isn't a valid https link/)).toBeVisible()
 
   await card.getByLabel("Links 1").fill("github.com/streakly-tester")
   // the preview updates live
   await expect(card.getByText("Testing everything")).toBeVisible()
   await expect(card.getByRole("link", { name: "github.com/streakly-tester" })).toBeVisible()
-  saved = serverAction(page)
-  await card.getByRole("button", { name: "Save look" }).click()
-  await saved
+  await clickAction(page, card.getByRole("button", { name: "Save look" }))
   await expect(page.getByText("Profile look saved")).toBeVisible()
 
   try {
@@ -51,8 +46,6 @@ test("customize the profile look with a live preview", async ({ page }) => {
     await card.getByLabel("Status").fill("")
     await card.getByLabel("Pronouns").fill("")
     await card.getByLabel("Links 1").fill("")
-    saved = serverAction(page)
-    await card.getByRole("button", { name: "Save look" }).click()
-    await saved
+    await clickAction(page, card.getByRole("button", { name: "Save look" }))
   }
 })

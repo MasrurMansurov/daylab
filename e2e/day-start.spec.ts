@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-const serverAction = (page: import("@playwright/test").Page) =>
-  page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers())
+import { clickAction } from "./actions"
 
 // "My day ends at 3 a.m.": the setting applies from tomorrow, and switching back
 // the same day cancels it. The time zone in use is shown next to it.
@@ -18,9 +17,7 @@ test("day start hour: from tomorrow, and can be switched back", async ({ page })
   await expect(page.getByText("A new day starts at 00:00. Time zone: Asia/Dushanbe.")).toBeVisible()
 
   try {
-    let saved = serverAction(page)
-    await group.getByRole("radio", { name: "03:00" }).click()
-    await saved
+    await clickAction(page, group.getByRole("radio", { name: "03:00" }))
     await expect(page.getByText("From tomorrow, a new day starts at 03:00")).toBeVisible()
     await expect(group.getByRole("radio", { name: "03:00" })).toHaveAttribute("aria-checked", "true")
     await expect(page.getByText(/^From .+, a new day starts at 03:00 — today finishes the old way/)).toBeVisible()
@@ -29,9 +26,7 @@ test("day start hour: from tomorrow, and can be switched back", async ({ page })
     await page.reload()
     await expect(group.getByRole("radio", { name: "03:00" })).toHaveAttribute("aria-checked", "true")
 
-    saved = serverAction(page)
-    await group.getByRole("radio", { name: "00:00" }).click()
-    await saved
+    await clickAction(page, group.getByRole("radio", { name: "00:00" }))
     await expect(page.getByText("A new day starts at 00:00. Time zone: Asia/Dushanbe.")).toBeVisible()
   } finally {
     const midnight = group.getByRole("radio", { name: "00:00" })

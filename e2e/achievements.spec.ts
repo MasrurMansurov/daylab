@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 
+import { clickAction } from "./actions"
+
 async function signIn(page: Page, email: string, password: string) {
   await page.goto("/login")
   await page.getByLabel("Email").fill(email)
@@ -7,9 +9,6 @@ async function signIn(page: Page, email: string, password: string) {
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
 }
-
-const serverAction = (page: Page) =>
-  page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers())
 
 test("dashboard shows earned and locked achievements", async ({ page }) => {
   await signIn(page, "demo@streakly.dev", "streakly-demo")
@@ -37,9 +36,7 @@ test("first check-in unlocks 'First step'", async ({ page }) => {
   await page.getByRole("button", { name: "Create habit" }).click()
   await expect(page.locator("section h3", { hasText: name })).toBeVisible()
 
-  const done = serverAction(page)
-  await page.getByRole("button", { name: `Mark "${name}" as done today` }).click()
-  await done
+  await clickAction(page, page.getByRole("button", { name: `Mark "${name}" as done today` }))
   await expect(page.getByText("Achievement earned: First step")).toBeVisible()
 
   // clean up: deleting the habit removes its check-ins too

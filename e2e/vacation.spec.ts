@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-const serverAction = (page: import("@playwright/test").Page) =>
-  page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers())
+import { clickAction } from "./actions"
 
 test("vacation mode pauses streaks and can be ended early", async ({ page }) => {
   await page.goto("/login")
@@ -14,9 +13,7 @@ test("vacation mode pauses streaks and can be ended early", async ({ page }) => 
 
   try {
     await page.goto("/settings")
-    let saved = serverAction(page)
-    await page.getByRole("button", { name: "Start vacation" }).click()
-    await saved
+    await clickAction(page, page.getByRole("button", { name: "Start vacation" }))
     await expect(page.getByText("Vacation mode is on. Enjoy the break.")).toBeVisible()
 
     await page.goto("/dashboard")
@@ -25,24 +22,18 @@ test("vacation mode pauses streaks and can be ended early", async ({ page }) => 
     await expect(page.getByRole("heading", { level: 1, name: "You're on vacation — rest up" })).toBeVisible()
 
     await page.goto("/settings")
-    saved = serverAction(page)
-    await page.getByRole("button", { name: "End vacation" }).click()
-    await saved
+    await clickAction(page, page.getByRole("button", { name: "End vacation" }))
     await expect(page.getByRole("button", { name: "Start vacation" })).toBeVisible()
 
     // a pause can be named "I'm ill" — same streak protection, kinder words
     await page.getByRole("radio", { name: "I'm ill" }).click()
-    saved = serverAction(page)
-    await page.getByRole("button", { name: "Pause while ill" }).click()
-    await saved
+    await clickAction(page, page.getByRole("button", { name: "Pause while ill" }))
     await expect(page.getByText("Paused. Get well soon — your streaks are safe.")).toBeVisible()
     await page.goto("/dashboard")
     await expect(page.getByRole("heading", { level: 1, name: "Get well soon — your streaks will wait" })).toBeVisible()
     await expect(page.getByRole("button", { name: /: ill$/ })).toBeVisible()
     await page.goto("/settings")
-    saved = serverAction(page)
-    await page.getByRole("button", { name: "I'm feeling better" }).click()
-    await saved
+    await clickAction(page, page.getByRole("button", { name: "I'm feeling better" }))
     await expect(page.getByRole("button", { name: "Start vacation" })).toBeVisible()
   } finally {
     await page.goto("/settings")

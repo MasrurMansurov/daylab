@@ -1,5 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test"
 
+import { clickAction } from "./actions"
+
 async function signedIn(browser: Browser, email: string, password: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage()
   await page.goto("/login")
@@ -9,9 +11,6 @@ async function signedIn(browser: Browser, email: string, password: string): Prom
   await expect(page).toHaveURL(/\/dashboard$/)
   return page
 }
-
-const serverAction = (page: Page) =>
-  page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers())
 
 const challengesCard = (page: Page) => page.locator("#challenges")
 
@@ -23,9 +22,7 @@ test("a weekly challenge with a stake: invite, join, standings", async ({ browse
   await tester.getByRole("button", { name: /Walk 20 minutes/ }).click()
   await expect(tester.locator("section h3", { hasText: "Walk 20 minutes" })).toBeVisible()
   await tester.goto("/u/demo")
-  let saved = serverAction(tester)
-  await tester.getByRole("button", { name: "Follow", exact: true }).click()
-  await saved
+  await clickAction(tester, tester.getByRole("button", { name: "Follow", exact: true }))
 
   try {
     await tester.goto("/friends")
@@ -46,9 +43,7 @@ test("a weekly challenge with a stake: invite, join, standings", async ({ browse
     const invite = challengesCard(demo).getByRole("listitem").filter({ hasText: "E2E Tester invited you" })
     await expect(invite).toBeVisible()
     await invite.getByRole("radio", { name: "Read 10 pages" }).click()
-    saved = serverAction(demo)
-    await invite.getByRole("button", { name: "Join" }).click()
-    await saved
+    await clickAction(demo, invite.getByRole("button", { name: "Join" }))
     await expect(demo.getByText("You're in. Good luck.")).toBeVisible()
     const standings = challengesCard(demo)
       .getByRole("listitem")
@@ -59,9 +54,7 @@ test("a weekly challenge with a stake: invite, join, standings", async ({ browse
 
     // tester checks in → a point and a tick in the standings
     await tester.goto("/dashboard")
-    saved = serverAction(tester)
-    await tester.getByRole("button", { name: 'Mark "Walk 20 minutes" as done today' }).click()
-    await saved
+    await clickAction(tester, tester.getByRole("button", { name: 'Mark "Walk 20 minutes" as done today' }))
     await demo.reload()
     const testerRow = standings.getByRole("listitem").filter({ hasText: "E2E Tester" })
     await expect(testerRow.getByText(/^1\/7$/)).toBeVisible()
@@ -73,9 +66,7 @@ test("a weekly challenge with a stake: invite, join, standings", async ({ browse
     const del = challengesCard(tester).getByRole("button", { name: "Delete", exact: true })
     for (let n = await del.count(); n > 0; n = await del.count()) {
       await del.first().click()
-      const done = serverAction(tester)
-      await tester.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click()
-      await done
+      await clickAction(tester, tester.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }))
       await expect(del).toHaveCount(n - 1)
     }
     await tester.goto("/dashboard")
@@ -85,8 +76,6 @@ test("a weekly challenge with a stake: invite, join, standings", async ({ browse
     await tester.getByRole("button", { name: "Delete", exact: true }).click()
     await expect(tester.getByRole("button", { name: "or create your own" })).toBeVisible()
     await tester.goto("/u/demo")
-    saved = serverAction(tester)
-    await tester.getByRole("button", { name: "Following" }).click()
-    await saved
+    await clickAction(tester, tester.getByRole("button", { name: "Following" }))
   }
 })

@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-const serverAction = (page: import("@playwright/test").Page) =>
-  page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers())
+import { clickAction } from "./actions"
 
 test("mini version keeps the streak and can be upgraded to full", async ({ page }) => {
   await page.goto("/login")
@@ -15,18 +14,14 @@ test("mini version keeps the streak and can be upgraded to full", async ({ page 
   await expect(card).toBeVisible()
 
   try {
-    let saved = serverAction(page)
-    await card.getByRole("button", { name: 'Mark the mini version of "Read 10 pages" (1 page) as done today' }).click()
-    await saved
+    await clickAction(page, card.getByRole("button", { name: 'Mark the mini version of "Read 10 pages" (1 page) as done today' }))
     await expect(card.getByText("1 day")).toBeVisible() // counts for the streak
     await expect(card.getByText("Mini version done", { exact: false })).toBeVisible()
     await page.reload()
     await expect(card.getByText("Mini version done", { exact: false })).toBeVisible() // persisted
 
     // tap the circle → full check-in
-    saved = serverAction(page)
-    await card.getByRole("button", { name: 'Mark "Read 10 pages" as done today' }).click()
-    await saved
+    await clickAction(page, card.getByRole("button", { name: 'Mark "Read 10 pages" as done today' }))
     await expect(card.getByRole("button", { name: 'Mark "Read 10 pages" as not done today' })).toBeVisible()
     // other background actions (time zone, push sync) may answer first: re-check after reloads
     await expect(async () => {

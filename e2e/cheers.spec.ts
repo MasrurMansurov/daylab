@@ -1,4 +1,6 @@
-import { expect, test, type Browser, type Locator, type Page, type Request } from "@playwright/test"
+import { expect, test, type Browser, type Page } from "@playwright/test"
+
+import { clickAction } from "./actions"
 
 // Growth plan 3.1: a high five from the friends feed, seen by the friend on Today.
 
@@ -13,26 +15,6 @@ async function signedIn(browser: Browser, user: { email: string; password: strin
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
   return page
-}
-
-// Click, then wait for the server action(s) *this click* started. A fresh page load starts its
-// own action (syncTimezone, on the first full load after sign-in); waiting for "any action"
-// used to catch that one, the test navigated away, and the browser cancelled the real request.
-async function clickAction(page: Page, target: Locator) {
-  // a tap before hydration does nothing, so wait until React is attached to the button
-  await expect.poll(() => target.evaluate((el) => Object.keys(el).some((k) => k.startsWith("__reactProps")))).toBe(true)
-  const started: Request[] = []
-  const onRequest = (r: Request) => {
-    if (r.method() === "POST" && "next-action" in r.headers()) started.push(r)
-  }
-  page.on("request", onRequest)
-  try {
-    await target.click()
-    await expect.poll(() => started.length).toBeGreaterThan(0)
-    await Promise.all(started.map((r) => r.response()))
-  } finally {
-    page.off("request", onRequest)
-  }
 }
 
 test("a high five in the feed reaches the friend, and can be taken back", async ({ browser }) => {

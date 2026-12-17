@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 
+import { clickAction } from "./actions"
+
 const TESTER = { email: "tester@streakly.dev", password: "streakly-tester" } // private profile
 
 async function signIn(page: Page) {
@@ -9,9 +11,6 @@ async function signIn(page: Page) {
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
 }
-
-const serverAction = (page: Page) =>
-  page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers())
 
 test("anonymous visitors are asked to sign in to follow", async ({ page }) => {
   await page.goto("/u/demo")
@@ -26,9 +25,7 @@ test("follow a public profile, see their check-ins, unfollow", async ({ page }) 
 
   await page.getByRole("link", { name: "Try the demo profile" }).click()
   await expect(page).toHaveURL(/\/u\/demo$/)
-  const done = serverAction(page)
-  await page.getByRole("button", { name: "Follow", exact: true }).click()
-  await done
+  await clickAction(page, page.getByRole("button", { name: "Follow", exact: true }))
   await expect(page.getByRole("button", { name: "Following" })).toHaveAttribute("aria-pressed", "true")
 
   await page.goto("/friends")
@@ -38,9 +35,7 @@ test("follow a public profile, see their check-ins, unfollow", async ({ page }) 
 
   // the row's "…" menu: start a pact or unfollow
   await page.getByRole("button", { name: /^Actions for Demo User/ }).click()
-  const undone = serverAction(page)
-  await page.getByRole("menuitem", { name: "Unfollow" }).click()
-  await undone
+  await clickAction(page, page.getByRole("menuitem", { name: "Unfollow" }))
   await page.reload()
   await expect(page.getByText("You're not following anyone yet")).toBeVisible()
 })

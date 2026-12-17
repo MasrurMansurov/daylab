@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 
+import { clickAction } from "./actions"
+
 // Plan 2.5.1: steps inside a habit. All steps = a full check-in, some = mini
 // (the streak goes on), none = nothing. One tap on the card still does it all.
 
@@ -10,9 +12,6 @@ async function signIn(page: Page) {
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
 }
-
-const serverAction = (page: Page) =>
-  page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers())
 
 test("a habit with steps: partial = mini, all = done, one tap does everything", async ({ page }) => {
   test.setTimeout(90_000)
@@ -35,9 +34,7 @@ test("a habit with steps: partial = mini, all = done, one tap does everything", 
     await expect(card.getByText("0/3 steps")).toBeVisible()
 
     // one step → a mini check-in (the streak goes on)
-    let saved = serverAction(page)
-    await step("Water").click()
-    await saved
+    await clickAction(page, step("Water"))
     await expect(step("Water")).toHaveAttribute("aria-checked", "true")
     await page.reload()
     await expect(card.getByText("1/3 steps")).toBeVisible()
@@ -45,34 +42,24 @@ test("a habit with steps: partial = mini, all = done, one tap does everything", 
     await expect(card.getByRole("button", { name: `Mark "${name}" as done today` })).toBeVisible()
 
     // all steps → done in full
-    saved = serverAction(page)
-    await step("Stretch").click()
-    await saved
-    saved = serverAction(page)
-    await step("Shower").click()
-    await saved
+    await clickAction(page, step("Stretch"))
+    await clickAction(page, step("Shower"))
     await page.reload()
     await expect(card.getByText("3/3 steps")).toBeVisible()
     await expect(card.getByRole("button", { name: `Mark "${name}" as not done today` })).toBeVisible()
 
     // the steps fold away once everything is done — open them, untick one → back to mini
     await card.getByRole("button", { name: /3\/3 steps/ }).click()
-    saved = serverAction(page)
-    await step("Stretch").click()
-    await saved
+    await clickAction(page, step("Stretch"))
     await page.reload()
     await expect(card.getByText("2/3 steps")).toBeVisible()
     await expect(card.getByRole("button", { name: `Mark "${name}" as done today` })).toBeVisible()
 
     // one tap on the card: everything done; tap again: everything cleared
-    saved = serverAction(page)
-    await card.getByRole("button", { name: `Mark "${name}" as done today` }).click()
-    await saved
+    await clickAction(page, card.getByRole("button", { name: `Mark "${name}" as done today` }))
     await page.reload()
     await expect(card.getByText("3/3 steps")).toBeVisible()
-    saved = serverAction(page)
-    await card.getByRole("button", { name: `Mark "${name}" as not done today` }).click()
-    await saved
+    await clickAction(page, card.getByRole("button", { name: `Mark "${name}" as not done today` }))
     await page.reload()
     await expect(card.getByText("0/3 steps")).toBeVisible()
 

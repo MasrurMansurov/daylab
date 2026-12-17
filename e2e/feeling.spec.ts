@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-const serverAction = (page: import("@playwright/test").Page) =>
-  page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers())
+import { clickAction } from "./actions"
 
 test("log today's mood and energy in one tap each", async ({ page }) => {
   await page.goto("/login")
@@ -14,12 +13,8 @@ test("log today's mood and energy in one tap each", async ({ page }) => {
 
   try {
     const mood = page.getByRole("radiogroup", { name: "Mood" })
-    let saved = serverAction(page)
-    await mood.getByRole("radio", { name: "Mood: Good" }).click()
-    await saved
-    saved = serverAction(page)
-    await page.getByRole("radiogroup", { name: "Energy" }).getByRole("radio", { name: "Energy: Tired" }).click()
-    await saved
+    await clickAction(page, mood.getByRole("radio", { name: "Mood: Good" }))
+    await clickAction(page, page.getByRole("radiogroup", { name: "Energy" }).getByRole("radio", { name: "Energy: Tired" }))
 
     await page.reload()
     await expect(page.getByRole("radio", { name: "Mood: Good" })).toHaveAttribute("aria-checked", "true")

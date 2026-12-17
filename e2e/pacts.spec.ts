@@ -1,5 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test"
 
+import { clickAction } from "./actions"
+
 const DEMO = { email: "demo@streakly.dev", password: "streakly-demo" }
 const TESTER = { email: "tester@streakly.dev", password: "streakly-tester" }
 
@@ -12,9 +14,6 @@ async function signedIn(browser: Browser, user: { email: string; password: strin
   await expect(page).toHaveURL(/\/dashboard$/)
   return page
 }
-
-const serverAction = (page: Page) =>
-  page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers())
 
 // 1×1 PNG
 const PNG = Buffer.from(
@@ -34,9 +33,7 @@ test("two friends start a pact, see each other's check-ins, then end it", async 
   await tester.getByRole("button", { name: /Drink 8 glasses of water/ }).click()
   await expect(tester.locator("section h3", { hasText: "Drink 8 glasses of water" })).toBeVisible()
   await tester.goto("/u/demo")
-  const followed = serverAction(tester)
-  await tester.getByRole("button", { name: "Follow", exact: true }).click()
-  await followed
+  await clickAction(tester, tester.getByRole("button", { name: "Follow", exact: true }))
   await expect(tester.getByRole("button", { name: "Following" })).toHaveAttribute("aria-pressed", "true")
 
   try {
@@ -61,9 +58,7 @@ test("two friends start a pact, see each other's check-ins, then end it", async 
 
     // tester checks in → demo sees it
     await tester.goto("/dashboard")
-    const done = serverAction(tester)
-    await tester.getByRole("button", { name: 'Mark "Drink 8 glasses of water" as done today' }).click()
-    await done
+    await clickAction(tester, tester.getByRole("button", { name: 'Mark "Drink 8 glasses of water" as done today' }))
     await demo.reload()
     // the partner's row (not demo's own) shows the check-in
     const partnerRow = pactsCard(demo)
@@ -78,9 +73,7 @@ test("two friends start a pact, see each other's check-ins, then end it", async 
     await tester.getByLabel("Take or choose a photo").setInputFiles({ name: "glass.png", mimeType: "image/png", buffer: PNG })
     await expect(tester.getByRole("dialog").locator("img")).toBeVisible() // compressed preview
     await tester.getByRole("dialog").getByLabel("Note", { exact: true }).fill("8 glasses by 6 pm")
-    const shared = serverAction(tester)
-    await tester.getByRole("button", { name: "Share with partner" }).click()
-    await shared
+    await clickAction(tester, tester.getByRole("button", { name: "Share with partner" }))
     await expect(tester.getByText("Proof shared")).toBeVisible()
 
     await demo.reload()
@@ -89,9 +82,7 @@ test("two friends start a pact, see each other's check-ins, then end it", async 
     if (await demoCheckIn.isVisible()) {
       await expect(pactsCard(demo).getByText("Check in to see their proof")).toBeVisible()
       await expect(pactsCard(demo).getByText("8 glasses by 6 pm")).toHaveCount(0)
-      const checked = serverAction(demo)
-      await demoCheckIn.click()
-      await checked
+      await clickAction(demo, demoCheckIn)
       await demo.reload()
     }
     await expect(pactsCard(demo).getByText("8 glasses by 6 pm")).toBeVisible()
@@ -107,13 +98,9 @@ test("two friends start a pact, see each other's check-ins, then end it", async 
     await expect(tester.locator("section h3").first()).toBeVisible()
     if (await end.isVisible()) {
       await end.click()
-      const ended = serverAction(tester)
-      await tester.getByRole("dialog").getByRole("button", { name: "End pact" }).click()
-      await ended
+      await clickAction(tester, tester.getByRole("dialog").getByRole("button", { name: "End pact" }))
     } else if (await cancel.isVisible()) {
-      const cancelled = serverAction(tester)
-      await cancel.click()
-      await cancelled
+      await clickAction(tester, cancel)
     }
     await expect(card).toHaveCount(0, { timeout: 15_000 })
 
@@ -124,8 +111,6 @@ test("two friends start a pact, see each other's check-ins, then end it", async 
     await expect(tester.getByRole("button", { name: "or create your own" })).toBeVisible()
 
     await tester.goto("/u/demo")
-    const unfollowed = serverAction(tester)
-    await tester.getByRole("button", { name: "Following" }).click()
-    await unfollowed
+    await clickAction(tester, tester.getByRole("button", { name: "Following" }))
   }
 })

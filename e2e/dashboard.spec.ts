@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 
+import { actionsDuring, clickAction, untilLive } from "./actions"
+
 // Uses the public demo account. Every test restores the state it changes.
 const DEMO = { email: "demo@streakly.dev", password: "streakly-demo" }
 
@@ -14,15 +16,6 @@ async function signIn(page: Page) {
 }
 
 const habitTitles = (page: Page) => page.locator("section h3").allTextContents()
-
-/** Runs `fn` and waits until the server action it triggers has responded. */
-async function withServerAction(page: Page, fn: () => Promise<unknown>) {
-  const done = page.waitForResponse(
-    (r) => r.request().method() === "POST" && "next-action" in r.request().headers()
-  )
-  await fn()
-  await done
-}
 
 /** dnd-kit measures layout between key presses, so give it a frame or two */
 async function keyboardMove(page: Page, habit: string, key: "ArrowUp" | "ArrowDown") {
@@ -49,14 +42,16 @@ test("check-in for today toggles and persists", async ({ page }) => {
   const before = await button.getAttribute("aria-pressed")
   const after = before === "true" ? "false" : "true"
 
-  await withServerAction(page, async () => {
+  await untilLive(button)
+  await actionsDuring(page, async () => {
     await button.click()
     await expect(button).toHaveAttribute("aria-pressed", after) // optimistic
   })
   await page.reload()
   await expect(button).toHaveAttribute("aria-pressed", after) // saved
 
-  await withServerAction(page, async () => {
+  await untilLive(button)
+  await actionsDuring(page, async () => {
     await button.click() // restore
     await expect(button).toHaveAttribute("aria-pressed", before!)
   })
@@ -67,7 +62,7 @@ test("check-in for today toggles and persists", async ({ page }) => {
 test("habits can be reordered with the keyboard", async ({ page }) => {
   const original = await habitTitles(page)
 
-  await withServerAction(page, () => keyboardMove(page, original[0], "ArrowDown"))
+  await actionsDuring(page, () => keyboardMove(page, original[0], "ArrowDown"))
   await expect(page.getByText(`${original[0]} dropped at position 2`)).toBeAttached()
   await expect.poll(() => habitTitles(page)).toEqual([original[1], original[0], ...original.slice(2)])
 
@@ -75,7 +70,7 @@ test("habits can be reordered with the keyboard", async ({ page }) => {
   await expect.poll(() => habitTitles(page)).toEqual([original[1], original[0], ...original.slice(2)])
 
   // restore
-  await withServerAction(page, () => keyboardMove(page, original[0], "ArrowUp"))
+  await actionsDuring(page, () => keyboardMove(page, original[0], "ArrowUp"))
   await expect.poll(() => habitTitles(page)).toEqual(original)
   await page.reload()
   await expect.poll(() => habitTitles(page)).toEqual(original)
@@ -145,10 +140,8 @@ test("archive, undo, archive again and restore from the archive page", async ({ 
   await expect(page.getByText("This habit is archived: it's off the dashboard")).toBeVisible()
   // the button flips at once (optimistic) — wait for the save itself before reloading,
   // or under load the reload can render before the check-in is committed
-  const saved = page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers())
-  await page.getByRole("button", { name: "Check in today" }).click()
+  await clickAction(page, page.getByRole("button", { name: "Check in today" }))
   await expect(page.getByRole("button", { name: "Done today" })).toHaveAttribute("aria-pressed", "true")
-  await saved
   await page.reload()
   await expect(page.getByRole("button", { name: "Done today" })).toBeVisible() // saved
   await page.getByRole("button", { name: "Done today" }).click() // undo
@@ -189,13 +182,13 @@ const PNG = Buffer.from(
 
 test("upload and remove a profile photo", async ({ page }) => {
   await page.goto("/settings", { waitUntil: "networkidle" }) // wait for hydration before using the file input
-  await withServerAction(page, () =>
+  await actionsDuring(page, () =>
     page.getByLabel("Upload profile photo").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG })
   )
   await expect(page.getByText("Avatar updated")).toBeVisible()
   await expect(page.locator("header [data-slot=avatar] img")).toHaveAttribute("src", /\/storage\/v1\/object\/public\/avatars\//)
 
-  await withServerAction(page, () => page.getByRole("button", { name: "Remove" }).click())
+  await clickAction(page, page.getByRole("button", { name: "Remove" }))
   await expect(page.getByText("Avatar removed")).toBeVisible()
   await expect(page.locator("header [data-slot=avatar] img")).toHaveCount(0)
 })
@@ -217,14 +210,14 @@ test("settings show the reminders card", async ({ page }) => {
 test("add a note to today's check-in and see it on the habit page", async ({ page }) => {
   const doneButton = page.getByRole("button", { name: /"No sugar" as (not )?done today/ })
   const wasDone = (await doneButton.getAttribute("aria-pressed")) === "true"
-  if (!wasDone) await withServerAction(page, () => doneButton.click())
+  if (!wasDone) await clickAction(page, doneButton)
 
   const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: "No sugar" }) })
   const note = `E2E note ${Date.now()}`
   await card.getByRole("button", { name: /^(Add a note|Edit note)$/ }).click()
   const dialog = page.getByRole("dialog")
   await dialog.getByRole("textbox").fill(note)
-  await withServerAction(page, () => dialog.getByRole("button", { name: "Save", exact: true }).click())
+  await clickAction(page, dialog.getByRole("button", { name: "Save", exact: true }))
   await expect(page.getByText("Note saved")).toBeVisible()
 
   await card.getByRole("link", { name: "No sugar" }).click()
@@ -233,12 +226,12 @@ test("add a note to today's check-in and see it on the habit page", async ({ pag
   // remove the note (empty text) and restore the original check-in state
   await page.getByRole("button", { name: "Edit note" }).first().click()
   await dialog.getByRole("textbox").fill("")
-  await withServerAction(page, () => dialog.getByRole("button", { name: "Save", exact: true }).click())
+  await clickAction(page, dialog.getByRole("button", { name: "Save", exact: true }))
   await expect(page.getByText(note)).toHaveCount(0)
 
   if (!wasDone) {
     await page.goto("/dashboard")
     // uncheck again (the button is labelled "…as not done today" while checked)
-    await withServerAction(page, () => page.getByRole("button", { name: /"No sugar" as not done today/ }).click())
+    await clickAction(page, page.getByRole("button", { name: /"No sugar" as not done today/ }))
   }
 })

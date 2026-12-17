@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-const serverAction = (page: import("@playwright/test").Page) =>
-  page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers())
+import { clickAction } from "./actions"
 
 test("find a person by name and follow them from the results", async ({ page }) => {
   await page.goto("/login")
@@ -17,15 +16,11 @@ test("find a person by name and follow them from the results", async ({ page }) 
   const results = page.locator("[data-slot=card]", { hasText: "People matching “demo”" })
   await expect(results.getByRole("link", { name: /Demo User/ })).toBeVisible()
 
-  const followed = serverAction(page)
-  await results.getByRole("button", { name: "Follow", exact: true }).click()
-  await followed
+  await clickAction(page, results.getByRole("button", { name: "Follow", exact: true }))
   await expect(results.getByRole("button", { name: "Following" })).toHaveAttribute("aria-pressed", "true")
 
   // clean up
-  const unfollowed = serverAction(page)
-  await results.getByRole("button", { name: "Following" }).click()
-  await unfollowed
+  await clickAction(page, results.getByRole("button", { name: "Following" }))
 })
 
 test("search input can't inject filters and private profiles stay hidden", async ({ page }) => {
