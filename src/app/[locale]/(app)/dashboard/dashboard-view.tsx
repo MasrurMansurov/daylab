@@ -27,7 +27,6 @@ import { FreshStartCard } from "./fresh-start-card"
 import { InvitePrompt } from "./invite-prompt"
 import { WrappedBanner } from "./wrapped-banner"
 import { PactsCard } from "./pacts-card"
-import { ShareDialog } from "./share-dialog"
 import type { Pact } from "@/lib/pacts"
 import type { DayFeeling } from "@/lib/insights"
 import { FeelingCard } from "./feeling-card"
@@ -55,7 +54,7 @@ import { bridgesFor, completionRate, daysBetween, habitStreak, isDueToday } from
 import { asPauseReason, type PauseReason } from "@/lib/pause"
 
 import { HabitCard } from "./habit-card"
-import { HabitFormDialog } from "./habit-form-dialog"
+import { HabitFormDialog, OnceOpened, ShareDialog, usePreloadDialogs } from "./lazy-dialogs"
 import { SortableHabits } from "./sortable-habits"
 
 type Props = {
@@ -92,6 +91,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
   const router = useRouter()
   const [createOpen, setCreateOpen] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
+  usePreloadDialogs()
 
   // celebrate achievements unlocked by a check-in (the server re-renders with new stats)
   const previous = useRef(achievements)
@@ -410,7 +410,9 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
           </Button>
         </div>
       </div>
-      <ShareDialog open={shareOpen} onOpenChange={setShareOpen} />
+      <OnceOpened open={shareOpen}>
+        <ShareDialog open={shareOpen} onOpenChange={setShareOpen} />
+      </OnceOpened>
 
       {/* friends: one quiet line, not a notification center */}
       {cheers && (cheers.highFives.length > 0 || (cheers.nudges.length > 0 && leftToday > 0)) && (
@@ -602,7 +604,9 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
         </>
       )}
 
-      <HabitFormDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <OnceOpened open={createOpen}>
+        <HabitFormDialog open={createOpen} onOpenChange={setCreateOpen} />
+      </OnceOpened>
     </div>
   )
 }

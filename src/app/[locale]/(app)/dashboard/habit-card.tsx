@@ -26,7 +26,6 @@ import type { Habit } from "@/lib/data"
 import { ConfettiBurst } from "@/components/confetti-burst"
 import { Link } from "@/components/link"
 import { Notice } from "@/components/notice"
-import { NoteDialog } from "@/components/note-dialog"
 import { formatDay } from "@/i18n"
 import { useI18n } from "@/i18n/client"
 import { addDays, diffDays, type ISODate } from "@/lib/dates"
@@ -39,7 +38,7 @@ import { rateStrength, setGraduated } from "@/app/actions/wellbeing"
 import { repairStreak, repairWithGift } from "@/app/actions/streaks"
 import { cn } from "@/lib/utils"
 
-import { HabitFormDialog } from "./habit-form-dialog"
+import { HabitFormDialog, NoteDialog, OnceOpened } from "./lazy-dialogs"
 
 import { HabitSteps } from "./habit-steps"
 import { StreakGlyph } from "@/components/streak-glyph"
@@ -454,15 +453,19 @@ export function HabitCard({
         })}
       </div>
 
-      <HabitFormDialog open={editOpen} onOpenChange={setEditOpen} habit={habit} />
-      <NoteDialog
-        open={noteOpen}
-        onOpenChange={setNoteOpen}
-        habitId={habit.id}
-        habitName={habit.name}
-        date={today}
-        initialNote={todayNote ?? ""}
-      />
+      <OnceOpened open={editOpen}>
+        <HabitFormDialog open={editOpen} onOpenChange={setEditOpen} habit={habit} />
+      </OnceOpened>
+      <OnceOpened open={noteOpen}>
+        <NoteDialog
+          open={noteOpen}
+          onOpenChange={setNoteOpen}
+          habitId={habit.id}
+          habitName={habit.name}
+          date={today}
+          initialNote={todayNote ?? ""}
+        />
+      </OnceOpened>
 
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <DialogContent>
