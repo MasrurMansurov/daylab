@@ -238,3 +238,26 @@ test("the installed app on the old address asks to be installed again, then move
   await expect(page).toHaveURL(`${NEW}/en/dashboard`, { timeout: 20_000 })
   await old.close()
 })
+
+test("if Supabase doesn't answer during the claim, nothing is decided and the code still works", async ({ browser }) => {
+  const first = await browser.newContext()
+  await signIn(await first.newPage(), DEMO)
+  const old = await onOldAddress(browser, first)
+  const page = await old.newPage()
+  // the first claim gets the server's "unavailable" answer (as when Supabase is down)
+  let failed = false
+  await page.route(`${NEW}/api/handoff/claim`, async (route) => {
+    if (failed) return route.continue()
+    failed = true
+    await route.fulfill({ status: 503, json: { status: "unavailable" } })
+  })
+  await page.goto(`${OLD}/en/progress`)
+  const screen = page.locator('[data-move-state="unavailable"]')
+  await expect(screen).toContainText("Couldn't move your data just now.", { timeout: 20_000 })
+  expect(page.url()).not.toContain("#") // the code still left the address bar
+  await screen.getByRole("button", { name: "Try again" }).click()
+  await expect(page).toHaveURL(`${NEW}/en/progress`)
+  await page.goto(`${NEW}/en/settings`)
+  await expect(page.getByLabel("Username")).toHaveValue("demo")
+  await old.close()
+})

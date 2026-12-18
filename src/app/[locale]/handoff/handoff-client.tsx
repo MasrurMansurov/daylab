@@ -18,6 +18,7 @@ type Answer =
   | { status: "ok" | "signed_out"; storage: Record<string, string> }
   | { status: "conflict"; current: string; incoming: string }
   | { status: "expired" }
+  | { status: "unavailable" }
 
 export function HandoffClient() {
   const { locale, t } = useI18n()
@@ -42,8 +43,11 @@ export function HandoffClient() {
 
   const claim = useCallback(
     async (code: string, decision?: "keep" | "switch") => {
-      const res = await fetch("/api/handoff/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, decision }) })
-      const a = (await res.json().catch(() => ({ status: "expired" }))) as Answer
+      setAnswer({ status: "working" })
+      const a = await fetch("/api/handoff/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, decision }) })
+        .then((res) => res.json() as Promise<Answer>)
+        .catch((): Answer => ({ status: "unavailable" })) // offline, or no answer: the code is still good
+      if (!a || !("status" in a)) return setAnswer({ status: "unavailable" })
       if (a.status === "ok") return finish(a.storage, true)
       if (a.status === "signed_out") return finish(a.storage, false)
       if (a.status === "expired") sessionStorage.removeItem(PENDING)
@@ -84,6 +88,21 @@ export function HandoffClient() {
             {t.move.switchTo(name(answer.incoming))}
           </Button>
           {answer.incoming === "guest" && <p className="text-xs text-muted-foreground">{t.move.guestLost}</p>}
+        </CardContent>
+      </Card>
+    )
+  }
+
+  if (answer.status === "unavailable") {
+    const code = sessionStorage.getItem(PENDING) ?? ""
+    return (
+      <Card className="w-full max-w-sm items-center text-center" data-move-state="unavailable">
+        <CardHeader className="w-full">
+          <IconTile icon={CircleAlertIcon} size="lg" className="mx-auto" />
+          <CardDescription role="status">{t.move.failed}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button onClick={() => void claim(code)}>{t.move.retry}</Button>
         </CardContent>
       </Card>
     )

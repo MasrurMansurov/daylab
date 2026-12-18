@@ -3,8 +3,8 @@ import { NextResponse, type NextRequest } from "next/server"
 import { isLegacyHost, type HandoffPayload } from "@/lib/domain-move"
 import { handoffId, isHandoffCode, openHandoff } from "@/lib/handoff-crypto"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { authUnavailable } from "@/lib/session-check"
 import { createClient } from "@/lib/supabase/server"
-
 
 const noStore = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" }
 
@@ -31,7 +31,11 @@ export async function POST(request: NextRequest) {
   if (!payload) return NextResponse.json({ status: "expired" }, { headers: noStore })
 
   const supabase = await createClient()
-  const current = (await supabase.auth.getUser()).data.user
+  const { data: currentData, error: currentError } = await supabase.auth.getUser()
+  // Supabase didn't answer: "nobody signed in here" can't be told from it, and taking it for that
+  // could sign someone else in over this browser's account. The code stays valid: try again.
+  if (authUnavailable(currentError)) return NextResponse.json({ status: "unavailable" }, { status: 503, headers: noStore })
+  const current = currentData.user
   const incoming = payload.account
   const someoneElse = Boolean(incoming && current && current.id !== incoming.userId)
   if (someoneElse && !decision) {

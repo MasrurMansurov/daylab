@@ -1,6 +1,7 @@
+import { AuthApiError, AuthRetryableFetchError, AuthSessionMissingError } from "@supabase/supabase-js"
 import { describe, expect, it } from "vitest"
 
-import { sessionState } from "./session-check"
+import { sessionState, authUnavailable } from "./session-check"
 
 /**
  * sessionState against a fake Supabase: each case answers /auth/v1/user the way Supabase (or the
@@ -60,5 +61,20 @@ describe("sessionState: who gets signed out", () => {
     expect(await check(answering(never), 50)).toBe("unknown")
     expect(aborted).toBe(true)
     expect(Date.now() - started).toBeLessThan(1000)
+  })
+})
+
+describe("authUnavailable: Supabase didn't answer vs nobody signed in", () => {
+  it("network errors, 429 and 5xx decide nothing", () => {
+    expect(authUnavailable(new AuthRetryableFetchError("fetch failed", 0))).toBe(true)
+    expect(authUnavailable(new AuthApiError("slow down", 429, "over_request_rate_limit"))).toBe(true)
+    expect(authUnavailable(new AuthApiError("boom", 500, undefined))).toBe(true)
+    expect(authUnavailable(new AuthApiError("bad gateway", 502, undefined))).toBe(true)
+  })
+  it("no session, an ended session or a bad token mean nobody is signed in", () => {
+    expect(authUnavailable(null)).toBe(false)
+    expect(authUnavailable(new AuthSessionMissingError())).toBe(false)
+    expect(authUnavailable(new AuthApiError("gone", 403, "session_not_found"))).toBe(false)
+    expect(authUnavailable(new AuthApiError("bad", 400, "refresh_token_not_found"))).toBe(false)
   })
 })

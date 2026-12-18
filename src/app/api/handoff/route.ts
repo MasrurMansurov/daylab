@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { isLegacyHost, movableStorage, type HandoffPayload } from "@/lib/domain-move"
 import { HANDOFF_TTL_SECONDS, handoffId, newHandoffCode, sealHandoff } from "@/lib/handoff-crypto"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { authUnavailable } from "@/lib/session-check"
 import { createClient } from "@/lib/supabase/server"
 
 const noStore = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" }
@@ -28,7 +29,10 @@ export async function POST(request: NextRequest) {
   const storage = movableStorage(body?.storage ?? {})
 
   const supabase = await createClient()
-  const { data: userData } = await supabase.auth.getUser() // asks Supabase: a live session only
+  // asks Supabase, not just the token's signature: only a session that is still alive moves
+  const { data: userData, error: userError } = await supabase.auth.getUser()
+  // Supabase didn't answer: moving now would carry the data but silently drop the sign-in
+  if (authUnavailable(userError)) return NextResponse.json({ error: "unavailable" }, { status: 503, headers: noStore })
   const user = userData.user
   let account: HandoffPayload["account"] = null
   const admin = createAdminClient()

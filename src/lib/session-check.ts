@@ -1,3 +1,5 @@
+import { isAuthRetryableFetchError } from "@supabase/supabase-js"
+
 /**
  * Is this browser's Supabase session still alive? The proxy asks at most once a minute
  * (see src/lib/supabase/proxy.ts): getClaims() only checks the token's signature locally, so a
@@ -45,4 +47,16 @@ export async function sessionState(
   } finally {
     clearTimeout(timer)
   }
+}
+
+/**
+ * A supabase-js auth error that means "Supabase didn't answer" (network, timeout, 429, 5xx), not
+ * "nobody is signed in". Where a wrong "nobody" would cost someone their sign-in or overwrite
+ * another account (the domain move), such an answer decides nothing: try again later.
+ */
+export function authUnavailable(error: unknown): boolean {
+  if (!error) return false
+  if (isAuthRetryableFetchError(error)) return true
+  const status = (error as { status?: number }).status ?? 0
+  return status === 429 || status >= 500
 }
