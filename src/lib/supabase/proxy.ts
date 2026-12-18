@@ -10,6 +10,8 @@ import {
   type Locale,
 } from "@/i18n/config"
 
+import { sessionState } from "../session-check"
+
 import type { Database } from "./database.types"
 
 // keep in sync with the matcher in src/proxy.ts
@@ -23,8 +25,7 @@ const UNLOCALIZED_PREFIXES = ["/auth/", "/api/", "/icon", "/apple-icon", "/manif
 const ONE_YEAR = 60 * 60 * 24 * 365
 /** Remembers, for a minute, that this browser's session was confirmed alive with Supabase. */
 const SESSION_CHECKED = "st_session_checked"
-/** getUser() answers that the session or the user no longer exists. */
-const SESSION_GONE = new Set(["session_not_found", "user_not_found", "bad_jwt", "session_expired"])
+
 
 function preferredLocale(request: NextRequest): Locale {
   const saved = request.cookies.get(LOCALE_COOKIE)?.value
@@ -118,14 +119,19 @@ export async function updateSession(request: NextRequest) {
   // expires, up to an hour. Ask Supabase at most once a minute per browser instead.
   const sessionId = typeof data?.claims?.session_id === "string" ? data.claims.session_id : null
   if (isSignedIn && sessionId && request.cookies.get(SESSION_CHECKED)?.value !== sessionId) {
-    const { error } = await supabase.auth.getUser()
-    if (error && SESSION_GONE.has(error.code ?? "")) {
+    // only an explicit "this session is gone" signs out; 429, 5xx, a timeout keep the person in
+    // (src/lib/session-check.ts). getSession() reads the cookie, no network.
+    const token = (await supabase.auth.getSession()).data.session?.access_token
+    const state = token
+      ? await sessionState(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, token)
+      : "unknown"
+    if (state === "ended") {
       await supabase.auth.signOut({ scope: "local" }) // clears this browser's auth cookies
       isSignedIn = false
-    } else if (!error) {
+    } else if (state === "alive") {
       response.cookies.set(SESSION_CHECKED, sessionId, { path: "/", maxAge: 60, httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:" })
     }
-    // any other error (Supabase unreachable): keep the person signed in, ask again next time
+    // "unknown" (Supabase unreachable, rate-limited, slow): stay signed in, ask again next time
   }
 
   const redirectTo = (target: string, query = "") => {
