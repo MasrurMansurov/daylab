@@ -6,8 +6,8 @@ import { clickAction } from "./actions"
 // the same day cancels it. The time zone in use is shown next to it.
 test("day start hour: from tomorrow, and can be switched back", async ({ page }) => {
   await page.goto("/login")
-  await page.getByLabel("Email").fill("tester@streakly.dev")
-  await page.getByLabel("Password").fill("streakly-tester")
+  await page.getByLabel("Email").fill("tester@daylab.dev")
+  await page.getByLabel("Password").fill("daylab-tester")
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
 

@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test"
 
+/** The live site's demo account (DEMO_EMAIL / DEMO_PASSWORD): not written in the repository. */
+function demoAccount() {
+  const email = process.env.DEMO_EMAIL
+  const password = process.env.DEMO_PASSWORD
+  if (!email || !password) throw new Error("Set DEMO_EMAIL and DEMO_PASSWORD (the live demo account) to run this script")
+  return { email, password }
+}
+
 // Full-page screenshots of the key routes at 375 / 768 / 1440, light and dark.
 // SHOTS_OUT=after (default) | before; SHOTS_ONLY=comma-separated route filter; SHOTS_WIDTHS=375,1440
 const OUT = `rebrand/screenshots/${process.env.SHOTS_OUT ?? "after"}`
@@ -23,8 +31,8 @@ test("shots", async ({ browser }) => {
       }
       if (APP.some(want)) {
         await p.goto("/en/login")
-        await p.getByLabel("Email").fill("demo@streakly.dev")
-        await p.getByLabel("Password").fill("streakly-demo")
+        await p.getByLabel("Email").fill(demoAccount().email)
+        await p.getByLabel("Password").fill(demoAccount().password)
         await p.getByRole("button", { name: "Sign in", exact: true }).last().click()
         await expect(p).toHaveURL(/dashboard/)
         for (const r of APP.filter(want)) {

@@ -11,7 +11,7 @@ async function signIn(page: Page, email: string, password: string) {
 // Growth plan 2.1: the year in review — stories you can tap through, and a
 // 9:16 image to share that has numbers only (no habit names).
 test("year in review: tap through the story and get the share image", async ({ page }) => {
-  await signIn(page, "demo@streakly.dev", "streakly-demo")
+  await signIn(page, "demo@daylab.dev", "daylab-demo")
   await page.goto("/wrapped")
   await expect(page.getByText(/Your (\d{4}|first \d+ days?) on Daylab/)).toBeVisible()
   await page.getByRole("button", { name: "Next" }).last().click()

@@ -3,7 +3,7 @@ import { expect, test, type Page, type Route } from "@playwright/test"
 // Today's dialogs load their code on demand (src/components/lazy-dialog.tsx). A tap must never
 // be lost: before the code arrives the dialog opens with a placeholder, and if the code can't
 // load it says why and offers a way forward. Opens dialogs only — never saves anything.
-const DEMO = { email: "demo@streakly.dev", password: "streakly-demo" }
+const DEMO = { email: "demo@daylab.dev", password: "daylab-demo" }
 
 let session: Awaited<ReturnType<import("@playwright/test").BrowserContext["storageState"]>>
 

@@ -2,8 +2,8 @@ import { expect, test, type Page } from "@playwright/test"
 
 async function signIn(page: Page) {
   await page.goto("/login")
-  await page.getByLabel("Email").fill("tester@streakly.dev")
-  await page.getByLabel("Password").fill("streakly-tester")
+  await page.getByLabel("Email").fill("tester@daylab.dev")
+  await page.getByLabel("Password").fill("daylab-tester")
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
 }

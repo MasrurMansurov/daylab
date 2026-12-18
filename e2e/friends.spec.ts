@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test"
 
 import { clickAction } from "./actions"
 
-const TESTER = { email: "tester@streakly.dev", password: "streakly-tester" } // private profile
+const TESTER = { email: "tester@daylab.dev", password: "daylab-tester" } // private profile
 
 async function signIn(page: Page) {
   await page.goto("/login")

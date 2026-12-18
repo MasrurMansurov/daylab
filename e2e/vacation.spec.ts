@@ -4,8 +4,8 @@ import { clickAction } from "./actions"
 
 test("vacation mode pauses streaks and can be ended early", async ({ page }) => {
   await page.goto("/login")
-  await page.getByLabel("Email").fill("tester@streakly.dev")
-  await page.getByLabel("Password").fill("streakly-tester")
+  await page.getByLabel("Email").fill("tester@daylab.dev")
+  await page.getByLabel("Password").fill("daylab-tester")
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
   await page.getByRole("button", { name: /Walk 20 minutes/ }).click()

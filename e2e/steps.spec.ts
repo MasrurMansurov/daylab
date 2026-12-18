@@ -7,8 +7,8 @@ import { clickAction } from "./actions"
 
 async function signIn(page: Page) {
   await page.goto("/login")
-  await page.getByLabel("Email").fill("demo@streakly.dev")
-  await page.getByLabel("Password").fill("streakly-demo")
+  await page.getByLabel("Email").fill("demo@daylab.dev")
+  await page.getByLabel("Password").fill("daylab-demo")
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
 }

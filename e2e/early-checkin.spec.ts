@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test"
 // On a slow phone a habit's cell is on screen a second or two before React attaches to it.
 // A tap in that window used to vanish; now it's remembered and counts exactly once
 // (src/lib/early-tap-script.ts). Uses a temporary habit of the private tester account.
-const TESTER = { email: "tester@streakly.dev", password: "streakly-tester" }
+const TESTER = { email: "tester@daylab.dev", password: "daylab-tester" }
 
 const cellOf = (page: Page, id: string) => page.locator(`#${id} button[aria-pressed][aria-label^="Mark"]`).first()
 

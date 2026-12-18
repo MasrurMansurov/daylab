@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test"
 
 test("check-ins made offline are queued and synced when back online", async ({ page, context }) => {
   await page.goto("/login")
-  await page.getByLabel("Email").fill("tester@streakly.dev")
-  await page.getByLabel("Password").fill("streakly-tester")
+  await page.getByLabel("Email").fill("tester@daylab.dev")
+  await page.getByLabel("Password").fill("daylab-tester")
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
   await page.getByRole("button", { name: /Walk 20 minutes/ }).click()

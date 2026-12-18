@@ -4,8 +4,8 @@ import { clickAction } from "./actions"
 
 // Growth plan 3.1: a high five from the friends feed, seen by the friend on Today.
 
-const DEMO = { email: "demo@streakly.dev", password: "streakly-demo" } // public, checks in every day
-const TESTER = { email: "tester@streakly.dev", password: "streakly-tester" } // private profile, "E2E Tester"
+const DEMO = { email: "demo@daylab.dev", password: "daylab-demo" } // public, checks in every day
+const TESTER = { email: "tester@daylab.dev", password: "daylab-tester" } // private profile, "E2E Tester"
 
 async function signedIn(browser: Browser, user: { email: string; password: string }): Promise<Page> {
   const page = await (await browser.newContext()).newPage()

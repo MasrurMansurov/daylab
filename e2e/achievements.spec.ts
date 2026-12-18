@@ -11,7 +11,7 @@ async function signIn(page: Page, email: string, password: string) {
 }
 
 test("dashboard shows earned and locked achievements", async ({ page }) => {
-  await signIn(page, "demo@streakly.dev", "streakly-demo")
+  await signIn(page, "demo@daylab.dev", "daylab-demo")
   await page.goto("/progress")
   await expect(page.getByText("Achievements", { exact: true })).toBeVisible()
   await expect(page.getByText(/\d of 8 earned/)).toBeVisible()
@@ -29,7 +29,7 @@ test("public profile shows earned badges only", async ({ page }) => {
 })
 
 test("first check-in unlocks 'First step'", async ({ page }) => {
-  await signIn(page, "tester@streakly.dev", "streakly-tester")
+  await signIn(page, "tester@daylab.dev", "daylab-tester")
   const name = `E2E first ${Date.now()}`
   await page.getByRole("button", { name: "or create your own" }).click()
   await page.getByLabel("Name").fill(name)

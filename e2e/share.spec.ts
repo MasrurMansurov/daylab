@@ -5,8 +5,8 @@ test("share card: image for each period and Wordle-style text", async ({ page })
   expect((await page.request.get("/api/share-card?period=week")).status()).toBe(401)
 
   await page.goto("/login")
-  await page.getByLabel("Email").fill("demo@streakly.dev")
-  await page.getByLabel("Password").fill("streakly-demo")
+  await page.getByLabel("Email").fill("demo@daylab.dev")
+  await page.getByLabel("Password").fill("daylab-demo")
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
 

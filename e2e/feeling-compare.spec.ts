@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-// The "How you felt" card on a habit page (reports/Daybit и самочувствие в Streakly.md),
+// The "How you felt" card on a habit page (an honest with/without comparison),
 // on the demo's honest sample data: mood goes with meditation; the weekday-only
 // habits can't be compared fairly.
 

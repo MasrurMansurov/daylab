@@ -4,8 +4,8 @@ import { clickAction } from "./actions"
 
 test("mini version keeps the streak and can be upgraded to full", async ({ page }) => {
   await page.goto("/login")
-  await page.getByLabel("Email").fill("tester@streakly.dev")
-  await page.getByLabel("Password").fill("streakly-tester")
+  await page.getByLabel("Email").fill("tester@daylab.dev")
+  await page.getByLabel("Password").fill("daylab-tester")
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
   // templates come with a mini version

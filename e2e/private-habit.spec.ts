@@ -3,8 +3,8 @@ import { expect, test } from "@playwright/test"
 // A private habit is tracked as usual but never shown on the public profile.
 test("a private habit stays off the public profile", async ({ page, browser }) => {
   await page.goto("/login")
-  await page.getByLabel("Email").fill("demo@streakly.dev")
-  await page.getByLabel("Password").fill("streakly-demo")
+  await page.getByLabel("Email").fill("demo@daylab.dev")
+  await page.getByLabel("Password").fill("daylab-demo")
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
 

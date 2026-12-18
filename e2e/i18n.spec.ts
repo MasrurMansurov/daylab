@@ -19,7 +19,7 @@ test.describe("Russian browser", () => {
 
   test("server errors come back in Russian for guests", async ({ page }) => {
     await page.goto("/ru/login")
-    await page.getByLabel("Email").fill("demo@streakly.dev")
+    await page.getByLabel("Email").fill("demo@daylab.dev")
     await page.getByLabel("Пароль").fill("wrong-password-123")
     await page.getByRole("button", { name: "Войти", exact: true }).last().click()
     await expect(page.getByText("Неверный email или пароль")).toBeVisible()
@@ -27,8 +27,8 @@ test.describe("Russian browser", () => {
 
   test("dashboard uses Russian plurals and dates", async ({ page }) => {
     await page.goto("/ru/login")
-    await page.getByLabel("Email").fill("demo@streakly.dev")
-    await page.getByLabel("Пароль").fill("streakly-demo")
+    await page.getByLabel("Email").fill("demo@daylab.dev")
+    await page.getByLabel("Пароль").fill("daylab-demo")
     await page.getByRole("button", { name: "Войти", exact: true }).last().click()
     await expect(page).toHaveURL(/\/ru\/dashboard$/)
     await expect(page.getByText("За 30 дней")).toBeVisible()

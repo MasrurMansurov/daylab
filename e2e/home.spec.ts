@@ -4,8 +4,8 @@ import { expect, test } from "@playwright/test"
 
 test("signed in: the site and the logo open Today; ?home still shows the landing page", async ({ page }) => {
   await page.goto("/login")
-  await page.getByLabel("Email").fill("demo@streakly.dev")
-  await page.getByLabel("Password").fill("streakly-demo")
+  await page.getByLabel("Email").fill("demo@daylab.dev")
+  await page.getByLabel("Password").fill("daylab-demo")
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
 
@@ -50,7 +50,7 @@ test("landing: honest rules instead of a comparison, one closing action", async 
 
   const closing = page.getByRole("region", { name: "Who builds Daylab" })
   await expect(closing.getByRole("button", { name: "Try without signing up" })).toHaveCount(1)
-  await expect(closing.getByRole("link", { name: "Report a bug or idea" })).toHaveAttribute("href", /github\.com\/MasrurMansurov\/streakly\/issues\/new$/)
+  await expect(closing.getByRole("link", { name: "Report a bug or idea" })).toHaveAttribute("href", /github\.com\/MasrurMansurov\/daylab\/issues\/new$/)
   await expect(closing.getByRole("link", { name: "Or create an account right away" })).toHaveAttribute("href", "/en/login?signup=1")
 
   await page.goto("/ru")

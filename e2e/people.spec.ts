@@ -4,8 +4,8 @@ import { clickAction } from "./actions"
 
 test("find a person by name and follow them from the results", async ({ page }) => {
   await page.goto("/login")
-  await page.getByLabel("Email").fill("tester@streakly.dev")
-  await page.getByLabel("Password").fill("streakly-tester")
+  await page.getByLabel("Email").fill("tester@daylab.dev")
+  await page.getByLabel("Password").fill("daylab-tester")
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
 
@@ -25,8 +25,8 @@ test("find a person by name and follow them from the results", async ({ page }) 
 
 test("search input can't inject filters and private profiles stay hidden", async ({ page }) => {
   await page.goto("/login")
-  await page.getByLabel("Email").fill("demo@streakly.dev")
-  await page.getByLabel("Password").fill("streakly-demo")
+  await page.getByLabel("Email").fill("demo@daylab.dev")
+  await page.getByLabel("Password").fill("daylab-demo")
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
 

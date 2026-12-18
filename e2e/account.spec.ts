@@ -11,7 +11,7 @@ async function signIn(page: Page, email: string, password: string) {
 }
 
 test("export downloads all check-ins as CSV", async ({ page }) => {
-  await signIn(page, "demo@streakly.dev", "streakly-demo")
+  await signIn(page, "demo@daylab.dev", "daylab-demo")
   await page.goto("/settings")
   const download = page.waitForEvent("download")
   await page.getByRole("button", { name: "Export CSV" }).click()
@@ -25,7 +25,7 @@ test("export downloads all check-ins as CSV", async ({ page }) => {
 })
 
 test("export JSON: the open format, and the log rebuilds the check-ins", async ({ page }) => {
-  await signIn(page, "demo@streakly.dev", "streakly-demo")
+  await signIn(page, "demo@daylab.dev", "daylab-demo")
   await page.goto("/settings")
   const download = page.waitForEvent("download")
   await page.getByRole("button", { name: "Export JSON" }).click()
@@ -36,7 +36,7 @@ test("export JSON: the open format, and the log rebuilds the check-ins", async (
     habits: { id: string; name: string }[]
     events: { habit_id: string; day: string; kind: "done" | "mini" | "undo"; source: string; at: string }[]
   }
-  expect(data.format).toBe("streakly.checkins/v0")
+  expect(data.format).toBe("daylab.checkins/v0")
   const reading = data.habits.find((h) => h.name === "Read 10 pages")
   expect(reading).toBeDefined()
   expect(data.events.length).toBeGreaterThan(100)
@@ -52,7 +52,7 @@ test("export JSON: the open format, and the log rebuilds the check-ins", async (
 })
 
 test("account deletion needs the exact username", async ({ page }) => {
-  await signIn(page, "tester@streakly.dev", "streakly-tester")
+  await signIn(page, "tester@daylab.dev", "daylab-tester")
   await page.goto("/settings")
   await page.getByRole("button", { name: "Delete account…" }).click()
   const dialog = page.getByRole("dialog")
@@ -65,7 +65,7 @@ test("account deletion needs the exact username", async ({ page }) => {
 })
 
 test("dashboard shows the weekly review", async ({ page }) => {
-  await signIn(page, "demo@streakly.dev", "streakly-demo")
+  await signIn(page, "demo@daylab.dev", "daylab-demo")
   await page.goto("/progress")
   const card = page.locator("[data-slot=card]", { has: page.locator("[data-slot=card-title]", { hasText: /^This week$/ }) })
   await expect(card).toBeVisible()
@@ -74,7 +74,7 @@ test("dashboard shows the weekly review", async ({ page }) => {
 })
 
 test("dashboard shows insights found in the history", async ({ page }) => {
-  await signIn(page, "demo@streakly.dev", "streakly-demo")
+  await signIn(page, "demo@daylab.dev", "daylab-demo")
   await page.goto("/progress")
   const card = page.locator("[data-slot=card]", { has: page.locator("[data-slot=card-title]", { hasText: "Insights" }) })
   await expect(card).toBeVisible()

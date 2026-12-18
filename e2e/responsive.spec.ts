@@ -40,8 +40,8 @@ test.describe("on a 320px phone", () => {
   test("signed-in pages and dialogs fit", async ({ page }) => {
     test.setTimeout(120_000)
     await page.goto("/login")
-    await page.getByLabel("Email").fill("demo@streakly.dev")
-    await page.getByLabel("Password").fill("streakly-demo")
+    await page.getByLabel("Email").fill("demo@daylab.dev")
+    await page.getByLabel("Password").fill("daylab-demo")
     await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
     await expect(page).toHaveURL(/\/dashboard$/)
 
@@ -89,8 +89,8 @@ test.describe("on a 320px phone", () => {
     const name = `Оченьдлинноеназваниепривычкибезпробелов${Date.now()}`.slice(0, 60)
     const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: name }) })
     await page.goto("/login")
-    await page.getByLabel("Email").fill("demo@streakly.dev")
-    await page.getByLabel("Password").fill("streakly-demo")
+    await page.getByLabel("Email").fill("demo@daylab.dev")
+    await page.getByLabel("Password").fill("daylab-demo")
     await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
     await expect(page).toHaveURL(/\/dashboard$/)
 

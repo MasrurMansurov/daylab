@@ -1,6 +1,14 @@
 import { writeFileSync } from "node:fs"
 import { expect, test, type Browser, type BrowserContextOptions, type Page } from "@playwright/test"
 
+/** The live site's demo account (DEMO_EMAIL / DEMO_PASSWORD): not written in the repository. */
+function demoAccount() {
+  const email = process.env.DEMO_EMAIL
+  const password = process.env.DEMO_PASSWORD
+  if (!email || !password) throw new Error("Set DEMO_EMAIL and DEMO_PASSWORD (the live demo account) to run this script")
+  return { email, password }
+}
+
 // README screenshots (docs/screenshots/), same file names and sizes as before.
 // Uses the public demo account and only reads (the check-in GIF is rebrand/checkin-gif.spec.ts,
 // which runs against the local test database).
@@ -12,8 +20,8 @@ async function demo(browser: Browser, opts: BrowserContextOptions) {
   const ctx = await browser.newContext({ reducedMotion: "reduce", ...opts })
   const p = await ctx.newPage()
   await p.goto("/en/login")
-  await p.getByLabel("Email").fill("demo@streakly.dev")
-  await p.getByLabel("Password").fill("streakly-demo")
+  await p.getByLabel("Email").fill(demoAccount().email)
+  await p.getByLabel("Password").fill(demoAccount().password)
   await p.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(p).toHaveURL(/dashboard/)
   return { ctx, p }

@@ -6,8 +6,8 @@ import { e2eSupabase } from "./local-db"
  * Before every run, on the LOCAL test database only (e2e/local-db.ts checks that first), which
  * `npm run e2e` has just rebuilt from the migrations: makes the two accounts the tests sign in with.
  *
- * - tester@streakly.dev: "E2E Tester", private profile, no habits. Tests create what they need.
- * - demo@streakly.dev: "Demo User" (/u/demo), public, the same profile and four habits as the
+ * - tester@daylab.dev: "E2E Tester", private profile, no habits. Tests create what they need.
+ * - demo@daylab.dev: "Demo User" (/u/demo), public, the same profile and four habits as the
  *   production demo, with history from the day each habit was "created" up to yesterday. The
  *   history comes from public.demo_check_in (the function that keeps the production demo alive):
  *   deterministic, so every run starts from the same streaks. Habit ages are counted back from
@@ -16,8 +16,8 @@ import { e2eSupabase } from "./local-db"
  * The demo also gets one check-in for today, on a habit no test toggles, so "a friend who checks
  * in every day" holds on any date (the friends feed shows recent days only).
  */
-const TESTER = { email: "tester@streakly.dev", password: "streakly-tester" }
-const DEMO = { email: "demo@streakly.dev", password: "streakly-demo" }
+const TESTER = { email: "tester@daylab.dev", password: "daylab-tester" }
+const DEMO = { email: "demo@daylab.dev", password: "daylab-demo" }
 /** a daily, public demo habit that no test checks in or out */
 const DEMO_DAILY = "Learn TypeScript"
 /** the tests run in this time zone (playwright.config.ts) */
@@ -86,7 +86,7 @@ export default async function globalSetup() {
         display_name: "Demo User",
         is_public: true,
         bio: "Building one tiny habit at a time.",
-        links: ["https://github.com/streakly-demo"],
+        links: ["https://github.com/daylab-demo"],
         accent: "violet",
         banner: "berry",
         status: "Готовлюсь к полумарафону",

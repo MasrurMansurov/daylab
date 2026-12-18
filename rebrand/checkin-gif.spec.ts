@@ -13,8 +13,8 @@ test("checkin gif", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 760, height: 520 }, deviceScaleFactor: 1, colorScheme: "light" })
   const p = await ctx.newPage()
   await p.goto("/en/login")
-  await p.getByLabel("Email").fill("demo@streakly.dev")
-  await p.getByLabel("Password").fill("streakly-demo")
+  await p.getByLabel("Email").fill("demo@daylab.dev")
+  await p.getByLabel("Password").fill("daylab-demo")
   await p.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(p).toHaveURL(/dashboard/)
   // pin the card by its id: a "not done yet" filter would jump to the next card after the click

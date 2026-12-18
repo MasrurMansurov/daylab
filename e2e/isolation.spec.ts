@@ -2,8 +2,8 @@ import { expect, test, type Page } from "@playwright/test"
 
 // Regression test: a signed-in user must never see another user's habits,
 // even when that other user's profile is public (RLS lets anyone *read* those).
-const DEMO = { email: "demo@streakly.dev", password: "streakly-demo" } // public profile with habits
-const TESTER = { email: "tester@streakly.dev", password: "streakly-tester" } // private profile, no habits
+const DEMO = { email: "demo@daylab.dev", password: "daylab-demo" } // public profile with habits
+const TESTER = { email: "tester@daylab.dev", password: "daylab-tester" } // private profile, no habits
 
 async function signIn(page: Page, user: { email: string; password: string }) {
   await page.goto("/login")

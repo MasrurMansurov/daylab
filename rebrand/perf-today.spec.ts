@@ -1,5 +1,13 @@
 import { expect, test, type Browser } from "@playwright/test"
 
+/** The live site's demo account (DEMO_EMAIL / DEMO_PASSWORD): not written in the repository. */
+function demoAccount() {
+  const email = process.env.DEMO_EMAIL
+  const password = process.env.DEMO_PASSWORD
+  if (!email || !password) throw new Error("Set DEMO_EMAIL and DEMO_PASSWORD (the live demo account) to run this script")
+  return { email, password }
+}
+
 // Today (dashboard) timing, signed in as the demo account, each run with a cold browser cache.
 // Read-only: it signs in once and opens Today, it never taps anything. Checked on the live site
 // (2026-12-17, counts before/after): no guests, habits, check-ins, moods, analytics events or
@@ -13,8 +21,8 @@ async function signIn(browser: Browser) {
   const ctx = await browser.newContext({ baseURL: BASE })
   const p = await ctx.newPage()
   await p.goto("/en/login")
-  await p.getByLabel("Email").fill("demo@streakly.dev")
-  await p.getByLabel("Password").fill("streakly-demo")
+  await p.getByLabel("Email").fill(demoAccount().email)
+  await p.getByLabel("Password").fill(demoAccount().password)
   await p.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(p).toHaveURL(/dashboard/)
   const state = await ctx.storageState()

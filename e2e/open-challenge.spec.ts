@@ -2,7 +2,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test"
 
 // Growth plan 4.2: the open January challenge — one public link, join with a daily habit.
 
-const TESTER = { email: "tester@streakly.dev", password: "streakly-tester" } // private profile, "E2E Tester"
+const TESTER = { email: "tester@daylab.dev", password: "daylab-tester" } // private profile, "E2E Tester"
 const URL = "/en/c/january-2027"
 /** today where the tests run (playwright.config.ts) — the challenge has dates, the test must not */
 const TODAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dushanbe" }).format(new Date())

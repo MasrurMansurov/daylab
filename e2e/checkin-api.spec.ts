@@ -6,8 +6,8 @@ test("one-tap check-in endpoint (used by notification buttons)", async ({ page, 
   expect(anon.status()).toBe(401)
 
   await page.goto("/login")
-  await page.getByLabel("Email").fill("tester@streakly.dev")
-  await page.getByLabel("Password").fill("streakly-tester")
+  await page.getByLabel("Email").fill("tester@daylab.dev")
+  await page.getByLabel("Password").fill("daylab-tester")
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
   await page.getByRole("button", { name: /Meditate 10 minutes/ }).click()

@@ -2,8 +2,8 @@ import { expect, test, type Browser, type Page } from "@playwright/test"
 
 import { clickAction } from "./actions"
 
-const DEMO = { email: "demo@streakly.dev", password: "streakly-demo" }
-const TESTER = { email: "tester@streakly.dev", password: "streakly-tester" }
+const DEMO = { email: "demo@daylab.dev", password: "daylab-demo" }
+const TESTER = { email: "tester@daylab.dev", password: "daylab-tester" }
 
 async function signedIn(browser: Browser, user: { email: string; password: string }): Promise<Page> {
   const page = await (await browser.newContext()).newPage()

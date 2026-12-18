@@ -16,8 +16,8 @@ const challengesCard = (page: Page) => page.locator("#challenges")
 
 test("a weekly challenge with a stake: invite, join, standings", async ({ browser }) => {
   test.slow()
-  const tester = await signedIn(browser, "tester@streakly.dev", "streakly-tester")
-  const demo = await signedIn(browser, "demo@streakly.dev", "streakly-demo")
+  const tester = await signedIn(browser, "tester@daylab.dev", "daylab-tester")
+  const demo = await signedIn(browser, "demo@daylab.dev", "daylab-demo")
 
   await tester.getByRole("button", { name: /Walk 20 minutes/ }).click()
   await expect(tester.locator("section h3", { hasText: "Walk 20 minutes" })).toBeVisible()

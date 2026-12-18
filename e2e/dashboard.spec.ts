@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test"
 import { actionsDuring, clickAction, untilLive } from "./actions"
 
 // Uses the public demo account. Every test restores the state it changes.
-const DEMO = { email: "demo@streakly.dev", password: "streakly-demo" }
+const DEMO = { email: "demo@daylab.dev", password: "daylab-demo" }
 
 async function signIn(page: Page) {
   await page.goto("/login")

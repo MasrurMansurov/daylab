@@ -3,7 +3,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test"
 // Lab, the January pilot: the page, joining, the Today line, leaving.
 // The season has dates; the test doesn't assume any — it reads today where the tests run.
 
-const TESTER = { email: "tester@streakly.dev", password: "streakly-tester" }
+const TESTER = { email: "tester@daylab.dev", password: "daylab-tester" }
 const URL = "/en/lab/phone-night"
 const TODAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dushanbe" }).format(new Date())
 const JOIN_UNTIL = "2027-01-10"
