@@ -1,6 +1,8 @@
 import { expect, test, type Browser, type Page } from "@playwright/test"
 
-import { confirmEmailRequired, deleteAccount, inbox, newestLink, oldStyleLink, signUpAndConfirm } from "./mail"
+import { e2eSupabase } from "./local-db"
+
+import { confirmEmailRequired, deleteAccount, inbox, newestLink, oldStyleLink, openEmailLink, signUpAndConfirm } from "./mail"
 
 // Email links with Supabase's "Confirm email" on (npm run e2e) or off (-- --confirm-email=off):
 // sign-up, signing in before confirming, sending the email again, an outdated link, a password
@@ -54,13 +56,13 @@ test("sign-up: confirm first, send again, an old link explains itself, the newes
   expect(newest).not.toBe(first)
 
   // the first link no longer works, and the page says why
-  await page.goto(first)
+  await openEmailLink(page, first)
   // (Supabase also leaves its own #error=… fragment on the URL)
   await expect(page).toHaveURL(/\/en\/login\?error=otp_expired(#.*)?$/)
   await expect(page.getByText("This link has expired or was already used.", { exact: false })).toBeVisible()
 
   // the newest one confirms and signs in
-  await page.goto(newest)
+  await openEmailLink(page, newest)
   await expect(page.getByText("Email confirmed. Welcome to Daylab.")).toBeVisible()
   await expect(page).toHaveURL(/\/en\/dashboard$/) // the notice cleans up the address bar
   await deleteAccount(page)
@@ -77,7 +79,7 @@ test("forgot password: the emailed link sets a new password, the old one stops w
   const visitor = await (await browser.newContext()).newPage()
   await askForReset(visitor, email)
   const before = (await inbox(email)).length
-  await visitor.goto(await newestLink(email, before))
+  await openEmailLink(visitor, await newestLink(email, before))
   await expect(visitor).toHaveURL(/\/en\/reset$/)
   await expect(visitor.getByText(`For ${email}.`)).toBeVisible()
   const newPass = password()
@@ -107,7 +109,7 @@ test("the main case: a reset asked for in the installed app, the link opened in 
   expect(new URL(link).pathname).toBe("/auth/confirm")
 
   const safari = await (await browser.newContext()).newPage()
-  await safari.goto(link)
+  await openEmailLink(safari, link)
   await expect(safari).toHaveURL(/\/en\/reset$/)
   const newPass = password()
   await safari.getByLabel("New password").fill(newPass)
@@ -123,7 +125,7 @@ test("the main case: a reset asked for in the installed app, the link opened in 
 
   // the same link again: used, and the page says so
   const again = await (await browser.newContext()).newPage()
-  await again.goto(link)
+  await openEmailLink(again, link)
   await expect(again.getByText("This link has expired or was already used.", { exact: false })).toBeVisible()
   // /reset without a reset session explains instead of showing a form
   await again.goto("/en/reset")
@@ -192,7 +194,7 @@ test("a demo guest saves their progress: their habit and check-in survive until 
     await expect(page.getByText("This is a demo: data is kept for 7 days.")).toBeVisible()
     await expect(done).toHaveAttribute("aria-pressed", "true")
 
-    await page.goto(link)
+    await openEmailLink(page, link)
     await expect(page.getByText("Email confirmed. Your progress is saved to your account.")).toBeVisible({ timeout: 15_000 })
   } else {
     await expect(page.getByText(/Your account is ready/)).toBeVisible({ timeout: 15_000 })
@@ -231,7 +233,7 @@ test("a guest opens the confirmation link on another device: it signs in there, 
 
   // the email is opened on the phone: the link signs in there, with everything from the demo
   const phone = await (await browser.newContext()).newPage()
-  await phone.goto(await newestLink(email))
+  await openEmailLink(phone, await newestLink(email))
   await expect(phone.getByText("Email confirmed. Your progress is saved to your account.")).toBeVisible({ timeout: 15_000 })
   await expect(phone).toHaveURL(/\/en\/dashboard$/)
   await expect(phone.getByRole("button", { name: `Mark "${name}" as not done today` })).toHaveAttribute("aria-pressed", "true")
@@ -243,5 +245,71 @@ test("a guest opens the confirmation link on another device: it signs in there, 
   await laptop.getByLabel("Password").fill(pass)
   await laptop.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(laptop).toHaveURL(/\/en\/dashboard$/)
+  await deleteAccount(phone)
+})
+
+test("a mail scanner opening the link first doesn't use it up", async ({ page, browser }) => {
+  const email = address("scanner")
+  await page.goto("/en/login")
+  await page.getByRole("tab", { name: "Sign up" }).click()
+  await signUpAndConfirm(page, email, password())
+  const asked = await (await browser.newContext()).newPage()
+  await askForReset(asked, email)
+  const link = await newestLink(email, (await inbox(email)).length)
+
+  // the scanner: fetches the link and follows every redirect, twice for good measure
+  for (let i = 0; i < 2; i++) {
+    const res = await asked.request.get(link)
+    expect(res.ok()).toBe(true)
+    expect(new URL(res.url()).pathname).toBe("/en/confirm")
+  }
+
+  // the person, afterwards: the link still works
+  const person = await (await browser.newContext()).newPage()
+  await openEmailLink(person, link)
+  await expect(person).toHaveURL(/\/en\/reset$/)
+  await expect(person.getByText(`For ${email}.`)).toBeVisible()
+  await deleteAccount(page)
+})
+
+test("after a password reset, another device is signed out", async ({ page, browser }) => {
+  const email = address("devices")
+  await page.goto("/en/login")
+  await page.getByRole("tab", { name: "Sign up" }).click()
+  await signUpAndConfirm(page, email, password()) // "the laptop", signed in
+
+  const { url, key } = e2eSupabase()
+  const renew = (refreshToken: string) =>
+    fetch(`${url}/auth/v1/token?grant_type=refresh_token`, {
+      method: "POST",
+      headers: { apikey: key, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    })
+  // the laptop's session, from its cookie (whole or in chunks .0, .1 …; not the PKCE verifier)
+  const cookies = (await page.context().cookies()).filter((c) => /^sb-[^-]+-auth-token(\.\d+)?$/.test(c.name))
+  const raw = cookies.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true })).map((c) => c.value).join("")
+  const session = JSON.parse(Buffer.from(raw.replace(/^base64-/, ""), "base64").toString("utf8")) as { refresh_token: string }
+  // control: before the reset it renews (and hands out the token the laptop would use next)
+  const before = await renew(session.refresh_token)
+  expect(before.status, "the laptop's session renews before the reset").toBe(200)
+  const nextToken = ((await before.json()) as { refresh_token: string }).refresh_token
+
+  const phone = await (await browser.newContext()).newPage()
+  await askForReset(phone, email)
+  await openEmailLink(phone, await newestLink(email, (await inbox(email)).length))
+  await phone.getByLabel("New password").fill(password())
+  await phone.getByRole("button", { name: "Save password" }).click()
+  await expect(phone).toHaveURL(/\/en\/dashboard$/)
+
+  // after it: the laptop can't renew any more (its current access token runs out within the hour)
+  expect((await renew(nextToken)).status, "the laptop's session renews after the reset").toBe(400)
+  // and the laptop, once a minute has passed (the proxy asks Supabase at most once a minute),
+  // is out: opening Today leads to the sign-in page
+  await page.context().clearCookies({ name: "st_session_checked" })
+  await page.goto("/en/dashboard")
+  await expect(page).toHaveURL(/\/en\/login$/)
+  // the phone, where the password was reset, stays signed in
+  await phone.reload()
+  await expect(phone).toHaveURL(/\/en\/dashboard$/)
   await deleteAccount(phone)
 })

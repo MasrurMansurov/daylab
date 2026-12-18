@@ -55,14 +55,23 @@ test("one main navigation: three sections on desktop, four tabs on phones", asyn
   }
 })
 
-test("the first Tab reaches the skip link, which jumps to the page", async ({ page, isMobile }) => {
-  test.skip(isMobile, "keyboard")
-  await page.goto("/en/templates")
-  // under a busy test run the first key can land before the page is ready
-  await page.waitForLoadState("load")
-  await page.keyboard.press("Tab")
-  const skip = page.getByRole("link", { name: "Skip to content" })
-  await expect(skip).toBeFocused()
-  await skip.press("Enter")
-  await expect(page).toHaveURL(/#main$/)
-})
+// The skip link is a plain <a href="#main">: it must work before the page comes alive too
+// (a slow phone, a keyboard user who starts at once). What counts is where the next Tab goes —
+// into the page, past the header — not the "#main" in the address bar, which Next.js may
+// rewrite when the page comes alive (that made the old check flaky under load).
+for (const js of [false, true]) {
+  test(`the first Tab reaches the skip link, and the next Tab is in the page (${js ? "after" : "before"} the page comes alive)`, async ({ browser, isMobile }) => {
+    test.skip(isMobile, "keyboard")
+    const ctx = await browser.newContext({ javaScriptEnabled: js })
+    const page = await ctx.newPage()
+    await page.goto("/en/templates")
+    if (js) await page.waitForLoadState("load")
+    await page.keyboard.press("Tab")
+    const skip = page.getByRole("link", { name: "Skip to content" })
+    await expect(skip).toBeFocused()
+    await skip.press("Enter")
+    await page.keyboard.press("Tab")
+    await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest("#main"))).toBe(true)
+    await ctx.close()
+  })
+}

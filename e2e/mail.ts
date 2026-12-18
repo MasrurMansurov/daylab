@@ -47,6 +47,19 @@ export function oldStyleLink(link: string, type: "signup" | "recovery" | "email_
   return `${api}/auth/v1/verify?token=${encodeURIComponent(token)}&type=${type}&redirect_to=${encodeURIComponent(redirect)}`
 }
 
+/**
+ * Opens an email link the way a person does: our links (/auth/confirm) land on a page with a
+ * "Continue" button, and only pressing it uses the one-time token; links of the old kind go
+ * straight through Supabase.
+ */
+export async function openEmailLink(page: Page, link: string) {
+  await page.goto(link)
+  if (new URL(page.url()).pathname.endsWith("/confirm")) {
+    await page.getByRole("button", { name: "Continue" }).click()
+    await page.waitForURL((url) => !url.pathname.endsWith("/confirm"))
+  }
+}
+
 let required: boolean | undefined
 /** Is "Confirm email" on in the local Supabase? */
 export async function confirmEmailRequired(): Promise<boolean> {
@@ -65,7 +78,7 @@ export async function signUpAndConfirm(page: Page, email: string, password: stri
   await page.getByRole("button", { name: "Create account" }).click()
   if (await confirmEmailRequired()) {
     await expect(page.getByText("Check your inbox")).toBeVisible({ timeout: 15_000 })
-    await page.goto(await newestLink(email))
+    await openEmailLink(page, await newestLink(email))
   }
   await expect(page).toHaveURL(/\/dashboard(\?.*)?$/, { timeout: 15_000 })
 }

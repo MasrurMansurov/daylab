@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { confirmEmailRequired, newestLink } from "./mail"
+import { confirmEmailRequired, newestLink, openEmailLink } from "./mail"
 
 // Growth plan 1.3: try the app without signing up. A guest gets two months of
 // sample habits, can use their own habits, can't reach other people, and can
@@ -50,7 +50,7 @@ test("demo: try without signing up, then save it as an account", async ({ browse
       await expect(dialog.getByRole("heading", { name: "Check your inbox" })).toBeVisible({ timeout: 15_000 })
       await page.reload()
       await expect(page.getByText("This is a demo: data is kept for 7 days.")).toBeVisible()
-      await page.goto(await newestLink(email))
+      await openEmailLink(page, await newestLink(email))
       await expect(page.getByText("Email confirmed. Your progress is saved to your account.")).toBeVisible({ timeout: 15_000 })
     } else {
       await expect(page.getByText(/Your account is ready/)).toBeVisible({ timeout: 15_000 })
