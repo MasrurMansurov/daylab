@@ -285,13 +285,23 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // The emails, in Russian and English, with links that work in any browser (/auth/confirm,
+      // token_hash + verifyOtp on the server). Production uses the same HTML, pasted into the
+      // dashboard (Authentication → Emails); keep the two in sync.
+      "template": {
+        "confirmation": {
+          "subject": "Подтвердите почту · Confirm your email",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "email_change": {
+          "subject": "Подтвердите новый адрес · Confirm your new address",
+          "content_path": "./supabase/templates/email_change.html"
+        },
+        "recovery": {
+          "subject": "Новый пароль · Set a new password",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
