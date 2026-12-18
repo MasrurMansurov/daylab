@@ -25,8 +25,8 @@ export function AttributionCapture() {
 export function AttributionSave() {
   useEffect(() => {
     try {
-      if (sessionStorage.getItem("streakly:attr-saved")) return
-      sessionStorage.setItem("streakly:attr-saved", "1")
+      if (sessionStorage.getItem("daylab:attr-saved")) return
+      sessionStorage.setItem("daylab:attr-saved", "1")
     } catch {}
     void saveAttribution().catch(() => {})
   }, [])

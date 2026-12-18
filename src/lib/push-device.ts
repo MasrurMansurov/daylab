@@ -9,9 +9,9 @@ import { removePushSubscription, savePushSubscription } from "@/app/actions/remi
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""
 /** Set while the person wants reminders on this device (survives a revoked subscription). */
-const WANTED_KEY = "streakly:push-wanted"
+const WANTED_KEY = "daylab:push-wanted"
 /** Endpoint already confirmed with the server in this app session. */
-const SYNCED_KEY = "streakly:push-synced"
+const SYNCED_KEY = "daylab:push-synced"
 
 const storage = {
   get: (s: Storage, k: string) => {

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
  *  - a Lab result gets the same pose whatever the outcome ("no clear
  *    difference" is an answer too);
  *  - it never speaks, never appears on errors, and can be switched off in
- *    Settings (`streakly:character` = "off" → html[data-character="off"], see
+ *    Settings (`daylab:character` = "off" → html[data-character="off"], see
  *    globals.css and the inline script in the root layout).
  *
  * Drawn by hand on a 48 grid: a few shapes, no thin strokes, one color

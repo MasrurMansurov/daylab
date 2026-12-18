@@ -8,7 +8,7 @@ import { Notice } from "@/components/notice"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/i18n/client"
 
-const KEY = "streakly:invite-prompt-hidden-until"
+const KEY = "daylab:invite-prompt-hidden-until"
 const listeners = new Set<() => void>()
 const subscribe = (fn: () => void) => (listeners.add(fn), () => void listeners.delete(fn))
 const hiddenNow = () => {

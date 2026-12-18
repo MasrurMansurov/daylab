@@ -7,7 +7,7 @@
  * Per device; on by default.
  */
 
-const KEY = "streakly:reminder-sound"
+const KEY = "daylab:reminder-sound"
 
 export function reminderSoundOn(): boolean {
   try {

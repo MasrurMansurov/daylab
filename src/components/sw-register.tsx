@@ -5,7 +5,7 @@ import { useEffect } from "react"
 import { isChunkError } from "@/lib/chunk-error"
 import { unsubscribeThisDevice } from "@/lib/push-device"
 
-const RELOADED_KEY = "streakly:chunk-reload"
+const RELOADED_KEY = "daylab:chunk-reload"
 
 /**
  * Registers the service worker (offline support + notifications) in production,

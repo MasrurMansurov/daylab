@@ -91,7 +91,7 @@ export function NightTap({ slug, night, value }: { slug: string; night: ISODate;
 /** Counts the first time someone sees their result (once per device). */
 export function RevealSeen({ slug }: { slug: string }) {
   useEffect(() => {
-    const key = `streakly:lab:revealed:${slug}`
+    const key = `daylab:lab:revealed:${slug}`
     try {
       if (localStorage.getItem(key)) return
       localStorage.setItem(key, "1")

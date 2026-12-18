@@ -125,7 +125,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
 
   // optimistic check-ins: UI updates instantly, server confirms in the background
   // offline check-ins: queued on the device, shown right away, sent when the connection is back
-  const queueKey = `streakly:offline:${profile?.username ?? "me"}`
+  const queueKey = `daylab:offline:${profile?.username ?? "me"}`
   const [queue, setQueue] = useState<QueuedToggle[]>([])
   const [online, setOnline] = useState(true)
   // bumped on return to the app → retry sending (Safari has no Background Sync)

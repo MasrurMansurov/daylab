@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch"
 import { useI18n } from "@/i18n/client"
 
 /** Device-local switch for the companion (components/day-character.tsx). The key keeps the app's storage prefix. */
-const KEY = "streakly:character"
+const KEY = "daylab:character"
 
 const read = () => {
   try {

@@ -13,8 +13,8 @@ import { habitColor } from "@/lib/habit-colors"
 import { cn } from "@/lib/utils"
 
 /** per device: when the card was last shown / hidden (a cap and a dismissal, nothing more) */
-const SHOWN_KEY = "streakly:fresh-start:shown"
-const HIDDEN_KEY = "streakly:fresh-start:hidden"
+const SHOWN_KEY = "daylab:fresh-start:shown"
+const HIDDEN_KEY = "daylab:fresh-start:hidden"
 
 function read(key: string): ISODate | null {
   try {

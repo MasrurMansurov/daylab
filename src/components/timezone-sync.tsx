@@ -7,7 +7,7 @@ import { syncTimezone } from "@/app/actions/reminders"
 import { browserTimezone } from "@/components/day-rollover"
 import { TIMEZONE_COOKIE } from "@/lib/dates"
 
-const SYNCED_KEY = "streakly:tz-synced"
+const SYNCED_KEY = "daylab:tz-synced"
 
 /**
  * Keeps one timezone for every surface:

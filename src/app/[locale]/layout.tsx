@@ -8,6 +8,7 @@ import { notFound } from "next/navigation"
 
 import { CharacterPref } from "@/components/character-pref"
 import { EARLY_TAP_SCRIPT } from "@/lib/early-tap-script"
+import { STORAGE_RENAME_SCRIPT } from "@/lib/storage-rename-script"
 import { ThemeProvider } from "@/components/theme-provider"
 import { AttributionCapture } from "@/components/attribution"
 import { DayRollover } from "@/components/day-rollover"
@@ -74,10 +75,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
       className={`${onest.variable} ${martian.variable} ${unbounded.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
+        {/* storage saved under the product's old name moves to "daylab:" before anything reads it */}
+        <script dangerouslySetInnerHTML={{ __html: STORAGE_RENAME_SCRIPT }} />
         {/* the companion switched off on this device (Settings): hide it before the first paint */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem("streakly:character")==="off")document.documentElement.dataset.character="off"}catch(e){}`,
+            __html: `try{if(localStorage.getItem("daylab:character")==="off")document.documentElement.dataset.character="off"}catch(e){}`,
           }}
         />
         <CharacterPref />

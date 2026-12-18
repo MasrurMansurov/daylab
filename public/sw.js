@@ -4,7 +4,8 @@
 //   good copy as a fallback, so the app opens without a connection.
 //   Check-ins made offline are queued by the page itself and sent later.
 
-const CACHE = "streakly-v3"
+// a new name: on activate every other cache (the old name's included) is deleted
+const CACHE = "daylab-v1"
 const OFFLINE_HTML = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daylab — offline</title><style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#fbfaf7;color:#1d1a15;text-align:center;padding:24px}
 p{color:#66635c;max-width:320px}@media(prefers-color-scheme:dark){body{background:#110f0c;color:#f2f0ec}p{color:#a8a49c}}</style></head>
@@ -81,7 +82,7 @@ self.addEventListener("push", (event) => {
     data = { body: event.data && event.data.text() }
   }
 
-  const tag = data.tag || "streakly"
+  const tag = data.tag || "daylab"
   const tasks = [
     (async () => {
       // A notification with the same tag still sitting in the notification

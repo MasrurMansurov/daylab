@@ -50,12 +50,12 @@ export function YearInPixels({ initialYear }: { initialYear: number }) {
   // load after mount (the server render has no access to this browser's storage)
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setCells(store.read(`streakly:pixels:${year}`, {}));
+    setCells(store.read(`daylab:pixels:${year}`, {}));
   }, [year]);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLabels(
-      store.read(`streakly:pixels:labels:${locale}`, [...t.pixels.labels]),
+      store.read(`daylab:pixels:labels:${locale}`, [...t.pixels.labels]),
     );
   }, [locale, t.pixels.labels]);
 
@@ -86,17 +86,17 @@ export function YearInPixels({ initialYear }: { initialYear: number }) {
     if (next[key] === brush) delete next[key];
     else next[key] = brush;
     setCells(next);
-    store.write(`streakly:pixels:${year}`, next);
+    store.write(`daylab:pixels:${year}`, next);
   };
   const rename = (i: number, value: string) => {
     const next = labels.map((l, j) => (j === i ? value : l));
     setLabels(next);
-    store.write(`streakly:pixels:labels:${locale}`, next);
+    store.write(`daylab:pixels:labels:${locale}`, next);
   };
   const clear = () => {
     if (!window.confirm(t.pixels.clearConfirm)) return;
     setCells({});
-    store.write(`streakly:pixels:${year}`, {});
+    store.write(`daylab:pixels:${year}`, {});
   };
 
   return (
