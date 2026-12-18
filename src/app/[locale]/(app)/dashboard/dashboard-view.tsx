@@ -36,7 +36,7 @@ import { FeelingCard } from "./feeling-card"
 import type { Challenge } from "@/lib/challenges"
 import { isAnnounced, OPEN_CHALLENGE, type OpenLine } from "@/lib/open-challenge"
 import type { RewardItem } from "@/lib/profile-style"
-import type { LabLine as LabLineData } from "@/lib/lab"
+import { labProtocol, type LabLine as LabLineData } from "@/lib/lab"
 import { LabLine } from "@/components/lab/lab-line"
 import { ChallengesCard } from "@/components/challenges/challenges-card"
 import type { Pause, Repair } from "@/lib/data"
@@ -96,7 +96,8 @@ type Toggle = { habitId: string; date: ISODate; done: boolean; mini?: boolean }
 export function DashboardView({ habits: serverHabits, logs, today, profile, archivedCount, todayNotes, todaySteps = {}, achievements, pacts, challenges, repairs, pauses, strength, feelings, cheers, spareRepairs = 0, openChallenge = null, lab = null, journey, totalCheckins }: Props) {
   const { locale, t } = useI18n()
   const openLine = openChallenge && isAnnounced(openChallenge, today) ? <OpenChallengeLine line={openChallenge} /> : null
-  const show = disclosure(journey)
+  // while an experiment still takes people, its invitation comes right after the first check-in
+  const show = disclosure(journey, { labJoinUntil: lab?.kind === "invite" ? labProtocol(lab.slug)?.joinUntil : null })
   // someone in an experiment sees its line and the morning rating whatever their check-ins (the pilot)
   const labParticipant = Boolean(lab && lab.kind !== "invite")
   const labLine = lab && (labParticipant || show.labInvite) ? <LabLine line={lab} /> : null

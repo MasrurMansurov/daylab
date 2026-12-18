@@ -22,20 +22,20 @@ const GuestSaveDialog = saveDialog.Lazy
  * and a way to save it for whoever wants to (no asking on day one). From the third day, or at a
  * milestone: the offer, with the date the data goes.
  */
-export function GuestBanner({ stage, deleteAfter, daysLeft }: { stage: "quiet" | "offer"; deleteAfter: ISODate; daysLeft: number }) {
+export function GuestBanner({ stage, deletesOn, daysLeft }: { stage: "quiet" | "offer"; deletesOn: ISODate; daysLeft: number }) {
   const { locale, t } = useI18n()
   const [open, setOpen] = useState(false)
   useIdlePreload(saveDialog)
   // a tap before the page came alive (slow phone) still opens it
   useEarlyTap("guest-save", () => setOpen(true))
-  const until = formatDay(locale, deleteAfter, { month: "long", day: "numeric" })
+  const on = formatDay(locale, deletesOn, { month: "long", day: "numeric" })
 
   return (
     <>
       {stage === "quiet" ? (
         <p role="status" className="mb-6 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
           <HourglassIcon className="size-4 shrink-0" aria-hidden />
-          <span>{t.demo.quiet(until)}</span>
+          <span>{t.demo.quiet(on)}</span>
           <button
             type="button"
             data-early-tap="guest-save"
@@ -51,7 +51,7 @@ export function GuestBanner({ stage, deleteAfter, daysLeft }: { stage: "quiet" |
           icon={HourglassIcon}
           tone="warning"
           className="mb-6"
-          title={t.demo.offer(daysLeft, until)}
+          title={t.demo.offer(daysLeft, on)}
           action={
             <Button size="sm" data-early-tap="guest-save" onClick={() => setOpen(true)}>
               {t.demo.save}

@@ -15,7 +15,7 @@ import { periodRange, type SharePeriod, type ShareHabit } from "./share"
 import type { DayFeeling } from "./insights"
 import { bridgesFor, habitStreak, weekStart } from "./streaks"
 import { evaluateAchievements, statsFromRow } from "./achievements"
-import { GUEST_DAYS, type Journey } from "./journey"
+import { GUEST_DAYS, guestDeletesOn, localDay, type Journey } from "./journey"
 import { addDays, DEFAULT_TIMEZONE, isValidTimezone, logicalToday, parseDayStart, TIMEZONE_COOKIE, type DayStart, type ISODate } from "./dates"
 import { createClient, createPublicClient } from "./supabase/server"
 import type { AchievementStats } from "./achievements"
@@ -937,18 +937,22 @@ export async function getLabCatalog(): Promise<{ today: ISODate; current: { slug
  * Where a guest is (lib/journey.ts): for the "save your progress" line on every app page.
  * Three small reads, only for guests.
  */
-export async function getGuestJourney(userId: string): Promise<Journey> {
-  const [{ today }, supabase] = await Promise.all([getToday(), createClient()])
+export async function getGuestJourney(userId: string): Promise<{ journey: Journey; deletesOn: ISODate }> {
+  const [{ today, timeZone }, supabase] = await Promise.all([getToday(), createClient()])
   const [{ data: profile }, { data: days }, stats] = await Promise.all([
     supabase.from("profiles").select("created_at").eq("id", userId).single(),
     supabase.from("habit_logs").select("log_date").eq("user_id", userId).gte("log_date", addDays(today, -GUEST_DAYS - 1)),
     achievementStats(supabase, userId),
   ])
+  const createdAt = profile?.created_at ?? new Date().toISOString()
   return {
-    guest: true,
-    since: (profile?.created_at ?? today).slice(0, 10),
-    today,
-    activeDays: new Set((days ?? []).map((d) => d.log_date)).size,
-    bestStreak: stats.bestStreak,
+    journey: {
+      guest: true,
+      since: localDay(createdAt, timeZone),
+      today,
+      activeDays: new Set((days ?? []).map((d) => d.log_date)).size,
+      bestStreak: stats.bestStreak,
+    },
+    deletesOn: guestDeletesOn(createdAt, timeZone),
   }
 }

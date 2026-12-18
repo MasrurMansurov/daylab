@@ -121,7 +121,7 @@ test("a guest with check-ins and an unsent offline check-in keeps all of it", as
   await expect(page).toHaveURL(`${NEW}/en/dashboard`, { timeout: 20_000 })
 
   // the same guest, the saved check-in, the queued one sent, the setting carried over
-  await expect(page.getByText(/Your guest data will be deleted in 7 days/)).toBeVisible()
+  await expect(page.getByText(/Your guest data will be deleted in \d+ days/)).toBeVisible()
   await expect(cell(page, savedId)).toHaveAttribute("aria-pressed", "true")
   await expect(cell(page, queuedId)).toHaveAttribute("aria-pressed", "true")
   await expect(page.locator("html")).toHaveAttribute("data-character", "off")

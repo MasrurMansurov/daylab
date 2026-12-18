@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { disclosure, guestSave, type Journey } from "./journey"
+import { disclosure, guestDeletesOn, guestSave, localDay, type Journey } from "./journey"
 
 const j = (over: Partial<Journey>): Journey => ({ guest: true, since: "2027-01-10", today: "2027-01-10", activeDays: 0, bestStreak: 0, ...over })
 
@@ -23,17 +23,51 @@ describe("what Today shows, by days with check-ins (the conditions, as a table)"
 })
 
 describe("a guest's save offer", () => {
+  const ON = "2027-01-18"
   it("day one and two: only a quiet line", () => {
-    expect(guestSave(j({})).stage).toBe("quiet")
-    expect(guestSave(j({ today: "2027-01-11", activeDays: 2, bestStreak: 2 })).stage).toBe("quiet")
+    expect(guestSave(j({}), ON).stage).toBe("quiet")
+    expect(guestSave(j({ today: "2027-01-11", activeDays: 2, bestStreak: 2 }), ON).stage).toBe("quiet")
   })
-  it("the third day", () => expect(guestSave(j({ today: "2027-01-12" })).stage).toBe("offer"))
+  it("the third day", () => expect(guestSave(j({ today: "2027-01-12" }), ON).stage).toBe("offer"))
   it("a milestone: 3 days with check-ins or a 3-day streak", () => {
-    expect(guestSave(j({ activeDays: 3 })).stage).toBe("offer")
-    expect(guestSave(j({ bestStreak: 3 })).stage).toBe("offer")
+    expect(guestSave(j({ activeDays: 3 }), ON).stage).toBe("offer")
+    expect(guestSave(j({ bestStreak: 3 }), ON).stage).toBe("offer")
   })
-  it("says until when the data is kept", () => {
-    expect(guestSave(j({ today: "2027-01-12" }))).toMatchObject({ deleteAfter: "2027-01-17", daysLeft: 5 })
-    expect(guestSave(j({ today: "2027-01-20" })).daysLeft).toBe(0)
+  it("counts the days to the real deletion day", () => {
+    expect(guestSave(j({ today: "2027-01-12" }), ON)).toMatchObject({ deletesOn: ON, daysLeft: 6 })
+    expect(guestSave(j({ today: "2027-01-18" }), ON).daysLeft).toBe(0)
   })
+})
+
+describe("the day the cleanup deletes a guest (daily at 03:45 UTC, created more than 7 days before)", () => {
+  it("created in the afternoon (UTC): the run on day 8", () => {
+    // 7 days are up at 16:00 UTC on the 25th; the next run is 03:45 UTC on the 26th
+    expect(guestDeletesOn("2026-12-18T16:00:00Z", "UTC")).toBe("2026-12-26")
+    expect(guestDeletesOn("2026-12-18T16:00:00Z", "Asia/Dushanbe")).toBe("2026-12-26") // 08:45 there
+  })
+  it("created before 03:45 UTC: the run on day 7", () => {
+    expect(guestDeletesOn("2026-12-18T02:00:00Z", "UTC")).toBe("2026-12-25")
+  })
+  it("exactly at 03:45: not that run ('more than 7 days'), the next", () => {
+    expect(guestDeletesOn("2026-12-18T03:45:00Z", "UTC")).toBe("2026-12-26")
+  })
+  it("west of UTC the run falls on the evening before", () => {
+    expect(guestDeletesOn("2026-12-18T16:00:00Z", "America/Los_Angeles")).toBe("2026-12-25") // 19:45 there
+  })
+  it("the first day in the person's zone", () => {
+    expect(localDay("2026-12-18T22:00:00Z", "Asia/Dushanbe")).toBe("2026-12-19")
+  })
+})
+
+describe("the Lab's invitation, by date", () => {
+  const joinUntil = "2027-01-10"
+  it("while an experiment takes people: right after the first check-in", () => {
+    expect(disclosure(j({ today: "2027-01-10", activeDays: 1 }), { labJoinUntil: joinUntil }).labInvite).toBe(true)
+    expect(disclosure(j({ today: "2026-12-28", activeDays: 0 }), { labJoinUntil: joinUntil }).labInvite).toBe(false)
+  })
+  it("after the last day to join: 3 days with check-ins again", () => {
+    expect(disclosure(j({ today: "2027-01-11", activeDays: 1 }), { labJoinUntil: joinUntil }).labInvite).toBe(false)
+    expect(disclosure(j({ today: "2027-01-13", activeDays: 3 }), { labJoinUntil: joinUntil }).labInvite).toBe(true)
+  })
+  it("no experiment open: 3 days", () => expect(disclosure(j({ activeDays: 1 })).labInvite).toBe(false))
 })

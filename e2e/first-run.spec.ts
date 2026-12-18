@@ -46,7 +46,7 @@ test("a newcomer: a tiny habit, checked off within a minute, nothing asked", asy
   expect(Math.round(box.height)).toBeGreaterThanOrEqual(48)
 
   // day one asks for nothing: a quiet line about the data, no offer, no share, no invite
-  await expect(page.getByText(/^Guest mode: your data is kept until/)).toBeVisible()
+  await expect(page.getByText(/^Guest mode: your data will be deleted on /)).toBeVisible()
   await expect(page.getByText(/Your guest data will be deleted/)).toHaveCount(0)
   await expect(page.getByRole("button", { name: "Share" })).toHaveCount(0)
 
@@ -111,13 +111,24 @@ test("the third day: the save offer, with the date the guest data goes", async (
   await page.getByRole("button", { name: "Read 1 page" }).click()
   await page.getByRole("button", { name: "Skip" }).click()
   await expect(page).toHaveURL(/\/en\/dashboard$/, { timeout: 20_000 })
-  await expect(page.getByText(/^Guest mode: your data is kept until/)).toBeVisible()
+  await expect(page.getByText(/^Guest mode: your data will be deleted on /)).toBeVisible()
 
   // two days later (the account's first day moved back)
   const { error } = await admin().from("profiles").update({ created_at: new Date(Date.now() - 2 * 86_400_000).toISOString() }).eq("id", await guestId(page))
   expect(error).toBeNull()
   await page.reload()
-  await expect(page.getByText(/^Your guest data will be deleted in 5 days, on /)).toBeVisible()
+  // the day the nightly cleanup (03:45 UTC, created more than 7 days before) really deletes it,
+  // in the test's time zone, and the days left until then
+  const { data: row } = await admin().from("profiles").select("created_at").eq("id", await guestId(page)).single()
+  const due = Date.parse(row!.created_at) + 7 * 86_400_000
+  const run = new Date(due)
+  run.setUTCHours(3, 45, 0, 0)
+  if (run.getTime() <= due) run.setUTCDate(run.getUTCDate() + 1)
+  const tz = "Asia/Dushanbe"
+  const ymd = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(d)
+  const daysLeft = Math.round((Date.parse(ymd(run)) - Date.parse(ymd(new Date()))) / 86_400_000)
+  const on = new Intl.DateTimeFormat("en-US", { timeZone: tz, month: "long", day: "numeric" }).format(run)
+  await expect(page.getByText(`Your guest data will be deleted in ${daysLeft} days, on ${on}`, { exact: true })).toBeVisible()
   await expect(page.getByRole("button", { name: "Save progress" })).toBeVisible()
   await expect(page.getByText(/^Guest mode/)).toHaveCount(0)
 })

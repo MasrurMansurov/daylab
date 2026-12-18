@@ -52,7 +52,16 @@ function Compare({
   )
 }
 
-export function InsightsCard({ insights, habitColors = {} }: { insights: Insight[]; habitColors?: Record<string, string> }) {
+export function InsightsCard({
+  insights,
+  habitColors = {},
+  soon,
+}: {
+  insights: Insight[]
+  habitColors?: Record<string, string>
+  /** too few days yet: "after 7 days with check-ins: 3 of 7 so far" instead of the generic empty line */
+  soon?: { days: number; of: number }
+}) {
   const { t, locale } = useI18n()
   const x = t.insights
   const one = new Intl.NumberFormat(intlLocale[locale], { minimumFractionDigits: 1, maximumFractionDigits: 1 })
@@ -67,7 +76,7 @@ export function InsightsCard({ insights, habitColors = {} }: { insights: Insight
       </CardHeader>
       <CardContent>
         {insights.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{x.empty}</p>
+          <p className="text-sm text-muted-foreground">{soon ? t.progress.teaserSoon(soon.days, soon.of) : x.empty}</p>
         ) : (
           <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]">
             {insights.map((i) => {

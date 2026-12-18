@@ -690,9 +690,13 @@ export const en = {
     backToDemo: "Back to my habits",
     backToDemoShort: "My habits",
     tryHint: "A ready-made 2-month example — no email, no password",
-    quiet: (until: string) => `Guest mode: your data is kept until ${until}.`,
-    offer: (days: number, until: string) =>
-      days > 0 ? `Your guest data will be deleted in ${days} ${p(days, "day", "days")}, on ${until}` : "Your guest data will be deleted tonight",
+    quiet: (on: string) => `Guest mode: your data will be deleted on ${on}.`,
+    offer: (days: number, on: string) =>
+      days > 1
+        ? `Your guest data will be deleted in ${days} days, on ${on}`
+        : days === 1
+          ? `Your guest data will be deleted tomorrow, ${on}`
+          : `Your guest data will be deleted today, ${on}`,
     bannerHint: "Save your progress as a free account: just an email, and everything you checked off stays.",
     save: "Save progress",
     dialogTitle: "Save your progress",

@@ -15,6 +15,7 @@ import { weeklyReview } from "@/lib/review"
 import { bridgesFor } from "@/lib/streaks"
 
 import { ActivityChart } from "../dashboard/activity-chart"
+import { THRESHOLDS } from "@/lib/journey"
 import { InsightsCard } from "../dashboard/insights-card"
 import { WeeklyReview } from "../dashboard/weekly-review"
 
@@ -84,7 +85,11 @@ export function ProgressView({ habits, logs, today, achievements, feelings, repa
         <>
           <WeeklyReview review={review} />
           {letter}
-          <InsightsCard insights={insights} habitColors={Object.fromEntries(habits.map((h) => [h.id, h.color]))} />
+          <InsightsCard
+            insights={insights}
+            habitColors={Object.fromEntries(habits.map((h) => [h.id, h.color]))}
+            soon={perDay.size < THRESHOLDS.insights ? { days: perDay.size, of: THRESHOLDS.insights } : undefined}
+          />
 
           <div className="grid gap-4 lg:grid-cols-5">
             <Card className="lg:col-span-3">
