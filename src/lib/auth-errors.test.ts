@@ -37,7 +37,7 @@ describe("authErrorKey", () => {
 })
 
 describe("every key has a message in both languages", () => {
-  const linkKeys = ["otp_expired", "access_denied", "other_browser", "default"] as const
+  const linkKeys = ["otp_expired", "access_denied", "other_browser", "moved", "default"] as const
   const authKeys = ["invalidCredentials", "emailNotConfirmed", "tooManyEmails", "tooManyAttempts", "userExists", "weakPassword", "samePassword", "unknown"] as const
   for (const [lang, t] of [["en", en], ["ru", ru]] as const) {
     it(lang, () => {

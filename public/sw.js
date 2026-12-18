@@ -61,7 +61,8 @@ self.addEventListener("fetch", (event) => {
         const cache = await caches.open(CACHE)
         try {
           const res = await fetch(request)
-          if (res.ok && res.type === "basic" && !res.redirected) cache.put(request, res.clone())
+          // not the old address's moving page: offline, the app itself should open (domain move)
+          if (res.ok && res.type === "basic" && !res.redirected && !res.headers.get("X-Daylab-Moving")) cache.put(request, res.clone())
           return res
         } catch {
           return (

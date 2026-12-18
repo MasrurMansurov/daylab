@@ -5,7 +5,7 @@
  */
 
 /** An email link that didn't work (Supabase's ?error / ?error_code, or our own). */
-export type LinkErrorKey = "otp_expired" | "access_denied" | "other_browser" | "default"
+export type LinkErrorKey = "otp_expired" | "access_denied" | "other_browser" | "moved" | "default"
 
 export function linkErrorKey(errorCode: string | null | undefined, error?: string | null): LinkErrorKey {
   const code = errorCode ?? error
@@ -20,6 +20,9 @@ export function linkErrorKey(errorCode: string | null | undefined, error?: strin
     case "pkce_code_verifier_not_found":
     case "other_browser":
       return "other_browser"
+    // our own: the domain move carried the data but not the sign-in (src/lib/domain-move.ts)
+    case "moved":
+      return "moved"
     default:
       return "default"
   }

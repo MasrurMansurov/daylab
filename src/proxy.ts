@@ -1,11 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server"
 
+import { isLegacyHost } from "@/lib/domain-move"
+import { legacyHostResponse } from "@/lib/domain-move-proxy"
 import { updateSession } from "@/lib/supabase/proxy"
 
 /** Usernames are a–z 0–9 _ — a capital letter in a profile URL is always a duplicate of the lowercase one. */
 const UPPERCASE_PROFILE = /^\/(en|ru)\/u\/([^/]*[A-Z][^/]*)\/?$/
 
 export async function proxy(request: NextRequest) {
+  // the old address hands people over to the new one (src/lib/domain-move.ts)
+  const legacy = legacyHostResponse(request)
+  if (legacy) return legacy
+  if (isLegacyHost(request.headers.get("host"))) return NextResponse.next() // served there as is
   const profile = UPPERCASE_PROFILE.exec(request.nextUrl.pathname)
   if (profile) {
     const url = request.nextUrl.clone()
@@ -39,5 +45,11 @@ export const config = {
     { source: "/(en|ru)", has: [{ type: "query", key: "error" }] },
     // 6. an email link that fell back to the Site URL (?code=…) → /auth/callback
     { source: "/(en|ru)", has: [{ type: "query", key: "code" }] },
+    // 7. the old address, on every path (src/lib/domain-move.ts): hostnames without the port,
+    //    as Next compares them. old.localhost is the old address in the end-to-end tests (Next
+    //    treats 127.0.0.1 as localhost, so it can't play another site); what happens there is
+    //    decided by LEGACY_HOSTS, unset in production until the move.
+    { source: "/((?!_next/static|_next/image).*)", has: [{ type: "host", value: "streakly-pied-six.vercel.app" }] },
+    { source: "/((?!_next/static|_next/image).*)", has: [{ type: "host", value: "old.localhost" }] },
   ],
 }

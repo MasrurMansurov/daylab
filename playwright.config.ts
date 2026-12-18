@@ -4,7 +4,7 @@ import { e2eSupabase } from "./e2e/local-db"
 
 // The tests change data, so they run only against a local Supabase (e2e/local-db.ts). This line
 // stops the run, before anything is built, started or written, if the database isn't local.
-const supabase = e2eSupabase()
+const supabase = e2eSupabase({ needSecret: true })
 
 // its own port, and never an already running server: one built earlier may point at production
 const PORT = 3200
@@ -36,6 +36,11 @@ export default defineConfig({
     env: {
       NEXT_PUBLIC_SUPABASE_URL: supabase.url,
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: supabase.key,
+      // the domain move (e2e/domain-move.spec.ts): this build is the new address at localhost,
+      // and the same server at old.localhost plays the old one (another site to the browser)
+      NEXT_PUBLIC_SITE_URL: `http://localhost:${PORT}`,
+      LEGACY_HOSTS: "old.localhost",
+      SUPABASE_SECRET_KEY: supabase.secretKey!,
     },
   },
 })
