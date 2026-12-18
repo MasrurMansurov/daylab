@@ -1,12 +1,14 @@
 import { expect, test } from "@playwright/test"
 
+import { addHabit } from "./actions"
+
 test("check-ins made offline are queued and synced when back online", async ({ page, context }) => {
   await page.goto("/login")
   await page.getByLabel("Email").fill("tester@daylab.dev")
   await page.getByLabel("Password").fill("daylab-tester")
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
-  await page.getByRole("button", { name: /Walk 20 minutes/ }).click()
+  await addHabit(page, "Walk 20 minutes")
   const toggle = page.getByRole("button", { name: 'Mark "Walk 20 minutes" as done today' })
   await expect(toggle).toBeVisible()
 
@@ -35,6 +37,6 @@ test("check-ins made offline are queued and synced when back online", async ({ p
     await card.getByRole("button", { name: "Habit actions" }).click()
     await page.getByRole("menuitem", { name: "Delete" }).click()
     await page.getByRole("button", { name: "Delete", exact: true }).click()
-    await expect(page.getByRole("button", { name: "or create your own" })).toBeVisible()
+    await expect(page.getByRole("button", { name: "My own habit" })).toBeVisible()
   }
 })

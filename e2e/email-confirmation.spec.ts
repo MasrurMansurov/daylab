@@ -30,6 +30,10 @@ async function askForReset(page: Page, email: string) {
   await expect(page.getByText(`If ${email} has an account, a link to set a new password is on its way.`, { exact: false })).toBeVisible()
 }
 
+
+// the guest line: the save offer, or the quiet "guest mode" line (samples gone once saving starts)
+const GUEST_LINE = /^(Your guest data will be deleted in 7 days|Guest mode: your data is kept until)/
+
 test("sign-up: confirm first, send again, an old link explains itself, the newest one signs you in", async ({ page }) => {
   test.skip(!(await confirmEmailRequired()), '"Confirm email" is off')
   const email = address("signup")
@@ -159,7 +163,7 @@ test("links of the old kind (emails sent before the templates changed) still wor
 
 test("a demo guest saves their progress: their habit and check-in survive until the email is confirmed", async ({ page, browser }) => {
   test.setTimeout(90_000)
-  await page.goto("/en")
+  await page.goto("/en/demo")
   await page.getByRole("button", { name: "Try without signing up" }).first().click()
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 20_000 })
 
@@ -191,7 +195,7 @@ test("a demo guest saves their progress: their habit and check-in survive until 
 
     // not confirmed yet: still the demo, and the habit and check-in are all there
     await page.reload()
-    await expect(page.getByText("This is a demo: data is kept for 7 days.")).toBeVisible()
+    await expect(page.getByText(GUEST_LINE)).toBeVisible()
     await expect(done).toHaveAttribute("aria-pressed", "true")
 
     await openEmailLink(page, link)
@@ -199,7 +203,7 @@ test("a demo guest saves their progress: their habit and check-in survive until 
   } else {
     await expect(page.getByText(/Your account is ready/)).toBeVisible({ timeout: 15_000 })
   }
-  await expect(page.getByText("This is a demo: data is kept for 7 days.")).toHaveCount(0)
+  await expect(page.getByText(GUEST_LINE)).toHaveCount(0)
   await expect(done).toHaveAttribute("aria-pressed", "true")
 
   // the account works on its own: email and password, in a fresh browser
@@ -212,7 +216,7 @@ test("a demo guest saves their progress: their habit and check-in survive until 
 test("a guest opens the confirmation link on another device: it signs in there, with the demo's data", async ({ page, browser }) => {
   test.skip(!(await confirmEmailRequired()), '"Confirm email" is off')
   test.setTimeout(90_000)
-  await page.goto("/en")
+  await page.goto("/en/demo")
   await page.getByRole("button", { name: "Try without signing up" }).first().click()
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 20_000 })
   const name = `E2E phone ${Date.now()}`
@@ -237,7 +241,7 @@ test("a guest opens the confirmation link on another device: it signs in there, 
   await expect(phone.getByText("Email confirmed. Your progress is saved to your account.")).toBeVisible({ timeout: 15_000 })
   await expect(phone).toHaveURL(/\/en\/dashboard$/)
   await expect(phone.getByRole("button", { name: `Mark "${name}" as not done today` })).toHaveAttribute("aria-pressed", "true")
-  await expect(phone.getByText("This is a demo: data is kept for 7 days.")).toHaveCount(0)
+  await expect(phone.getByText(GUEST_LINE)).toHaveCount(0)
   // and email + password work too
   const laptop = await (await browser.newContext()).newPage()
   await laptop.goto("/en/login")

@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test"
 
+import { addHabit } from "./actions"
+
 test("one-tap check-in endpoint (used by notification buttons)", async ({ page, request }) => {
   // not signed in → 401
   const anon = await request.post("/api/checkin", { data: { habitId: "00000000-0000-0000-0000-000000000000" } })
@@ -10,7 +12,7 @@ test("one-tap check-in endpoint (used by notification buttons)", async ({ page, 
   await page.getByLabel("Password").fill("daylab-tester")
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
-  await page.getByRole("button", { name: /Meditate 10 minutes/ }).click()
+  await addHabit(page, "Meditate 10 minutes")
   const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: "Meditate 10 minutes" }) })
   await expect(card).toBeVisible()
   const habitId = (await card.getAttribute("id"))!.replace("habit-", "")
@@ -30,6 +32,6 @@ test("one-tap check-in endpoint (used by notification buttons)", async ({ page, 
     await card.getByRole("button", { name: "Habit actions" }).click()
     await page.getByRole("menuitem", { name: "Delete" }).click()
     await page.getByRole("button", { name: "Delete", exact: true }).click()
-    await expect(page.getByRole("button", { name: "or create your own" })).toBeVisible()
+    await expect(page.getByRole("button", { name: "My own habit" })).toBeVisible()
   }
 })

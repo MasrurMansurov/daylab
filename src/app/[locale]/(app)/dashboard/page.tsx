@@ -23,7 +23,7 @@ export default function DashboardPage() {
 }
 
 async function Dashboard() {
-  const [{ habits, logs, today, profile, archivedCount, todayNotes, todaySteps, stats, repairs, pauses, strength, feelings, spareRepairs }, pacts, challenges, cheers, openChallenge, lab] =
+  const [{ user, habits, logs, today, profile, archivedCount, todayNotes, todaySteps, stats, repairs, pauses, strength, feelings, spareRepairs }, pacts, challenges, cheers, openChallenge, lab] =
     await Promise.all([
     getDashboardData(),
     getPacts(),
@@ -52,6 +52,14 @@ async function Dashboard() {
       spareRepairs={spareRepairs}
       openChallenge={openChallenge}
       lab={lab}
+      journey={{
+        guest: user.isGuest,
+        since: (profile?.created_at ?? today).slice(0, 10),
+        today,
+        activeDays: new Set(logs.map((l) => l.log_date)).size,
+        bestStreak: stats.bestStreak,
+      }}
+      totalCheckins={stats.totalCheckins}
     />
   )
 }

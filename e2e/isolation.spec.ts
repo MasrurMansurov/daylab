@@ -21,7 +21,7 @@ test("users only see their own habits", async ({ page, context }) => {
   await context.clearCookies()
 
   await signIn(page, TESTER)
-  await expect(page.getByRole("button", { name: "or create your own" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "My own habit" })).toBeVisible()
   await expect(page.getByRole("link", { name: "Read 10 pages" })).toHaveCount(0)
 
   await page.goto(demoHabitHref!)
@@ -31,16 +31,16 @@ test("users only see their own habits", async ({ page, context }) => {
   await expect(page.getByText("Nothing archived")).toBeVisible()
 })
 
-test("a new user can start from a template in one tap", async ({ page }) => {
+test("a new user starts from a tiny habit: one tap, one optional step", async ({ page }) => {
   await signIn(page, TESTER)
-  await page.getByRole("button", { name: /Drink 8 glasses of water/ }).click()
-  await expect(page.getByText("“Drink 8 glasses of water” added")).toBeVisible()
-  const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: "Drink 8 glasses of water" }) })
+  await page.getByRole("button", { name: "Drink a glass of water" }).click()
+  await page.getByRole("button", { name: "Skip" }).click()
+  const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: "Drink a glass of water" }) })
   await expect(card).toBeVisible()
 
   // clean up so the tester account stays empty
   await card.getByRole("button", { name: "Habit actions" }).click()
   await page.getByRole("menuitem", { name: "Delete" }).click()
   await page.getByRole("button", { name: "Delete", exact: true }).click()
-  await expect(page.getByRole("button", { name: "or create your own" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "My own habit" })).toBeVisible()
 })

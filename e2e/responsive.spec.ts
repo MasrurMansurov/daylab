@@ -30,7 +30,7 @@ async function layoutProblems(page: Page): Promise<string[]> {
 test.describe("on a 320px phone", () => {
   test.use({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true })
 
-  for (const path of ["/ru", "/en", "/ru/login", "/ru/leaderboard", "/ru/privacy", "/ru/u/demo", "/ru/demo", "/ru/templates", "/ru/templates/workout", "/ru/habit-tracker-printable", "/ru/year-in-pixels"]) {
+  for (const path of ["/ru", "/en", "/ru/login", "/ru/leaderboard", "/ru/privacy", "/ru/u/demo", "/ru/demo", "/ru/start", "/en/start", "/ru/templates", "/ru/templates/workout", "/ru/habit-tracker-printable", "/ru/year-in-pixels"]) {
     test(`public page ${path} fits`, async ({ page }) => {
       await page.goto(path)
       expect(await layoutProblems(page)).toEqual([])
@@ -71,14 +71,14 @@ test.describe("on a 320px phone", () => {
     expect(problems).toEqual([])
   })
 
-  // a demo guest on the site gets "Demo" instead of "Sign in" — still within 320px
+  // a guest on the site gets "My habits" instead of "Sign in" — still within 320px
   test("a demo guest's header fits on public pages", async ({ page }) => {
     await page.goto("/ru/demo")
     await page.getByRole("button", { name: "Попробовать без регистрации" }).first().click()
     await expect(page).toHaveURL(/\/dashboard$/, { timeout: 20_000 })
     for (const path of ["/ru", "/en"]) {
       await page.goto(path)
-      await expect(page.getByRole("banner").getByRole("link", { name: /^(Демо|Demo)$/ })).toBeVisible()
+      await expect(page.getByRole("banner").getByRole("link", { name: /^(Привычки|My habits)$/ })).toBeVisible()
       expect(await layoutProblems(page), path).toEqual([])
     }
   })

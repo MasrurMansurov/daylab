@@ -49,7 +49,7 @@ test("landing: honest rules instead of a comparison, one closing action", async 
   await expect(page.getByText(/Two misses in a row end the streak/)).toBeVisible()
 
   const closing = page.getByRole("region", { name: "Who builds Daylab" })
-  await expect(closing.getByRole("button", { name: "Try without signing up" })).toHaveCount(1)
+  await expect(closing.getByRole("link", { name: "Start without signing up" })).toHaveAttribute("href", "/en/start")
   await expect(closing.getByRole("link", { name: "Report a bug or idea" })).toHaveAttribute("href", /github\.com\/MasrurMansurov\/daylab\/issues\/new$/)
   await expect(closing.getByRole("link", { name: "Or create an account right away" })).toHaveAttribute("href", "/en/login?signup=1")
 
@@ -57,15 +57,23 @@ test("landing: honest rules instead of a comparison, one closing action", async 
   await expect(page.getByRole("region", { name: "Кто делает Daylab" }).getByText("Масрур Мансуров")).toBeVisible()
 })
 
-test("the closing demo button starts the demo; a guest on the site gets a way back", async ({ page }) => {
+test("the closing button leads to the first habit; a guest on the site gets a way back", async ({ page }) => {
   await page.goto("/en")
-  await page.getByRole("region", { name: "Who builds Daylab" }).getByRole("button", { name: "Try without signing up" }).click()
+  await page.getByRole("region", { name: "Who builds Daylab" }).getByRole("link", { name: "Start without signing up" }).click()
+  await expect(page).toHaveURL(/\/en\/start$/)
+  await page.getByRole("button", { name: "Drink a glass of water" }).click()
+  await page.getByRole("button", { name: "Skip" }).click()
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 20_000 })
 
   // a demo guest is not redirected away from the landing page — and sees it as a visitor
   await page.goto("/en")
   await expect(page.getByRole("heading", { level: 1 })).toContainText("The habit tracker that forgives")
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Today" })).toHaveCount(0)
-  await page.getByRole("banner").getByRole("link", { name: "Back to the demo" }).click()
+  // the main button now leads back too (decided in the browser: the landing stays one cached page)
+  // (the hero's and the closing one)
+  for (const link of await page.getByRole("main").getByRole("link", { name: "Back to my habits" }).all()) {
+    await expect(link).toHaveAttribute("href", "/en/dashboard")
+  }
+  await page.getByRole("banner").getByRole("link", { name: "Back to my habits" }).click()
   await expect(page).toHaveURL(/\/dashboard$/)
 })

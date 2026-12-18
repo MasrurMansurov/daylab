@@ -49,3 +49,17 @@ export async function clickAction(page: Page, target: Locator) {
   await untilLive(target)
   await actionsDuring(page, () => target.click())
 }
+
+/**
+ * A habit for a test, through the "New habit" form (the one-tap starters on an empty Today are
+ * tiny first habits now; tests that need a particular habit make it here). Waits for its card.
+ */
+export async function addHabit(page: Page, name: string, { mini }: { mini?: string } = {}) {
+  await page.getByRole("button", { name: "New habit", exact: true }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel("Name").fill(name)
+  if (mini) await dialog.getByLabel(/^Mini version/).fill(mini)
+  await dialog.getByRole("button", { name: "Create habit" }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(page.locator("[data-slot=card] h3", { hasText: name }).first()).toBeVisible()
+}

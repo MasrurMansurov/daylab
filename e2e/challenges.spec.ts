@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test"
 
-import { clickAction } from "./actions"
+import { clickAction, addHabit } from "./actions"
 
 async function signedIn(browser: Browser, email: string, password: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage()
@@ -19,7 +19,7 @@ test("a weekly challenge with a stake: invite, join, standings", async ({ browse
   const tester = await signedIn(browser, "tester@daylab.dev", "daylab-tester")
   const demo = await signedIn(browser, "demo@daylab.dev", "daylab-demo")
 
-  await tester.getByRole("button", { name: /Walk 20 minutes/ }).click()
+  await addHabit(tester, "Walk 20 minutes")
   await expect(tester.locator("section h3", { hasText: "Walk 20 minutes" })).toBeVisible()
   await tester.goto("/u/demo")
   await clickAction(tester, tester.getByRole("button", { name: "Follow", exact: true }))
@@ -74,7 +74,7 @@ test("a weekly challenge with a stake: invite, join, standings", async ({ browse
     await habit.getByRole("button", { name: "Habit actions" }).click()
     await tester.getByRole("menuitem", { name: "Delete" }).click()
     await tester.getByRole("button", { name: "Delete", exact: true }).click()
-    await expect(tester.getByRole("button", { name: "or create your own" })).toBeVisible()
+    await expect(tester.getByRole("button", { name: "My own habit" })).toBeVisible()
     await tester.goto("/u/demo")
     await clickAction(tester, tester.getByRole("button", { name: "Following" }))
   }

@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test"
 
-import { clickAction } from "./actions"
+import { clickAction, addHabit } from "./actions"
 
 const DEMO = { email: "demo@daylab.dev", password: "daylab-demo" }
 const TESTER = { email: "tester@daylab.dev", password: "daylab-tester" }
@@ -30,7 +30,7 @@ test("two friends start a pact, see each other's check-ins, then end it", async 
   const demo = await signedIn(browser, DEMO)
 
   // tester: a habit to commit + follow demo
-  await tester.getByRole("button", { name: /Drink 8 glasses of water/ }).click()
+  await addHabit(tester, "Drink 8 glasses of water")
   await expect(tester.locator("section h3", { hasText: "Drink 8 glasses of water" })).toBeVisible()
   await tester.goto("/u/demo")
   await clickAction(tester, tester.getByRole("button", { name: "Follow", exact: true }))
@@ -108,7 +108,7 @@ test("two friends start a pact, see each other's check-ins, then end it", async 
     await habit.getByRole("button", { name: "Habit actions" }).click()
     await tester.getByRole("menuitem", { name: "Delete" }).click()
     await tester.getByRole("button", { name: "Delete", exact: true }).click()
-    await expect(tester.getByRole("button", { name: "or create your own" })).toBeVisible()
+    await expect(tester.getByRole("button", { name: "My own habit" })).toBeVisible()
 
     await tester.goto("/u/demo")
     await clickAction(tester, tester.getByRole("button", { name: "Following" }))

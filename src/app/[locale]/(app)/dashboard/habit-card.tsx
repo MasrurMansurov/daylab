@@ -31,6 +31,7 @@ import { formatDay } from "@/i18n"
 import { useI18n } from "@/i18n/client"
 import { addDays, diffDays, type ISODate } from "@/lib/dates"
 import { habitColor } from "@/lib/habit-colors"
+import { HISTORY_DAYS } from "@/lib/history"
 import { canComeBackToday } from "@/lib/comeback"
 import type { PauseReason } from "@/lib/pause"
 import { completionRate, countInWeek, FREEZES_PER_MONTH, habitStreak, repairCandidate, weekStart } from "@/lib/streaks"
@@ -159,7 +160,7 @@ export function HabitCard({
           title={miniToday ? t.habit.miniDoneHint : undefined}
           className={cn(
             // today's cell: the same rounded square as the symbol and the week strip
-            "relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[13px] border-2 transition-[border-color,transform] duration-(--duration-fast) active:scale-95",
+            "relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-[14px] border-2 transition-[border-color,transform] duration-(--duration-fast) active:scale-95",
             doneToday ? "border-transparent text-white dark:text-background" : "border-input hover:border-foreground/50"
           )}
         >
@@ -244,8 +245,12 @@ export function HabitCard({
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs whitespace-nowrap text-muted-foreground">
             <span className={cn("inline-flex items-center gap-1 font-medium", streak.current > 0 && "text-foreground")}>
               <StreakGlyph empty={streak.current === 0} className={cn("size-3.5", streak.current === 0 ? "text-muted-foreground/60" : "text-streak")} />
-              {/* no big "0": a broken streak reads as a fresh start, the record stays next to it */}
-              {streak.current === 0 && streak.best > 0 ? t.habit.startToday : t.habit.streak(streak.current, streak.unit)}
+              {/* no big "0" after a miss: what was done stays in view (all check-ins, the record next to it) */}
+              {streak.current === 0 && streak.best > 0
+                ? habit.created_at.slice(0, 10) >= addDays(today, -(HISTORY_DAYS - 1))
+                  ? t.habit.total(done.size)
+                  : t.habit.totalHalfYear(done.size)
+                : t.habit.streak(streak.current, streak.unit)}
             </span>
             {streak.freezesUsed !== undefined && streak.freezesUsed > 0 && (
               <span

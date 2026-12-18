@@ -14,11 +14,14 @@ export function TryDemoButton({
   variant = "outline",
   className,
   source,
+  label,
 }: {
   variant?: "outline" | "ghost" | "default"
   className?: string
   /** where the demo was started (analytics: hero, landing-cta, demo-page, login — lib/demo-source.ts) */
   source?: DemoSource
+  /** a quieter wording where the demo is the second choice (/start: "or look at an example") */
+  label?: string
 }) {
   const { t } = useI18n()
   const [pending, start] = useTransition()
@@ -37,7 +40,7 @@ export function TryDemoButton({
         })
       }
     >
-      <PlayIcon aria-hidden /> {pending ? t.common.pleaseWait : t.demo.try}
+      {!label && <PlayIcon aria-hidden />} {pending ? t.common.pleaseWait : (label ?? t.demo.try)}
     </Button>
   )
 }

@@ -8,7 +8,7 @@ let guest: Awaited<ReturnType<BrowserContext["storageState"]>>
 test.beforeAll(async ({ browser }) => {
   const ctx = await browser.newContext()
   const page = await ctx.newPage()
-  await page.goto("/en")
+  await page.goto("/en/demo")
   await page.getByRole("button", { name: "Try without signing up" }).first().click()
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 20_000 })
   guest = await ctx.storageState()

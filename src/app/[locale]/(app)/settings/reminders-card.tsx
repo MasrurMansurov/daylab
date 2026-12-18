@@ -28,6 +28,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
+import { PushPrimer } from "@/components/push-primer"
 import { useI18n } from "@/i18n/client"
 import type { ReminderSettings } from "@/lib/data"
 import { cn } from "@/lib/utils"
@@ -75,6 +76,7 @@ export function RemindersCard({ initial }: { initial: ReminderSettings }) {
   const [timezone, setTimezone] = useState(initial.timezone)
   const [customTime, setCustomTime] = useState(initial.remindAt)
   const [soundOn, setSoundOn] = useState(true)
+  const [primer, setPrimer] = useState(false)
   const [pending, startTransition] = useTransition()
   // "today"/"tomorrow" depends on the browser clock: skip it during SSR
   const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false)
@@ -184,7 +186,17 @@ export function RemindersCard({ initial }: { initial: ReminderSettings }) {
             aria-label={t.reminders.toggle}
             checked={enabled}
             disabled={pending || support !== "ok" || !VAPID_PUBLIC_KEY}
-            onCheckedChange={toggle}
+            onCheckedChange={(on) => (on && Notification.permission === "default" ? setPrimer(true) : toggle(on))}
+          />
+          {/* never asked: our screen first, the browser's prompt from its button */}
+          <PushPrimer
+            open={primer}
+            time={remindAt}
+            onAllow={() => {
+              setPrimer(false)
+              toggle(true)
+            }}
+            onLater={() => setPrimer(false)}
           />
         </div>
       </CardHeader>

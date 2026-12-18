@@ -1,5 +1,5 @@
 import { Link } from "@/components/link"
-import { TryDemoButton } from "@/components/try-demo-button"
+import { StartButton } from "@/components/start-button"
 import { getDictionary, type Locale } from "@/i18n"
 import { AUTHOR, REPO_URL } from "@/lib/seo"
 import { typo } from "@/lib/typography"
@@ -53,7 +53,7 @@ export function Closing({ locale }: { locale: Locale }) {
       <div className="grid gap-3 border-t pt-8">
         <p className="text-lg font-semibold">{typo(locale, c.ctaLine)}</p>
         <div>
-          <TryDemoButton variant="default" source="landing-cta" className="w-full sm:w-auto" />
+          <StartButton className="w-full sm:w-auto" />
         </div>
         <p className="max-w-md text-sm text-muted-foreground">{typo(locale, c.ctaNote)}</p>
         <Link href="/login?signup=1" className="w-fit text-sm font-medium underline underline-offset-4 hover:text-primary">

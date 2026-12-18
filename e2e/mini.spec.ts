@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { clickAction } from "./actions"
+import { clickAction, addHabit } from "./actions"
 
 test("mini version keeps the streak and can be upgraded to full", async ({ page }) => {
   await page.goto("/login")
@@ -8,8 +8,7 @@ test("mini version keeps the streak and can be upgraded to full", async ({ page 
   await page.getByLabel("Password").fill("daylab-tester")
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
-  // templates come with a mini version
-  await page.getByRole("button", { name: /Read 10 pages/ }).click()
+  await addHabit(page, "Read 10 pages", { mini: "1 page" })
   const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: "Read 10 pages" }) })
   await expect(card).toBeVisible()
 
@@ -32,6 +31,6 @@ test("mini version keeps the streak and can be upgraded to full", async ({ page 
     await card.getByRole("button", { name: "Habit actions" }).click()
     await page.getByRole("menuitem", { name: "Delete" }).click()
     await page.getByRole("button", { name: "Delete", exact: true }).click()
-    await expect(page.getByRole("button", { name: "or create your own" })).toBeVisible()
+    await expect(page.getByRole("button", { name: "My own habit" })).toBeVisible()
   }
 })

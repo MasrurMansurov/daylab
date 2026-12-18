@@ -22,7 +22,7 @@ test("a habit can have its own reminder time", async ({ page }) => {
   await signIn(page)
 
   const name = `E2E remind ${Date.now()}`
-  await page.getByRole("button", { name: "or create your own" }).click()
+  await page.getByRole("button", { name: "New habit", exact: true }).click()
   await page.getByLabel("Name").fill(name)
   const dialog = page.getByRole("dialog")
   await dialog.getByLabel(/^Reminder/).fill("07:37")
@@ -74,7 +74,7 @@ test("setting a reminder time turns notifications on for this device", async ({ 
   await signIn(page)
 
   const name = `E2E push ${Date.now()}`
-  await page.getByRole("button", { name: "or create your own" }).click()
+  await page.getByRole("button", { name: "New habit", exact: true }).click()
   await page.getByLabel("Name").fill(name)
   await page.getByRole("dialog").getByLabel(/^Reminder/).fill("07:43")
   await page.getByRole("button", { name: "Create habit" }).click()

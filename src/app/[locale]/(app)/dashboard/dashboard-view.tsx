@@ -23,7 +23,9 @@ import { canComeBackToday, comebackDays, isQuickComeback } from "@/lib/comeback"
 import { AchievementBadge } from "@/components/achievement-badge"
 import { IconTile } from "@/components/icon-tile"
 import { SummaryStrip } from "@/components/summary-strip"
-import { HabitTemplates } from "./habit-templates"
+import { ConfettiBurst } from "@/components/confetti-burst"
+import { StarterPicker } from "@/components/starter-picker"
+import { disclosure, THRESHOLDS, type Journey } from "@/lib/journey"
 import { FreshStartCard } from "./fresh-start-card"
 import { InvitePrompt } from "./invite-prompt"
 import { WrappedBanner } from "./wrapped-banner"
@@ -83,13 +85,24 @@ type Props = {
   cheers?: { highFives: string[]; nudges: string[] }
   /** spare streak repairs from accepted invites */
   spareRepairs?: number
+  /** how far along the person is: what Today shows them (lib/journey.ts) */
+  journey: Journey
+  /** check-ins ever (server): 0 → the next one is the first */
+  totalCheckins: number
 }
 
 type Toggle = { habitId: string; date: ISODate; done: boolean; mini?: boolean }
 
-export function DashboardView({ habits: serverHabits, logs, today, profile, archivedCount, todayNotes, todaySteps = {}, achievements, pacts, challenges, repairs, pauses, strength, feelings, cheers, spareRepairs = 0, openChallenge = null, lab = null }: Props) {
+export function DashboardView({ habits: serverHabits, logs, today, profile, archivedCount, todayNotes, todaySteps = {}, achievements, pacts, challenges, repairs, pauses, strength, feelings, cheers, spareRepairs = 0, openChallenge = null, lab = null, journey, totalCheckins }: Props) {
   const { locale, t } = useI18n()
   const openLine = openChallenge && isAnnounced(openChallenge, today) ? <OpenChallengeLine line={openChallenge} /> : null
+  const show = disclosure(journey)
+  // someone in an experiment sees its line and the morning rating whatever their check-ins (the pilot)
+  const labParticipant = Boolean(lab && lab.kind !== "invite")
+  const labLine = lab && (labParticipant || show.labInvite) ? <LabLine line={lab} /> : null
+  // the first check-in ever, made just now: a small celebration and the one rule worth knowing
+  const [firstCheckIn, setFirstCheckIn] = useState<{ habitId: string; date: ISODate } | null>(null)
+  const celebratedFirst = useRef(false)
   const router = useRouter()
   const [createOpen, setCreateOpen] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
@@ -99,8 +112,12 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
 
   // celebrate achievements unlocked by a check-in (the server re-renders with new stats)
   const previous = useRef(achievements)
+  // each one once per visit: undone and checked again, it isn't news (and would bury the undo toast)
+  const celebrated = useRef(new Set<string>())
   useEffect(() => {
     for (const id of newlyEarned(previous.current, achievements)) {
+      if (celebrated.current.has(id)) continue
+      celebrated.current.add(id)
       toast.success(t.achievements.unlocked(t.achievements.items[id].name), {
         duration: 6000,
         icon: <AchievementBadge id={id} size={28} className="motion-safe:animate-pop" />,
@@ -274,6 +291,22 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
       toast.success(t.comeback.title, { description: quick ? t.comeback.quick : t.comeback.text(n), duration: 6000 })
       setCelebration((c) => c + 1)
     }
+    // the very first check-in: celebrate it and tell the one rule (once, right here; undo is in it)
+    // (once per visit: checked again after an undo, it's an ordinary check-in, whatever the server says yet)
+    const first = done && !celebratedFirst.current && totalCheckins === 0 && perDay.size === 0
+    if (first) {
+      celebratedFirst.current = true
+      setFirstCheckIn({ habitId, date })
+    }
+    if (!done && firstCheckIn?.habitId === habitId && firstCheckIn.date === date) setFirstCheckIn(null)
+    // the first week: a check-in can be taken back from the toast too (a tap on the cell also undoes)
+    else if (done && !first && habit && journey.activeDays < 7) {
+      toast(t.habit.checked(habit.name), {
+        id: `checked:${habitId}`,
+        duration: 5000,
+        action: { label: t.habit.undo, onClick: () => onToggle(habitId, date, false) },
+      })
+    }
     if (done && date === today && !byHabit.get(habitId)?.has(today)) {
       const stillDue = habits.filter((h) => h.id !== habitId && isDueToday(byHabit.get(h.id)!, today, h.target_per_week))
       if (stillDue.length === 0) setCelebration((n) => n + 1)
@@ -404,7 +437,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
           </h1>
         </div>
         <div className="flex gap-2">
-          {habits.length > 0 && (
+          {habits.length > 0 && show.share && (
             <Button variant="outline" data-early-tap="share" onClick={() => setShareOpen(true)}>
               <Share2Icon aria-hidden /> <span className="max-sm:sr-only">{t.share.button}</span>
             </Button>
@@ -415,6 +448,9 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
         </div>
       </div>
       <AccountNotice />
+      {firstCheckIn && (
+        <FirstCheckIn onClose={() => setFirstCheckIn(null)} onUndo={() => onToggle(firstCheckIn.habitId, firstCheckIn.date, false)} />
+      )}
       <OnceOpened open={shareOpen}>
         <ShareDialog open={shareOpen} onOpenChange={setShareOpen} />
       </OnceOpened>
@@ -443,20 +479,15 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
             <div className="flex items-start gap-3">
               <DayCharacter pose="open" size={40} className="mt-0.5" />
               <div className="grid gap-1">
-              <h2 className="font-medium">{t.templates.title}</h2>
-              <p className="max-w-md text-sm text-muted-foreground">{t.templates.subtitle}</p>
+                <h2 className="font-medium">{t.start.title}</h2>
+                <p className="max-w-md text-sm text-muted-foreground">{t.start.subtitle}</p>
               </div>
             </div>
-            <HabitTemplates />
-            <div>
-              <Button variant="outline" data-early-tap="new-habit" onClick={() => setCreateOpen(true)}>
-                <PlusIcon /> {t.templates.orOwn}
-              </Button>
-            </div>
+            <StarterPicker />
           </Card>
           {/* someone who signed up from the challenge page starts here, with no habits yet: the way back */}
           {openLine}
-          {lab && <LabLine line={lab} />}
+          {labLine}
           {/* an experiment participant rates the morning here even with no habits — that rating is the result */}
           {lab && lab.kind !== "invite" && <FeelingCard today={feelings[today] ?? { mood: null, energy: null }} />}
         </>
@@ -555,10 +586,10 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
             ]}
           />
 
-          <WrappedBanner today={today} />
+          {show.wrapped && <WrappedBanner today={today} />}
 
-          {/* the best moment to ask: a check-in just made, and no shared streak yet */}
-          {doneToday > 0 && pacts.length === 0 && (
+          {/* the best moment to ask: a check-in just made, and no shared streak yet (not in the first days) */}
+          {show.invite && doneToday > 0 && pacts.length === 0 && (
             <InvitePrompt habits={habits.map((h) => ({ id: h.id, name: h.name, color: h.color }))} />
           )}
 
@@ -576,8 +607,8 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
             <ChallengesCard challenges={challenges} habits={habits.map((h) => ({ id: h.id, name: h.name, color: h.color }))} />
           )}
 
-          {openLine}
-          {lab && <LabLine line={lab} />}
+          {(show.openChallenge || openChallenge?.joined) && openLine}
+          {labLine}
 
           <Link
             href="/progress"
@@ -585,7 +616,11 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
           >
             <span className="font-medium">{t.progress.teaserTitle}</span>
             <span className="min-w-0 flex-1 truncate text-muted-foreground">
-              {review.rate === null ? t.progress.teaserEmpty : t.progress.teaser(Math.round(review.rate * 100), insights.length)}
+              {!show.insights
+                ? t.progress.teaserSoon(show.insightsProgress, THRESHOLDS.insights)
+                : review.rate === null
+                  ? t.progress.teaserEmpty
+                  : t.progress.teaser(Math.round(review.rate * 100), insights.length)}
             </span>
             <ChevronRightIcon className="size-4 text-muted-foreground transition group-hover:translate-x-0.5" />
           </Link>
@@ -598,7 +633,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
             </p>
           )}
 
-          {profile && !profile.is_public && (
+          {show.profile && profile && !profile.is_public && (
             <p className="text-center text-sm text-muted-foreground">
               {t.dashboard.makePublicPrompt}{" "}
               <Link href="/settings" className="font-medium text-foreground underline underline-offset-4">
@@ -630,5 +665,38 @@ function OpenChallengeLine({ line }: { line: OpenLine }) {
       {!line.joined && <span className="text-muted-foreground">{c.dashJoinCta}</span>}
       <ChevronRightIcon className="size-4 text-muted-foreground transition group-hover:translate-x-0.5" />
     </Link>
+  )
+}
+
+/** The first check-in ever: a small moment (still with reduced motion) and the forgiving rule. */
+function FirstCheckIn({ onClose, onUndo }: { onClose: () => void; onUndo: () => void }) {
+  const { t } = useI18n()
+  const f = t.firstCheckIn
+  return (
+    <Card role="status" className="gap-3 px-4 py-5 sm:px-6">
+      <div className="flex items-start gap-3">
+        <span className="relative inline-flex">
+          <DayCharacter pose="done" size={40} className="motion-safe:animate-pop" />
+          <CircleCheckIcon aria-hidden className="day-character-fallback size-9 text-done" />
+          <ConfettiBurst count={16} distance={36} />
+        </span>
+        <div className="grid gap-1">
+          <h2 className="font-medium">{f.title}</h2>
+          <p className="text-sm text-muted-foreground">{f.tomorrow}</p>
+        </div>
+      </div>
+      <div className="grid gap-1 rounded-lg bg-muted/60 px-3 py-2.5 text-sm">
+        <p className="font-medium">{f.ruleTitle}</p>
+        <p className="text-muted-foreground">{f.rule}</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" onClick={onClose}>
+          {f.close}
+        </Button>
+        <Button variant="ghost" className="text-muted-foreground" onClick={onUndo}>
+          {f.undo}
+        </Button>
+      </div>
+    </Card>
   )
 }

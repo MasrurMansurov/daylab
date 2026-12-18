@@ -8,7 +8,7 @@ test("a habit with an if-then plan shows when to do it", async ({ page }) => {
   await expect(page).toHaveURL(/\/dashboard$/)
 
   const name = `E2E plan ${Date.now()}`
-  await page.getByRole("button", { name: "or create your own" }).click()
+  await page.getByRole("button", { name: "New habit", exact: true }).click()
   await page.getByLabel("Name").fill(name)
   await page.getByRole("button", { name: "After brushing my teeth" }).click() // suggestion chip
   await expect(page.getByLabel(/When\? \(if-then plan\)/)).toHaveValue("After brushing my teeth")
@@ -21,5 +21,5 @@ test("a habit with an if-then plan shows when to do it", async ({ page }) => {
   await card.getByRole("button", { name: "Habit actions" }).click()
   await page.getByRole("menuitem", { name: "Delete" }).click()
   await page.getByRole("button", { name: "Delete", exact: true }).click()
-  await expect(page.getByRole("button", { name: "or create your own" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "My own habit" })).toBeVisible()
 })

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { clickAction } from "./actions"
+import { clickAction, addHabit } from "./actions"
 
 test("log today's mood and energy in one tap each", async ({ page }) => {
   await page.goto("/login")
@@ -8,7 +8,7 @@ test("log today's mood and energy in one tap each", async ({ page }) => {
   await page.getByLabel("Password").fill("daylab-tester")
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
-  await page.getByRole("button", { name: /Journal|Write a journal/ }).click()
+  await addHabit(page, "Write a journal")
   await expect(page.locator("section h3", { hasText: "Write a journal" })).toBeVisible()
 
   try {
@@ -24,6 +24,6 @@ test("log today's mood and energy in one tap each", async ({ page }) => {
     await card.getByRole("button", { name: "Habit actions" }).click()
     await page.getByRole("menuitem", { name: "Delete" }).click()
     await page.getByRole("button", { name: "Delete", exact: true }).click()
-    await expect(page.getByRole("button", { name: "or create your own" })).toBeVisible()
+    await expect(page.getByRole("button", { name: "My own habit" })).toBeVisible()
   }
 })

@@ -1,0 +1,47 @@
+import type { Metadata } from "next"
+
+import { Link } from "@/components/link"
+import { SiteHeader } from "@/components/site-header"
+import { StarterPicker } from "@/components/starter-picker"
+import { TryDemoButton } from "@/components/try-demo-button"
+import { Card } from "@/components/ui/card"
+import { getT } from "@/i18n/server"
+import { NOINDEX } from "@/lib/seo"
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: { absolute: (await getT()).t.start.metaTitle }, robots: NOINDEX }
+}
+
+/**
+ * The first screen for someone new (links in posts, the landing's main button): Today with
+ * one question. Static, from the CDN — no account exists until a habit is chosen.
+ */
+export default async function StartPage() {
+  const { t } = await getT()
+  return (
+    <>
+      <SiteHeader />
+      <main id="main" className="flex-1">
+        <div className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-10 sm:py-14">
+          <div className="grid gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight text-balance">{t.start.title}</h1>
+            <p className="max-w-md text-muted-foreground">{t.start.subtitle}</p>
+          </div>
+          <Card className="px-4 py-5 sm:px-6">
+            <StarterPicker />
+          </Card>
+          <p className="text-sm text-muted-foreground">{t.start.trust}</p>
+          <div className="grid gap-1 text-sm text-muted-foreground">
+            <TryDemoButton variant="ghost" source="start" className="h-auto w-fit px-0 py-1 text-left font-normal whitespace-normal underline underline-offset-4 hover:bg-transparent hover:text-foreground" label={t.landing.seeExample} />
+            <p>
+              {t.start.haveAccount}{" "}
+              <Link href="/login" className="font-medium text-foreground underline underline-offset-4">
+                {t.start.signIn}
+              </Link>
+            </p>
+          </div>
+        </div>
+      </main>
+    </>
+  )
+}

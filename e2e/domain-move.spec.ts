@@ -87,7 +87,7 @@ test("a guest with check-ins and an unsent offline check-in keeps all of it", as
   // a guest on the (would-be old) address, with one check-in saved and one still queued offline
   const first = await browser.newContext()
   const guest = await first.newPage()
-  await guest.goto(`${NEW}/en`)
+  await guest.goto(`${NEW}/en/demo`)
   await guest.getByRole("button", { name: "Try without signing up" }).first().click()
   await expect(guest).toHaveURL(/\/dashboard$/, { timeout: 20_000 })
   const cards = guest.locator("[id^=habit-]").filter({ has: guest.locator('button[aria-pressed="false"][aria-label^="Mark"]') })
@@ -121,7 +121,7 @@ test("a guest with check-ins and an unsent offline check-in keeps all of it", as
   await expect(page).toHaveURL(`${NEW}/en/dashboard`, { timeout: 20_000 })
 
   // the same guest, the saved check-in, the queued one sent, the setting carried over
-  await expect(page.getByText("This is a demo: data is kept for 7 days.")).toBeVisible()
+  await expect(page.getByText(/Your guest data will be deleted in 7 days/)).toBeVisible()
   await expect(cell(page, savedId)).toHaveAttribute("aria-pressed", "true")
   await expect(cell(page, queuedId)).toHaveAttribute("aria-pressed", "true")
   await expect(page.locator("html")).toHaveAttribute("data-character", "off")

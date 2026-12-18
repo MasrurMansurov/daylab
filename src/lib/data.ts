@@ -15,6 +15,7 @@ import { periodRange, type SharePeriod, type ShareHabit } from "./share"
 import type { DayFeeling } from "./insights"
 import { bridgesFor, habitStreak, weekStart } from "./streaks"
 import { evaluateAchievements, statsFromRow } from "./achievements"
+import { GUEST_DAYS, type Journey } from "./journey"
 import { addDays, DEFAULT_TIMEZONE, isValidTimezone, logicalToday, parseDayStart, TIMEZONE_COOKIE, type DayStart, type ISODate } from "./dates"
 import { createClient, createPublicClient } from "./supabase/server"
 import type { AchievementStats } from "./achievements"
@@ -30,7 +31,8 @@ export type Habit = Pick<Tables<"habits">, "id" | "name" | "description" | "colo
 export type HabitLog = Pick<Tables<"habit_logs">, "habit_id" | "log_date"> & { is_mini?: boolean }
 
 /** How far back the dashboard and public profile look. */
-export const HISTORY_DAYS = 26 * 7
+export { HISTORY_DAYS } from "./history"
+import { HISTORY_DAYS } from "./history"
 
 const PAGE = 1000 // PostgREST default max rows per request
 
@@ -137,7 +139,7 @@ export async function getDashboardData() {
         .order("log_date")
         .range(from, to)
     ),
-    supabase.from("profiles").select("username, display_name, is_public").eq("id", user.id).single(),
+    supabase.from("profiles").select("username, display_name, is_public, created_at").eq("id", user.id).single(),
     getArchivedCount(user.id),
     supabase.from("habit_notes").select("habit_id, note").eq("user_id", user.id).eq("log_date", today),
     achievementStats(supabase, user.id),
@@ -929,4 +931,24 @@ export async function getLabCatalog(): Promise<{ today: ISODate; current: { slug
     .limit(1)
   const latest = rows?.[0]
   return { today, current: latest && holdsUntil(latest) >= today ? { slug: latest.protocol, until: holdsUntil(latest) } : null }
+}
+
+/**
+ * Where a guest is (lib/journey.ts): for the "save your progress" line on every app page.
+ * Three small reads, only for guests.
+ */
+export async function getGuestJourney(userId: string): Promise<Journey> {
+  const [{ today }, supabase] = await Promise.all([getToday(), createClient()])
+  const [{ data: profile }, { data: days }, stats] = await Promise.all([
+    supabase.from("profiles").select("created_at").eq("id", userId).single(),
+    supabase.from("habit_logs").select("log_date").eq("user_id", userId).gte("log_date", addDays(today, -GUEST_DAYS - 1)),
+    achievementStats(supabase, userId),
+  ])
+  return {
+    guest: true,
+    since: (profile?.created_at ?? today).slice(0, 10),
+    today,
+    activeDays: new Set((days ?? []).map((d) => d.log_date)).size,
+    bestStreak: stats.bestStreak,
+  }
 }

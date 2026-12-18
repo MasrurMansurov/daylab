@@ -77,6 +77,6 @@ test("join with a new daily habit, appear on the board as 'You', see it on Today
     await card.getByRole("button", { name: "Habit actions" }).click()
     await page.getByRole("menuitem", { name: "Delete" }).click()
     await page.getByRole("button", { name: "Delete", exact: true }).click()
-    await expect(page.getByRole("button", { name: "or create your own" })).toBeVisible()
+    await expect(page.getByRole("button", { name: "My own habit" })).toBeVisible()
   }
 })
