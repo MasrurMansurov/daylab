@@ -27,9 +27,24 @@ export async function newestLink(email: string, count = 1): Promise<string> {
   let messages: Message[] = []
   await expect.poll(async () => (messages = await inbox(email)).length, { message: `email to ${email}`, timeout: 15_000 }).toBeGreaterThanOrEqual(count)
   const message = await (await fetch(`${mailpit()}/message/${messages[0].ID}`)).json()
-  const link = (message.Text as string).match(/https?:\/\/\S+/)?.[0]
+  // the button in our templates (supabase/templates), else the first link of a plain email
+  const href = (message.HTML as string | undefined)?.match(/href="([^"]*\/auth\/[^"]*)"/)?.[1]
+  const link = href?.replaceAll("&amp;", "&") ?? (message.Text as string).match(/https?:\/\/\S+/)?.[0]
   if (!link) throw new Error(`[e2e] no link in "${messages[0].Subject}"`)
   return link
+}
+
+/**
+ * The same email as a link of the old kind (Supabase's /auth/v1/verify → /auth/callback?code=…),
+ * as in emails sent before the templates switched to /auth/confirm: those must keep working.
+ */
+export function oldStyleLink(link: string, type: "signup" | "recovery" | "email_change") {
+  const url = new URL(link)
+  const token = url.searchParams.get("token_hash")
+  const redirect = url.searchParams.get("redirect_to")
+  if (!token || !redirect) throw new Error(`[e2e] not an /auth/confirm link: ${link}`)
+  const { url: api } = e2eSupabase()
+  return `${api}/auth/v1/verify?token=${encodeURIComponent(token)}&type=${type}&redirect_to=${encodeURIComponent(redirect)}`
 }
 
 let required: boolean | undefined

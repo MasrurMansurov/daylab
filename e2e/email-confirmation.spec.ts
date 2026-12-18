@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test"
 
-import { confirmEmailRequired, deleteAccount, inbox, newestLink, signUpAndConfirm } from "./mail"
+import { confirmEmailRequired, deleteAccount, inbox, newestLink, oldStyleLink, signUpAndConfirm } from "./mail"
 
 // Email links with Supabase's "Confirm email" on (npm run e2e) or off (-- --confirm-email=off):
 // sign-up, signing in before confirming, sending the email again, an outdated link, a password
@@ -93,30 +93,65 @@ test("forgot password: the emailed link sets a new password, the old one stops w
   await deleteAccount(withNew)
 })
 
-test("a reset link opened in another browser, and a used one, say what happened", async ({ page, browser }) => {
+test("the main case: a reset asked for in the installed app, the link opened in Safari", async ({ page, browser }) => {
+  test.setTimeout(90_000)
   const email = address("elsewhere")
   await page.goto("/en/login")
   await page.getByRole("tab", { name: "Sign up" }).click()
   await signUpAndConfirm(page, email, password())
 
-  const asked = await (await browser.newContext()).newPage()
-  await askForReset(asked, email)
-  const link = await newestLink(email)
+  // "the app on the Home Screen" and "Safari" are two browsers: iOS keeps their storage apart
+  const homeScreenApp = await (await browser.newContext()).newPage()
+  await askForReset(homeScreenApp, email)
+  const link = await newestLink(email, (await inbox(email)).length)
+  expect(new URL(link).pathname).toBe("/auth/confirm")
 
-  // another browser: no PKCE verifier there
-  const other = await (await browser.newContext()).newPage()
-  await other.goto(link)
-  await expect(other).toHaveURL(/\/en\/login\?error=other_browser(#.*)?$/)
-  await expect(other.getByText("This link was opened in a different browser.", { exact: false })).toBeVisible()
+  const safari = await (await browser.newContext()).newPage()
+  await safari.goto(link)
+  await expect(safari).toHaveURL(/\/en\/reset$/)
+  const newPass = password()
+  await safari.getByLabel("New password").fill(newPass)
+  await safari.getByRole("button", { name: "Save password" }).click()
+  await expect(safari).toHaveURL(/\/en\/dashboard$/)
 
-  // the same link again (it was used by the visit above): expired
+  // back in the app: the new password works there
+  await homeScreenApp.goto("/en/login")
+  await homeScreenApp.getByLabel("Email").fill(email)
+  await homeScreenApp.getByLabel("Password").fill(newPass)
+  await homeScreenApp.getByRole("button", { name: "Sign in", exact: true }).last().click()
+  await expect(homeScreenApp).toHaveURL(/\/en\/dashboard$/)
+
+  // the same link again: used, and the page says so
   const again = await (await browser.newContext()).newPage()
   await again.goto(link)
   await expect(again.getByText("This link has expired or was already used.", { exact: false })).toBeVisible()
-
   // /reset without a reset session explains instead of showing a form
   await again.goto("/en/reset")
   await expect(again.getByText("This link no longer works")).toBeVisible()
+  await deleteAccount(page)
+})
+
+test("links of the old kind (emails sent before the templates changed) still work", async ({ page, browser }) => {
+  test.setTimeout(90_000)
+  const email = address("oldlink")
+  await page.goto("/en/login")
+  await page.getByRole("tab", { name: "Sign up" }).click()
+  await signUpAndConfirm(page, email, password())
+
+  // asked and opened in the same browser: works as before
+  const same = await (await browser.newContext()).newPage()
+  await askForReset(same, email)
+  await same.goto(oldStyleLink(await newestLink(email, (await inbox(email)).length), "recovery"))
+  await expect(same).toHaveURL(/\/en\/reset$/)
+  await expect(same.getByText(`For ${email}.`)).toBeVisible()
+
+  // opened in another browser: the old link can't sign in there, and says what to do
+  const asked = await (await browser.newContext()).newPage()
+  await asked.waitForTimeout(1100) // the local Supabase sends at most one email a second per address
+  await askForReset(asked, email)
+  const other = await (await browser.newContext()).newPage()
+  await other.goto(oldStyleLink(await newestLink(email, (await inbox(email)).length), "recovery"))
+  await expect(other.getByText("This link was opened in a different browser.", { exact: false })).toBeVisible()
   await deleteAccount(page)
 })
 
@@ -172,7 +207,7 @@ test("a demo guest saves their progress: their habit and check-in survive until 
   await deleteAccount(fresh)
 })
 
-test("a guest opens the confirmation link on another device: the account works there with email and password", async ({ page, browser }) => {
+test("a guest opens the confirmation link on another device: it signs in there, with the demo's data", async ({ page, browser }) => {
   test.skip(!(await confirmEmailRequired()), '"Confirm email" is off')
   test.setTimeout(90_000)
   await page.goto("/en")
@@ -194,15 +229,19 @@ test("a guest opens the confirmation link on another device: the account works t
   await dialog.getByRole("button", { name: "Create account" }).click()
   await expect(dialog.getByRole("heading", { name: "Check your inbox" })).toBeVisible({ timeout: 15_000 })
 
-  // the email is opened elsewhere: the address is confirmed there, the page says how to go on
+  // the email is opened on the phone: the link signs in there, with everything from the demo
   const phone = await (await browser.newContext()).newPage()
   await phone.goto(await newestLink(email))
-  await expect(phone.getByText("This link was opened in a different browser.", { exact: false })).toBeVisible()
-  await phone.getByLabel("Email").fill(email)
-  await phone.getByLabel("Password").fill(pass)
-  await phone.getByRole("button", { name: "Sign in", exact: true }).last().click()
+  await expect(phone.getByText("Email confirmed. Your progress is saved to your account.")).toBeVisible({ timeout: 15_000 })
   await expect(phone).toHaveURL(/\/en\/dashboard$/)
   await expect(phone.getByRole("button", { name: `Mark "${name}" as not done today` })).toHaveAttribute("aria-pressed", "true")
   await expect(phone.getByText("This is a demo: data is kept for 7 days.")).toHaveCount(0)
+  // and email + password work too
+  const laptop = await (await browser.newContext()).newPage()
+  await laptop.goto("/en/login")
+  await laptop.getByLabel("Email").fill(email)
+  await laptop.getByLabel("Password").fill(pass)
+  await laptop.getByRole("button", { name: "Sign in", exact: true }).last().click()
+  await expect(laptop).toHaveURL(/\/en\/dashboard$/)
   await deleteAccount(phone)
 })
