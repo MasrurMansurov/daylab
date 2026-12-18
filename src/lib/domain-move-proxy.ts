@@ -12,16 +12,22 @@ import { isLegacyHost, MOVED_PATH_HEADER, servedOnLegacyHost } from "./domain-mo
 export function legacyHostResponse(request: NextRequest): NextResponse | null {
   if (!isLegacyHost(request.headers.get("host"))) return null
   const { pathname, search } = request.nextUrl
-  if (servedOnLegacyHost(pathname)) return null
+  // without the server's secret key there is no hand-over (it signs people in on the new
+  // address): everyone gets the plain redirect, the moving page included. This is how the move
+  // ends: remove SUPABASE_SECRET_KEY, redeploy, then revoke the key in Supabase.
+  const canHandOver = Boolean(process.env.SUPABASE_SECRET_KEY)
+  const movingPage = /^\/(en|ru)\/moving\/?$/.test(pathname)
+  if (servedOnLegacyHost(pathname) && (canHandOver || !movingPage)) return null
 
   // an old tab still running the app: its Server Actions keep working until it reloads
   if (request.headers.get("next-action")) return null
   const isPage = request.headers.get("sec-fetch-dest") === "document" || (request.headers.get("accept") ?? "").includes("text/html")
   const hasCookies = request.cookies.getAll().length > 0
 
-  // email links of the new kind work in any browser; search engines and new visitors carry no
-  // cookies; anything that isn't a page has nothing to hand over: a permanent redirect
-  if (pathname === "/auth/confirm" || !hasCookies || !isPage) {
+  // no hand-over possible; email links of the new kind work in any browser; search engines and
+  // new visitors carry no cookies; anything that isn't a page has nothing to hand over: a
+  // permanent redirect
+  if (!canHandOver || pathname === "/auth/confirm" || !hasCookies || !isPage) {
     const url = request.nextUrl.clone()
     url.pathname = "/api/moved"
     url.search = ""
