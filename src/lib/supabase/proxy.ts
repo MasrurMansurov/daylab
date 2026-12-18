@@ -21,6 +21,10 @@ const isProtected = (path: string) => PROTECTED_PREFIXES.some((p) => path === p 
 const UNLOCALIZED_PREFIXES = ["/auth/", "/api/", "/icon", "/apple-icon", "/manifest", "/robots.txt", "/sitemap.xml"]
 
 const ONE_YEAR = 60 * 60 * 24 * 365
+/** Remembers, for a minute, that this browser's session was confirmed alive with Supabase. */
+const SESSION_CHECKED = "st_session_checked"
+/** getUser() answers that the session or the user no longer exists. */
+const SESSION_GONE = new Set(["session_not_found", "user_not_found", "bad_jwt", "session_expired"])
 
 function preferredLocale(request: NextRequest): Locale {
   const saved = request.cookies.get(LOCALE_COOKIE)?.value
@@ -107,7 +111,22 @@ export async function updateSession(request: NextRequest) {
   // Don't put code between createServerClient and getClaims():
   // it validates the JWT and refreshes the session if needed.
   const { data } = await supabase.auth.getClaims()
-  const isSignedIn = Boolean(data?.claims?.sub)
+  let isSignedIn = Boolean(data?.claims?.sub)
+
+  // getClaims checks the token's signature here, without asking Supabase, so a session that
+  // ended elsewhere (a password reset signs out every other device) would last until the token
+  // expires, up to an hour. Ask Supabase at most once a minute per browser instead.
+  const sessionId = typeof data?.claims?.session_id === "string" ? data.claims.session_id : null
+  if (isSignedIn && sessionId && request.cookies.get(SESSION_CHECKED)?.value !== sessionId) {
+    const { error } = await supabase.auth.getUser()
+    if (error && SESSION_GONE.has(error.code ?? "")) {
+      await supabase.auth.signOut({ scope: "local" }) // clears this browser's auth cookies
+      isSignedIn = false
+    } else if (!error) {
+      response.cookies.set(SESSION_CHECKED, sessionId, { path: "/", maxAge: 60, httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:" })
+    }
+    // any other error (Supabase unreachable): keep the person signed in, ask again next time
+  }
 
   const redirectTo = (target: string, query = "") => {
     const url = request.nextUrl.clone()

@@ -214,6 +214,13 @@ export const en = {
     resetExpiredText: "Links work once. Ask for a new one: on the sign-in page, choose “Forgot password?”.",
     goToSignIn: "Go to sign in",
     emailConfirmed: `Email confirmed. Welcome to ${BRAND_NAME}.`,
+    confirmLink: {
+      email: { title: "Confirm your email", text: "One step left: confirm the address and sign in." },
+      recovery: { title: "Set a new password", text: "Continue to choose a new password." },
+      email_change: { title: "Confirm your new address", text: "Confirm the address. If you were saving your progress from the demo, it stays in your account." },
+      continue: "Continue",
+      why: "Links from emails work once. This button keeps mail filters that open links on their own from using it up first.",
+    },
     invalidCredentials: "Invalid email or password",
     pwnedPassword: "This password appears in known data breaches — choose another one",
     confirmEmail: "Check your inbox to confirm your email.",

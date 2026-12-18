@@ -1,15 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server"
 
-import { linkErrorKey } from "@/lib/auth-errors"
 import { isEmailLinkType, localeOf, nextAfterEmailLink } from "@/lib/auth-links"
-import { createClient } from "@/lib/supabase/server"
 
 /**
  * Email links from the templates in supabase/templates:
  *   /auth/confirm?token_hash=…&type=email|recovery|email_change&redirect_to={{ .RedirectTo }}
- * verifyOtp checks the token on the server and signs the person in, in whatever browser
- * opened the link (see src/lib/auth-links.ts). Links of the old kind (Supabase's
- * /auth/v1/verify → /auth/callback?code=…) keep working through /auth/callback.
+ *
+ * Opening the link spends nothing: it leads to /{locale}/confirm, a page with one
+ * "Continue" button, and only that button checks the token (verifyOtp, in
+ * confirmEmailLink). Mail scanners (Outlook Safe Links and the like) open every link they
+ * see; with a check right here they would use the one-time token before the person does.
+ * The check runs on the server, so the link works in any browser (src/lib/auth-links.ts).
+ * Links of the old kind (Supabase's /auth/v1/verify → /auth/callback?code=…) keep working.
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl
@@ -17,12 +19,12 @@ export async function GET(request: NextRequest) {
   const type = searchParams.get("type")
   const next = nextAfterEmailLink(searchParams, origin)
   const locale = localeOf(next)
-  const login = (reason: string) => NextResponse.redirect(`${origin}${locale ? `/${locale}` : ""}/login?error=${reason}`)
+  const lang = locale ? `/${locale}` : ""
+  if (!tokenHash || !isEmailLinkType(type)) return NextResponse.redirect(`${origin}${lang}/login?error=default`)
 
-  if (!tokenHash || !isEmailLinkType(type)) return login("default")
-
-  const supabase = await createClient()
-  const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash })
-  if (error) return login(linkErrorKey(error.code))
-  return NextResponse.redirect(`${origin}${next}`)
+  const page = new URL(`${origin}${lang}/confirm`)
+  page.searchParams.set("token_hash", tokenHash)
+  page.searchParams.set("type", type)
+  page.searchParams.set("next", next)
+  return NextResponse.redirect(page)
 }

@@ -1,9 +1,11 @@
 "use server"
 
 import { headers } from "next/headers"
+import { redirect } from "next/navigation"
 import { z } from "zod"
 
-import { authErrorKey } from "@/lib/auth-errors"
+import { authErrorKey, linkErrorKey } from "@/lib/auth-errors"
+import { isEmailLinkType, localeOf, nextAfterEmailLink } from "@/lib/auth-links"
 import { pwnedCount } from "@/lib/pwned"
 import { createClient } from "@/lib/supabase/server"
 import { getActionLocale, getActionT, localeRedirect } from "@/i18n/server"
@@ -107,7 +109,32 @@ export async function setNewPassword(password: string): Promise<ActionResult> {
   if (!data.user?.email) return { ok: false, error: t.auth.resetExpiredTitle, reason: "no_session" }
   const { error } = await supabase.auth.updateUser({ password: parsed.data })
   if (error) return failure(error)
+  // A reset is often "someone else may have my password": every other session ends. Supabase
+  // already does this on a password change (checked with GoTrue v2.199: another device's refresh
+  // gets 400); saying it here keeps it true whatever Supabase's defaults become. An access token
+  // already handed out still verifies until it expires (ES256, checked locally by the app).
+  const { error: othersError } = await supabase.auth.signOut({ scope: "others" })
+  if (othersError) console.error("sign out other sessions", othersError.code, othersError.message)
   return { ok: true, message: t.auth.passwordSaved }
+}
+
+/**
+ * "Continue" on /confirm: only now is the email link's one-time token used. Opening the link
+ * itself spends nothing, so mail scanners that open every link (Outlook Safe Links and the
+ * like) can't use it up before the person does.
+ */
+export async function confirmEmailLink(form: FormData) {
+  const tokenHash = String(form.get("token_hash") ?? "")
+  const type = String(form.get("type") ?? "")
+  const next = nextAfterEmailLink(new URLSearchParams({ type, next: String(form.get("next") ?? "") }), "http://localhost")
+  const locale = localeOf(next) ?? (await getActionLocale())
+  const login = (reason: string) => redirect(`/${locale}/login?error=${reason}`)
+  if (!tokenHash || !isEmailLinkType(type)) return login("default")
+
+  const supabase = await createClient()
+  const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash })
+  if (error) return login(linkErrorKey(error.code))
+  redirect(next)
 }
 
 export async function signOut() {
