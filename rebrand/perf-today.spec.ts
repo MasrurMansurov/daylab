@@ -44,9 +44,18 @@ test("today timing", async ({ browser }) => {
       const p = await ctx.newPage()
       const cdp = await ctx.newCDPSession(p)
       await cdp.send("Network.enable")
-      let jsBytes = 0, jsFiles = 0, totalBytes = 0
+      let jsBytes = 0, jsFiles = 0, totalBytes = 0, redirects = 0
       const types = new Map<string, string>()
-      cdp.on("Network.responseReceived", (e) => types.set(e.requestId, e.type))
+      const connections = new Set<string>()
+      const origins = new Set<string>()
+      cdp.on("Network.requestWillBeSent", (e) => {
+        if (e.redirectResponse) redirects++
+        origins.add(new URL(e.request.url).origin)
+      })
+      cdp.on("Network.responseReceived", (e) => {
+        types.set(e.requestId, e.type)
+        if (!e.response.fromDiskCache && e.response.connectionId) connections.add(`${e.response.remoteIPAddress}#${e.response.connectionId}`)
+      })
       cdp.on("Network.loadingFinished", (e) => {
         totalBytes += e.encodedDataLength
         if (types.get(e.requestId) === "Script") { jsBytes += e.encodedDataLength; jsFiles++ }
@@ -74,9 +83,13 @@ test("today timing", async ({ browser }) => {
           ttfb: Math.round(n.responseStart),
           htmlDone: Math.round(n.responseEnd),
           fcp: Math.round(performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? -1),
+          // connection set-up before the request (DNS + TCP + TLS), and the request's own wait
+          connect: Math.round(n.connectEnd - n.domainLookupStart),
+          // the last script finished downloading (relative to navigation start)
+          jsDone: Math.round(Math.max(0, ...(performance.getEntriesByType("resource") as PerformanceResourceTiming[]).filter((r) => r.initiatorType === "script").map((r) => r.responseEnd))),
         }
       })
-      rows.push({ profile, ...nav, cardsVisible, interactive, jsKB: Math.round(jsBytes / 1024), jsFiles, totalKB: Math.round(totalBytes / 1024) })
+      rows.push({ profile, ...nav, cardsVisible, interactive, jsKB: Math.round(jsBytes / 1024), jsFiles, totalKB: Math.round(totalBytes / 1024), redirects, conns: connections.size, origins: origins.size })
       await ctx.close()
     }
   }
@@ -88,6 +101,6 @@ test("today timing", async ({ browser }) => {
   }
   for (const profile of ["desktop", "phone"]) {
     const r = rows.filter((x) => x.profile === profile)
-    console.log(profile, Object.fromEntries(["ttfb", "fcp", "htmlDone", "cardsVisible", "interactive", "jsKB", "totalKB"].map((k) => [k, spread(r.map((x) => x[k] as number))])))
+    console.log(profile, Object.fromEntries(["connect", "ttfb", "fcp", "htmlDone", "jsDone", "cardsVisible", "interactive", "jsKB", "totalKB", "redirects", "conns", "origins"].map((k) => [k, spread(r.map((x) => x[k] as number))])))
   }
 })
