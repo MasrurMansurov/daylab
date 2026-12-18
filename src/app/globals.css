@@ -90,8 +90,8 @@
  * Daylab palette. Warm, nearly colorless paper and ink (hue 85) and one accent
  * with a meaning: moss = done. Clay marks only the Lab's "change" nights.
  * Every pair is checked for WCAG AA in both themes — the table is in
- * REBRAND_PROGRESS.md (text ≥ 4.5:1; focus ring, input border, icons ≥ 3:1).
- * Token names are shadcn's and Streakly's old ones: only the values changed.
+ * docs/brand.md (text ≥ 4.5:1; focus ring, input border, icons ≥ 3:1).
+ * Token names are shadcn's and the earlier design's: only the values changed.
  */
 :root {
   --background: oklch(0.985 0.004 85);

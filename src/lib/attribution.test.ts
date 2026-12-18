@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { attributionFrom, cleanTag } from "./attribution"
 
-const visit = (search: string, referrer = "", path = "/en") => attributionFrom({ search, referrer, host: "streakly.app", path })
+const visit = (search: string, referrer = "", path = "/en") => attributionFrom({ search, referrer, host: "daylab.example", path })
 
 describe("attribution", () => {
   it("utm_source wins and is cleaned", () => {
@@ -26,7 +26,7 @@ describe("attribution", () => {
   })
   it("direct visits and own-site navigation are not a source", () => {
     expect(visit("")).toBeNull()
-    expect(visit("", "https://streakly.app/en/login")).toBeNull()
+    expect(visit("", "https://daylab.example/en/login")).toBeNull()
     expect(visit("", "not a url")).toBeNull()
   })
   it("cleanTag limits length and characters", () => {

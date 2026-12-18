@@ -9,7 +9,11 @@
  * SITE_URL (default: the production URL) — the key file must be live at
  * <SITE_URL>/<key>.txt before engines accept the submission.
  */
-const SITE = (process.env.SITE_URL ?? "https://streakly-pied-six.vercel.app").replace(/\/$/, "")
+if (!process.env.SITE_URL) {
+  console.error("SITE_URL is not set (the GitHub workflow passes the repository variable SITE_URL)")
+  process.exit(1)
+}
+const SITE = process.env.SITE_URL.replace(/\/$/, "")
 const KEY = "26cfe6cb41188849aa98efc345f4027b"
 const dryRun = process.argv.includes("--dry-run")
 

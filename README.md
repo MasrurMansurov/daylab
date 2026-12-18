@@ -4,7 +4,7 @@
 
 <h1 align="center">Daylab</h1>
 
-<p align="center">Habits, honestly. Formerly Streakly.</p>
+<p align="center">Habits, honestly.</p>
 
 <p align="center">
   <b>A habit tracker built around how habits actually stick</b> — forgiving streaks, if-then plans,<br/>
@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MasrurMansurov/streakly/actions/workflows/ci.yml"><img src="https://github.com/MasrurMansurov/streakly/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/MasrurMansurov/daylab/actions/workflows/ci.yml"><img src="https://github.com/MasrurMansurov/daylab/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Next.js-16-black?logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e?logo=supabase&logoColor=white" alt="Supabase" />
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" alt="TypeScript" />
@@ -26,8 +26,7 @@
 </p>
 
 <p align="center">
-  <a href="https://streakly-pied-six.vercel.app/en"><b>▶ Try it without signing up</b></a> — two months of sample habits, no email needed.<br/>
-  <sub>Or sign in as <code>demo@streakly.dev</code> / <code>streakly-demo</code> to see a full profile with friends.</sub>
+  <a href="https://streakly-pied-six.vercel.app/en"><b>▶ Try it without signing up</b></a> — two months of sample habits, no email needed.
 </p>
 
 <p align="center">
@@ -35,7 +34,7 @@
 </p>
 
 <p align="center">
-  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FMasrurMansurov%2Fstreakly&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY&envDescription=Your%20Supabase%20project%20URL%20and%20publishable%20key&envLink=https%3A%2F%2Fgithub.com%2FMasrurMansurov%2Fstreakly%23getting-started&project-name=streakly&repository-name=streakly"><img src="https://vercel.com/button" alt="Deploy with Vercel" /></a>
+  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FMasrurMansurov%2Fdaylab&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY&envDescription=Your%20Supabase%20project%20URL%20and%20publishable%20key&envLink=https%3A%2F%2Fgithub.com%2FMasrurMansurov%2Fdaylab%23getting-started&project-name=daylab&repository-name=daylab"><img src="https://vercel.com/button" alt="Deploy with Vercel" /></a>
 </p>
 
 <p align="center">
@@ -168,7 +167,7 @@ Next: results you can share, and protocols anyone can write and fork. See [the p
 
 ### Accounts, data & languages
 - Email + password or **Google** sign-in (any provider enabled in Supabase shows up automatically); readable usernames generated from the Google name, Cyrillic transliterated.
-- **Export** everything to CSV, or every change to a check-in as JSON in an open format ([`streakly.checkins/v0`](docs/export-format.md)); **delete the account** (cascades through every table, avatar files included).
+- **Export** everything to CSV, or every change to a check-in as JSON in an open format ([`daylab.checkins/v0`](docs/export-format.md)); **delete the account** (cascades through every table, avatar files included).
 - **English & Russian** — `/en/…` and `/ru/…`, proper Russian plurals, localized dates, validation messages and push texts.
 - Privacy policy and terms pages, light/dark themes, Vercel Analytics & Speed Insights.
 
@@ -290,8 +289,8 @@ npm run typecheck && npm run lint && npm run build
 **Requirements:** Node.js 22+ (CI uses 24), a [Supabase](https://supabase.com) project.
 
 ```bash
-git clone https://github.com/MasrurMansurov/streakly.git
-cd streakly
+git clone https://github.com/MasrurMansurov/daylab.git
+cd daylab
 npm install
 cp .env.example .env.local   # NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 npm run dev

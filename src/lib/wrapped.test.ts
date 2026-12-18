@@ -55,7 +55,7 @@ describe("identity", () => {
 describe("share text", () => {
   it("has counts and a month bar, never habit names", () => {
     const w = buildWrapped([{ id: "r", name: "Secret habit", color: "emerald", target: 7, done: set(["2026-01-01", "2026-01-31"]) }], 2026, "2026-03-15")
-    const text = wrappedText(w, { title: "Streakly 2026", checkins: "31 check-ins", streak: "31-day streak", url: "https://x" }, "2026-03-15")
+    const text = wrappedText(w, { title: "Daylab 2026", checkins: "31 check-ins", streak: "31-day streak", url: "https://x" }, "2026-03-15")
     expect(text).not.toContain("Secret habit")
     const bar = text.split("\n")[2]
     expect([...bar.matchAll(/🟩|🟨|⬜|▫️/gu)].map((m) => m[0])).toEqual(["🟩", "⬜", "⬜", ...Array(9).fill("▫️")])

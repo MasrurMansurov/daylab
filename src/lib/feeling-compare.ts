@@ -6,7 +6,7 @@ export { benjaminiYekutieli, seededRandom } from "./stats"
 /**
  * "How you felt on days with vs. without a habit" — an honest n-of-1 comparison.
  * One function, one set of rules, used by the habit page and by the Progress
- * insight. See reports/Daybit и самочувствие в Streakly.md for the reasoning.
+ * insight. The reasoning: correlation on self-rated mood, said plainly, with day counts.
  *
  *  - Days: the last 12 weeks, ending yesterday, from the habit's first day.
  *    Paused and repaired days are left out (they are neither "with" nor "without").

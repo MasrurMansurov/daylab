@@ -26,7 +26,8 @@ import webpush from "npm:web-push@3.6.7"
 import { BRAND_NAME, LAB_TONIGHT_B, tonight } from "./lab.ts"
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { prepare: false, max: 3 })
-const SITE_URL = "https://streakly-pied-six.vercel.app"
+// the VAPID contact (any https URL or mailto:); not tied to the site's domain
+const VAPID_SUBJECT = "https://github.com/MasrurMansurov/daylab"
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } })
@@ -96,7 +97,7 @@ async function push(subs: Sub[], payload: Payload) {
   for (const s of subs) {
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), {
-        vapidDetails: { subject: SITE_URL, publicKey: keys.publicKey, privateKey: keys.privateKey },
+        vapidDetails: { subject: VAPID_SUBJECT, publicKey: keys.publicKey, privateKey: keys.privateKey },
         TTL: 60 * 60,
         urgency: "normal",
       })
@@ -609,7 +610,7 @@ async function selfTest() {
   const details = webpush.generateRequestDetails(
     { endpoint: "https://fcm.googleapis.com/fcm/send/selftest", keys: { p256dh: b64url(uaPublic), auth: b64url(authSecret) } },
     payload,
-    { vapidDetails: { subject: SITE_URL, publicKey: keys.publicKey, privateKey: keys.privateKey } }
+    { vapidDetails: { subject: VAPID_SUBJECT, publicKey: keys.publicKey, privateKey: keys.privateKey } }
   )
   const body = new Uint8Array(details.body as Uint8Array)
   let roundTrip = false

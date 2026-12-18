@@ -9,7 +9,7 @@ import { OPEN_CHALLENGE } from "./open-challenge"
 
 /** Absolute site origin (production: NEXT_PUBLIC_SITE_URL). Moving to a custom domain = changing this one value. */
 /** The public source code (MIT). */
-export const REPO_URL = "https://github.com/MasrurMansurov/streakly"
+export const REPO_URL = "https://github.com/MasrurMansurov/daylab"
 
 /** The maker (JSON-LD Person, the note at the end of the landing page). */
 export const AUTHOR = {

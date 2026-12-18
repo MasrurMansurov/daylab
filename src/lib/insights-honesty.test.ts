@@ -4,7 +4,7 @@ import { addDays, weekdayMon0, type ISODate } from "./dates"
 import { seededRandom, type DayFeeling } from "./feeling-compare"
 import { findInsights, type InsightHabit } from "./insights"
 
-// The acceptance test from reports/Daybit и самочувствие в Streakly.md:
+// The acceptance test for honest insights:
 // with no real link between habits and mood, the Progress page must almost
 // never claim one (the old rule did in ~56% of users with 8 habits).
 

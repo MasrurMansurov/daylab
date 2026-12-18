@@ -3,11 +3,10 @@
  * name (metadata, manifest, link previews, UI copy, legal text) reads from here,
  * so a rename is this file plus the wordmark and symbol SVGs.
  *
- * Stored identifiers keep the old prefix on purpose and must not follow a
- * rename: browser storage keys `streakly:*`, the export format id
- * `streakly.checkins/v0`, the database setting `streakly.source`, and the test
- * accounts `*@streakly.dev`. Changing them would reset people's saved state or
- * break files they already exported.
+ * Stored identifiers carry the name too: browser storage keys `daylab:*`, the
+ * service worker's cache, the export format id `daylab.checkins/v0`. Renaming one
+ * must not lose what people saved under the old one: see storage-rename-script.ts
+ * for how the previous name's keys were moved.
  *
  * The reminders function (supabase/functions/send-reminders) is deployed on its
  * own and keeps its own copy of BRAND_NAME; src/lib/brand.test.ts keeps them equal.

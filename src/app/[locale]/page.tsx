@@ -42,7 +42,7 @@ function landingJsonLd(locale: string, description: string) {
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
         inLanguage: locale,
         author,
-        sameAs: ["https://github.com/MasrurMansurov/streakly"],
+        sameAs: ["https://github.com/MasrurMansurov/daylab"],
       },
     ],
   }

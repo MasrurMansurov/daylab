@@ -1,13 +1,16 @@
-# Daylab export format · `streakly.checkins/v0`
+# Daylab export format · `daylab.checkins/v0`
 
 Settings → Your data → **Export JSON** downloads one file with every habit and
 every change you made to a check-in, oldest first. It is the same shape the
-public API, webhooks and the MCP server will use (Streakly Lab, stage 1+), so a
+public API, webhooks and the MCP server will use (the Lab, stage 1+), so a
 script written against an export keeps working later.
+
+Files exported before December 2026 carry the product's earlier name in `format`
+(`<earlier name>.checkins/v0`); the shape is the same, so read either id as v0.
 
 ```jsonc
 {
-  "format": "streakly.checkins/v0",
+  "format": "daylab.checkins/v0",
   "exported_at": "2026-12-02T14:05:00.000Z",
   "habits": [
     {

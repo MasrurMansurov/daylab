@@ -19,7 +19,7 @@ dashboard-dark.png, mobile.png, progress.png, wrapped.png, invite.png, checkin.g
 Это бесплатное место в поиске GitHub: по темам `habit-tracker`, `nextjs`, `supabase`
 разработчики находят проекты.
 
-1. Откройте https://github.com/MasrurMansurov/streakly
+1. Откройте https://github.com/MasrurMansurov/daylab
 2. Справа, в блоке **About**, нажмите на шестерёнку ⚙️.
 3. **Description** — вставьте:
    ```
@@ -48,7 +48,7 @@ dashboard-dark.png, mobile.png, progress.png, wrapped.png, invite.png, checkin.g
 
 **Name**
 ```
-Streakly
+Daylab
 ```
 
 **Website / Official link**
@@ -63,7 +63,7 @@ A free, open-source habit tracker with forgiving streaks, if-then plans and shar
 
 **Description**
 ```
-Streakly is a habit tracker built around how habits actually stick. Instead of punishing you for one bad day, it forgives: a missed day can be covered by a streak freeze, repaired, or paused with vacation mode — and coming back after a miss is rewarded.
+Daylab is a habit tracker built around how habits actually stick. Instead of punishing you for one bad day, it forgives: a missed day can be covered by a streak freeze, repaired, or paused with vacation mode — and coming back after a miss is rewarded.
 
 - One-tap check-ins, also straight from the notification
 - If-then plans ("After my morning coffee → read") and mini versions ("at least 1 page") for hard days
@@ -78,7 +78,7 @@ Free, no ads, open source (MIT). You can try it without signing up.
 ```
 
 **Platforms** — только `Online` и `Self-Hosted` (если есть). AlternativeTo прямо просит
-для веб-приложений не ставить Android / iPhone / Windows / Mac: у Streakly нет отдельных
+для веб-приложений не ставить Android / iPhone / Windows / Mac: у Daylab нет отдельных
 приложений в магазинах.
 
 **Platform Notes → Online Note**
@@ -101,15 +101,15 @@ habit-tracker, streaks, productivity, pwa, open-source, self-improvement, accoun
 
 **Source code (если есть поле)**
 ```
-https://github.com/MasrurMansurov/streakly
+https://github.com/MasrurMansurov/daylab
 ```
 
 **Screenshots** — загрузите `dashboard-light.png`, `mobile.png`, `progress.png`.
 **Icon** — `public/icons/icon-512.png`.
 
 4. Нажмите **Submit** и дождитесь письма об одобрении (бывает от суток до пары недель).
-5. После одобрения откройте страницы конкурентов и добавьте Streakly как альтернативу:
-   на странице приложения → **Contribute to this page** → **Suggest Alternatives** → найдите Streakly.
+5. После одобрения откройте страницы конкурентов и добавьте Daylab как альтернативу:
+   на странице приложения → **Contribute to this page** → **Suggest Alternatives** → найдите Daylab.
    Конкуренты (по одному разу на каждого):
    ```
    Habitica, Loop Habit Tracker, Streaks, Habitify, Way of Life, HabitShare, Productive
@@ -132,7 +132,7 @@ https://streakly-pied-six.vercel.app/en
 
 **Name**
 ```
-Streakly
+Daylab
 ```
 
 **Description**
@@ -154,12 +154,12 @@ Free, open-source habit tracker that forgives: streak freezes, repairs and vacat
 1. Откройте репозиторий и прочитайте README — там написано, в какой файл добавлять сайт.
 2. Нажмите **Fork**, отредактируйте нужный файл прямо в браузере (значок карандаша),
    добавьте запись по образцу соседних:
-   - Name: `Streakly`
+   - Name: `Daylab`
    - URL: `https://streakly-pied-six.vercel.app/en`
    - Description: `Habit tracker with forgiving streaks and shared streaks with friends. Works offline.`
 3. **Commit changes** → **Create pull request**. Текст PR:
    ```
-   Add Streakly — a free, open-source habit tracker PWA (installable, offline, Web Push reminders).
+   Add Daylab — a free, open-source habit tracker PWA (installable, offline, Web Push reminders).
    ```
 
 Если у вас нет желания разбираться с PR — напишите, я подготовлю точный текст правки

@@ -32,7 +32,7 @@ export type JsonExportResult = { ok: true; filename: string; json: string } | { 
 
 /**
  * The open export: every habit and every change to a check-in, oldest first,
- * in the documented `streakly.checkins/v0` shape (docs/export-format.md).
+ * in the documented `daylab.checkins/v0` shape (docs/export-format.md).
  */
 export async function exportMyEvents(): Promise<JsonExportResult> {
   const { t } = await getActionT()
@@ -54,7 +54,7 @@ export async function exportMyEvents(): Promise<JsonExportResult> {
       ),
     ])
     const body = {
-      format: "streakly.checkins/v0",
+      format: "daylab.checkins/v0",
       exported_at: new Date().toISOString(),
       habits: habits.map((h) => ({
         id: h.id,

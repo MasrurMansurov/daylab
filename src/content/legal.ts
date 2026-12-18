@@ -9,7 +9,7 @@ export type LegalDoc = {
 }
 
 export const LEGAL_UPDATED = "2026-12-02"
-export const CONTACT_URL = "https://github.com/MasrurMansurov/streakly/issues"
+export const CONTACT_URL = "https://github.com/MasrurMansurov/daylab/issues"
 
 const privacy: Record<Locale, LegalDoc> = {
   en: {

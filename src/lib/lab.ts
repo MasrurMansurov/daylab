@@ -2,7 +2,7 @@ import { addDays, diffDays, type ISODate } from "./dates"
 import { seededRandom, shuffle } from "./stats"
 
 /**
- * Lab — a personal randomized experiment (reports/Новая концепция Streakly.md).
+ * Lab — a personal randomized experiment (n-of-1).
  *
  * This file is the pre-registration of the January pilot: the assignment, the
  * pairing and the analysis are fixed here, in code, before the first night.

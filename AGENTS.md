@@ -8,7 +8,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-## Daylab (formerly Streakly): design rules (read before any UI change)
+## Daylab: design rules (read before any UI change)
 
 The UI must never look AI-generated or template-made. Follow
 `docs/design/PRINCIPLES.md` (tokens, type, layout, motion) and

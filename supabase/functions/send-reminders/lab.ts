@@ -1,4 +1,4 @@
-// Streakly Lab, inside the reminders function: which kind of night tonight is.
+// Daylab Lab, inside the reminders function: which kind of night tonight is.
 //
 // A copy of the assignment in src/lib/lab.ts (the function is deployed on its
 // own and can't import from the app). The two must agree night for night —

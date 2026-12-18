@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { isEmailLinkType, localeOf, nextAfterEmailLink } from "./auth-links"
 
-const ORIGIN = "https://streakly-pied-six.vercel.app"
+const ORIGIN = "https://daylab.example"
 const next = (query: string) => nextAfterEmailLink(new URLSearchParams(query), ORIGIN)
 
 describe("nextAfterEmailLink", () => {
