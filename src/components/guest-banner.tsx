@@ -22,7 +22,18 @@ const GuestSaveDialog = saveDialog.Lazy
  * and a way to save it for whoever wants to (no asking on day one). From the third day, or at a
  * milestone: the offer, with the date the data goes.
  */
-export function GuestBanner({ stage, deletesOn, daysLeft }: { stage: "quiet" | "offer"; deletesOn: ISODate; daysLeft: number }) {
+export function GuestBanner({
+  stage,
+  deletesOn,
+  capped,
+  daysLeft,
+}: {
+  stage: "quiet" | "offer"
+  deletesOn: ISODate
+  /** the 60-day limit comes first: check-ins won't move the date */
+  capped: boolean
+  daysLeft: number
+}) {
   const { locale, t } = useI18n()
   const [open, setOpen] = useState(false)
   useIdlePreload(saveDialog)
@@ -37,7 +48,7 @@ export function GuestBanner({ stage, deletesOn, daysLeft }: { stage: "quiet" | "
           <HourglassIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
           {/* text and link side by side with the icon, never under it; the link keeps its 44px touch target */}
           <span className="grid min-w-0 justify-items-start">
-            <span>{t.demo.quiet(on)}</span>
+            <span>{t.demo.quiet(on, capped)}</span>
             <button
               type="button"
               data-early-tap="guest-save"
@@ -54,14 +65,14 @@ export function GuestBanner({ stage, deletesOn, daysLeft }: { stage: "quiet" | "
           icon={HourglassIcon}
           tone="warning"
           className="mb-6"
-          title={t.demo.offer(daysLeft, on)}
+          title={t.demo.offer(daysLeft, on, capped)}
           action={
             <Button size="sm" data-early-tap="guest-save" onClick={() => setOpen(true)}>
               {t.demo.save}
             </Button>
           }
         >
-          {t.demo.bannerHint}
+          {t.demo.bannerHint(capped)}
         </Notice>
       )}
       <OnceOpened open={open}>

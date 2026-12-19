@@ -15,7 +15,7 @@ import { periodRange, type SharePeriod, type ShareHabit } from "./share"
 import type { DayFeeling } from "./insights"
 import { bridgesFor, habitStreak, weekStart } from "./streaks"
 import { evaluateAchievements, statsFromRow } from "./achievements"
-import { GUEST_DAYS, guestDeletesOn, localDay, type Journey } from "./journey"
+import { GUEST_DAYS, guestDeletion, localDay, type Journey } from "./journey"
 import { addDays, DEFAULT_TIMEZONE, isValidTimezone, logicalToday, parseDayStart, TIMEZONE_COOKIE, type DayStart, type ISODate } from "./dates"
 import { createClient, createPublicClient } from "./supabase/server"
 import type { AchievementStats } from "./achievements"
@@ -937,14 +937,27 @@ export async function getLabCatalog(): Promise<{ today: ISODate; current: { slug
  * Where a guest is (lib/journey.ts): for the "save your progress" line on every app page.
  * Three small reads, only for guests.
  */
-export async function getGuestJourney(userId: string): Promise<{ journey: Journey; deletesOn: ISODate }> {
+export async function getGuestJourney(userId: string): Promise<{ journey: Journey; deletion: { on: ISODate; capped: boolean } }> {
   const [{ today, timeZone }, supabase] = await Promise.all([getToday(), createClient()])
-  const [{ data: profile }, { data: days }, stats] = await Promise.all([
+  const [{ data: profile }, { data: days }, stats, { data: lastCheck }, { data: lastHabit }] = await Promise.all([
     supabase.from("profiles").select("created_at").eq("id", userId).single(),
     supabase.from("habit_logs").select("log_date").eq("user_id", userId).gte("log_date", addDays(today, -GUEST_DAYS - 1)),
     achievementStats(supabase, userId),
+    // what keeps a guest (lib/journey.ts guestDeletion): their own check-ins and undos, new habits
+    supabase
+      .from("checkin_events")
+      .select("created_at")
+      .eq("user_id", userId)
+      .in("source", ["app", "notification", "steps"])
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase.from("habits").select("created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ])
   const createdAt = profile?.created_at ?? new Date().toISOString()
+  const lastActivity = [createdAt, lastCheck?.created_at, lastHabit?.created_at]
+    .filter((x): x is string => Boolean(x))
+    .reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a))
   return {
     journey: {
       guest: true,
@@ -953,6 +966,6 @@ export async function getGuestJourney(userId: string): Promise<{ journey: Journe
       activeDays: new Set((days ?? []).map((d) => d.log_date)).size,
       bestStreak: stats.bestStreak,
     },
-    deletesOn: guestDeletesOn(createdAt, timeZone),
+    deletion: guestDeletion(lastActivity, createdAt, timeZone),
   }
 }

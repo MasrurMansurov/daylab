@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { HomeScreenNote } from "@/components/home-screen-note"
 import { Link } from "@/components/link"
 import { SiteHeader } from "@/components/site-header"
 import { StarterPicker } from "@/components/starter-picker"
@@ -23,6 +24,7 @@ export default async function StartPage() {
       <SiteHeader />
       <main id="main" className="flex-1">
         <div className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-10 sm:py-14">
+          <HomeScreenNote className="max-w-none" />
           <div className="grid gap-2">
             <h1 className="text-2xl font-semibold tracking-tight text-balance">{t.start.title}</h1>
             <p className="max-w-md text-muted-foreground">{t.start.subtitle}</p>

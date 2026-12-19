@@ -22,21 +22,32 @@ export type Journey = {
 }
 
 /**
- * Guests are deleted 7 days after they were created, whatever they did meanwhile: the cron job
- * "cleanup-stale-guests" runs every day at 03:45 UTC and deletes anonymous users created more than
- * 7 days before (supabase/migrations/20261127000000_guest_demo.sql).
+ * Guests are deleted after 7 days without activity (a check-in or undo, a new habit), and at the
+ * latest 60 days after they were created: the cron job "cleanup-stale-guests" runs every day at
+ * 03:45 UTC (supabase/migrations/20261221000000_guest_inactivity.sql).
  */
 export const GUEST_DAYS = 7
+export const GUEST_MAX_DAYS = 60
 const CLEANUP_UTC = { hour: 3, minute: 45 }
 
-/** The day (in the person's time zone) the cleanup actually deletes a guest created at `createdAt`. */
-export function guestDeletesOn(createdAt: string, timeZone: string): ISODate {
-  const due = Date.parse(createdAt) + GUEST_DAYS * 86_400_000
-  const run = new Date(due)
+/** The first cleanup run strictly after `ms` (the job deletes rows older than its threshold). */
+function firstRunAfter(ms: number): Date {
+  const run = new Date(ms)
   run.setUTCHours(CLEANUP_UTC.hour, CLEANUP_UTC.minute, 0, 0)
-  // the first run strictly after the 7 days are up ("created_at < now() - 7 days")
-  if (run.getTime() <= due) run.setUTCDate(run.getUTCDate() + 1)
-  return localDay(run.toISOString(), timeZone)
+  if (run.getTime() <= ms) run.setUTCDate(run.getUTCDate() + 1)
+  return run
+}
+
+/**
+ * The day (in the person's time zone) the cleanup actually deletes a guest, given their last
+ * activity and when they were created; `capped`: the 60-day limit comes first, so more check-ins
+ * won't move it.
+ */
+export function guestDeletion(lastActivity: string, createdAt: string, timeZone: string): { on: ISODate; capped: boolean } {
+  const idle = Date.parse(lastActivity) + GUEST_DAYS * 86_400_000
+  const cap = Date.parse(createdAt) + GUEST_MAX_DAYS * 86_400_000
+  const capped = cap <= idle
+  return { on: localDay(firstRunAfter(capped ? cap : idle).toISOString(), timeZone), capped }
 }
 
 /** The calendar day of a moment in a time zone. */
@@ -91,7 +102,10 @@ export function disclosure(j: Journey, { labJoinUntil }: { labJoinUntil?: ISODat
  * offer — from the third day, or at a milestone (3 days with check-ins, a 3-day streak). Both
  * name the day the data is really deleted (guestDeletesOn).
  */
-export function guestSave(j: Journey, deletesOn: ISODate): { stage: "quiet" | "offer"; deletesOn: ISODate; daysLeft: number } {
+export function guestSave(
+  j: Journey,
+  deletion: { on: ISODate; capped: boolean }
+): { stage: "quiet" | "offer"; deletesOn: ISODate; capped: boolean; daysLeft: number } {
   const offer = ageDays(j) >= 2 || j.activeDays >= 3 || j.bestStreak >= 3
-  return { stage: offer ? "offer" : "quiet", deletesOn, daysLeft: Math.max(0, diffDays(j.today, deletesOn)) }
+  return { stage: offer ? "offer" : "quiet", deletesOn: deletion.on, capped: deletion.capped, daysLeft: Math.max(0, diffDays(j.today, deletion.on)) }
 }

@@ -1,19 +1,15 @@
--- PROPOSAL, not a migration: not applied anywhere. Delete a guest after 7 days WITHOUT ACTIVITY
--- instead of 7 days after creation (today's cron "cleanup-stale-guests", 03:45 UTC daily:
--- `delete from auth.users where is_anonymous and created_at < now() - interval '7 days'`).
+-- Guests are deleted after 7 days WITHOUT ACTIVITY, and at the latest 60 days after they were
+-- created — instead of 7 days after creation whatever they did (cron "cleanup-stale-guests",
+-- 03:45 UTC daily, from 20261127000000_guest_demo.sql).
 --
 -- Activity = what the guest did, not what was done for them:
---   - a real check-in or undo (checkin_events, source app / notification / steps — not the demo's
+--   - a check-in or an undo (checkin_events, source app / notification / steps — not the demo's
 --     "seed" samples or imports),
 --   - a habit created.
--- Opening the app without doing anything doesn't count (nothing records a visit today, and a
--- guest who only looks would otherwise live forever).
--- A hard limit stays: 60 days after creation a guest goes whatever they do — an anonymous account
--- isn't a place to keep data for months; by then the offer to save it has been shown many times.
---
--- To ship: as a migration (cron.alter_job + the index), together with the app change that names
--- the new date (src/lib/journey.ts guestDeletesOn from the last activity, src/lib/data.ts
--- getGuestJourney), and the texts in the dictionaries (demo.quiet, demo.offer).
+-- Opening the app without doing anything doesn't count (nothing records a visit, and a guest who
+-- only looks would otherwise stay forever). An anonymous account isn't a place to keep data for
+-- months: 60 days after the start it goes whatever happens, by then "save your progress" has been
+-- offered many times. The app names the same day (src/lib/journey.ts guestDeletion).
 
 -- the last check-in of one person, fast
 create index if not exists checkin_events_user_created on public.checkin_events (user_id, created_at desc);

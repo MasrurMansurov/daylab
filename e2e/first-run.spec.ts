@@ -46,7 +46,7 @@ test("a newcomer: a tiny habit, checked off within a minute, nothing asked", asy
   expect(Math.round(box.height)).toBeGreaterThanOrEqual(48)
 
   // day one asks for nothing: a quiet line about the data, no offer, no share, no invite
-  await expect(page.getByText(/^Guest mode: your data will be deleted on /)).toBeVisible()
+  await expect(page.getByText(/^Guest mode: your data stays while you check in\. With no check-ins it's deleted on /)).toBeVisible()
   await expect(page.getByText(/Your guest data will be deleted/)).toHaveCount(0)
   await expect(page.getByRole("button", { name: "Share" })).toHaveCount(0)
   // no row of zeros under the habit in the first days
@@ -117,16 +117,16 @@ test("the third day: the save offer, with the date the guest data goes", async (
   await page.getByRole("button", { name: "Read 1 page" }).click()
   await page.getByRole("button", { name: "Skip" }).click()
   await expect(page).toHaveURL(/\/en\/dashboard$/, { timeout: 20_000 })
-  await expect(page.getByText(/^Guest mode: your data will be deleted on /)).toBeVisible()
+  await expect(page.getByText(/^Guest mode: your data stays while you check in\. With no check-ins it's deleted on /)).toBeVisible()
 
   // two days later (the account's first day moved back)
   const { error } = await admin().from("profiles").update({ created_at: new Date(Date.now() - 2 * 86_400_000).toISOString() }).eq("id", await guestId(page))
   expect(error).toBeNull()
   await page.reload()
-  // the day the nightly cleanup (03:45 UTC, created more than 7 days before) really deletes it,
-  // in the test's time zone, and the days left until then
-  const { data: row } = await admin().from("profiles").select("created_at").eq("id", await guestId(page)).single()
-  const due = Date.parse(row!.created_at) + 7 * 86_400_000
+  // the day the nightly cleanup (03:45 UTC) really deletes it: 7 days after the last activity
+  // (here: the habit, made just now — the account itself was moved back), in the test's zone
+  const { data: habit } = await admin().from("habits").select("created_at").eq("user_id", await guestId(page)).single()
+  const due = Date.parse(habit!.created_at) + 7 * 86_400_000
   const run = new Date(due)
   run.setUTCHours(3, 45, 0, 0)
   if (run.getTime() <= due) run.setUTCDate(run.getUTCDate() + 1)
@@ -134,7 +134,8 @@ test("the third day: the save offer, with the date the guest data goes", async (
   const ymd = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(d)
   const daysLeft = Math.round((Date.parse(ymd(run)) - Date.parse(ymd(new Date()))) / 86_400_000)
   const on = new Intl.DateTimeFormat("en-US", { timeZone: tz, month: "long", day: "numeric" }).format(run)
-  await expect(page.getByText(`Your guest data will be deleted in ${daysLeft} days, on ${on}`, { exact: true })).toBeVisible()
+  await expect(page.getByText(`With no check-ins, your guest data will be deleted in ${daysLeft} days, on ${on}`, { exact: true })).toBeVisible()
+  await expect(page.getByText("Each check-in moves the date; an account keeps everything: just an email.")).toBeVisible()
   await expect(page.getByRole("button", { name: "Save progress" })).toBeVisible()
   await expect(page.getByText(/^Guest mode/)).toHaveCount(0)
 })
@@ -248,5 +249,28 @@ test.describe("iPhone, Safari, not on the Home Screen", () => {
     await page.getByRole("menuitem", { name: "Delete" }).click()
     await page.getByRole("button", { name: "Delete", exact: true }).click()
     await expect(c).toHaveCount(0)
+  })
+})
+
+test.describe("the Home Screen app on iPhone, nobody signed in", () => {
+  test.use({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148" })
+  test("says how to bring over what was checked in in Safari, until closed", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "standalone", { get: () => true })
+    })
+    // the app's start page is Today: with nobody signed in it opens the sign-in page
+    await page.goto("/en/dashboard")
+    await expect(page).toHaveURL(/\/en\/login$/)
+    const note = page.getByRole("status").filter({ hasText: "Checked in from Safari?" })
+    await expect(note).toHaveText("Checked in from Safari? Save your progress there and sign in here, and everything comes along.")
+    await note.getByRole("button", { name: "Close" }).click()
+    await expect(note).toHaveCount(0)
+    await page.reload()
+    await expect(page.getByText("Checked in from Safari?")).toHaveCount(0)
+  })
+  test("not in Safari itself", async ({ page }) => {
+    await page.goto("/en/login")
+    await expect(page.getByLabel("Email")).toBeVisible()
+    await expect(page.getByText("Checked in from Safari?")).toHaveCount(0)
   })
 })

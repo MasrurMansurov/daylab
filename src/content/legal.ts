@@ -8,7 +8,7 @@ export type LegalDoc = {
   sections: { heading: string; paragraphs?: string[]; items?: string[] }[]
 }
 
-export const LEGAL_UPDATED = "2026-12-02"
+export const LEGAL_UPDATED = "2026-12-19"
 export const CONTACT_URL = "https://github.com/MasrurMansurov/daylab/issues"
 
 const privacy: Record<Locale, LegalDoc> = {
@@ -71,6 +71,7 @@ const privacy: Record<Locale, LegalDoc> = {
         paragraphs: [
           "We keep your data while your account exists. When you delete your account, your profile, habits, check-ins, notes, mood and energy ratings, experiments, profile rewards, follows, reminders and photo are deleted immediately; copies may remain in hosting providers' backups for a short time before they are overwritten.",
           "Proof photos in pacts are kept for 30 days, and removed sooner when the pact ends.",
+          "Guest mode (no sign-up): your habits and check-ins are deleted after 7 days without activity (a check-in, an undo or a new habit), and at the latest 60 days after you started. Saving your progress as an account keeps them. When a guest is deleted, we keep only anonymous first-week statistics: how you started (a starter habit, the demo or sign-up), the first day, the time to the first check-in, which of the first days had check-ins and whether the guest became an account — no account, email or habit names.",
         ],
       },
       {
@@ -154,6 +155,7 @@ const privacy: Record<Locale, LegalDoc> = {
         paragraphs: [
           "Пока существует ваш аккаунт. При удалении аккаунта профиль, привычки, отметки, заметки, оценки самочувствия, опыты, награды профиля, подписки, напоминания и фото удаляются сразу; копии могут недолго оставаться в резервных копиях хостинг-провайдеров, пока не будут перезаписаны.",
           "Фото-доказательства в пактах хранятся 30 дней и удаляются раньше, если пакт завершён.",
+          "Гостевой режим (без регистрации): привычки и отметки удаляются после 7 дней без активности (отметка, её отмена или новая привычка) и не позже чем через 60 дней после начала. Если сохранить прогресс в аккаунт, они остаются. После удаления гостя остаётся только анонимная статистика первой недели: как начали (крошечная привычка, демо или регистрация), первый день, время до первой отметки, в какие из первых дней были отметки и стал ли гость аккаунтом — без аккаунта, почты и названий привычек.",
         ],
       },
       {

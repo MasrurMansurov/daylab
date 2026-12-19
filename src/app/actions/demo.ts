@@ -51,7 +51,7 @@ async function savedUrl() {
  * password apply at once. With it on, Supabase keeps the address as `new_email` and sends a
  * link; the password is set now (checked locally with GoTrue v2.199, production's version),
  * and until the link is opened the user is still a guest: the demo keeps working and the data
- * waits (the nightly cleanup removes guests only after 7 days). The link signs the person in
+ * waits (the nightly cleanup removes guests only after 7 days without activity). The link signs the person in
  * through /auth/callback and lands on Today with "your progress is saved".
  */
 export async function convertGuest(input: z.infer<typeof convertSchema>): Promise<ActionResult & { pending?: boolean }> {

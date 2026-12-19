@@ -7,7 +7,7 @@ import { confirmEmailRequired, newestLink, openEmailLink } from "./mail"
 // turn the demo into an account without losing what they did.
 // the guest line: the save offer (the samples make the demo "far along"), or, once the samples
 // are gone (saving removes them by default), the quiet "guest mode" line
-const GUEST_LINE = /^(Your guest data will be deleted in \d+ days|Guest mode: your data will be deleted on)/
+const GUEST_LINE = /^(With no check-ins, your guest data will be deleted in \d+ days|Guest mode: your data stays while you check in)/
 
 test("demo: try without signing up, then save it as an account", async ({ browser, baseURL }) => {
   test.setTimeout(120_000)

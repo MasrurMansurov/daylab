@@ -159,7 +159,7 @@ export const en = {
       issue: "Report a bug or idea",
       linkedin: "LinkedIn",
       ctaLine: "Check off your first habit.",
-      ctaNote: "No email or password. As a guest your data is kept for 7 days, and you can save it as a free account at any point.",
+      ctaNote: "No email or password. As a guest your data stays while you check in (7 days without check-ins and it's deleted), and you can save it as a free account at any point.",
       signup: "Or create an account right away",
     },
   },
@@ -681,7 +681,7 @@ export const en = {
       "Today is left for you: check off a habit and watch the streak grow",
       "Like it? “Save progress” turns the demo into a free account and keeps everything",
     ],
-    note: "Demo data is kept for 7 days. Friends, reminders and public profiles open up after signing up.",
+    note: "Demo data stays while you check in and is deleted after 7 days without check-ins. Friends, reminders and public profiles open up after signing up.",
     or: "Prefer a clean start?",
     signUp: "Create a free account",
     link: "Demo",
@@ -691,14 +691,18 @@ export const en = {
     backToDemo: "Back to my habits",
     backToDemoShort: "My habits",
     tryHint: "A ready-made 2-month example — no email, no password",
-    quiet: (on: string) => `Guest mode: your data will be deleted on ${on}.`,
-    offer: (days: number, on: string) =>
-      days > 1
-        ? `Your guest data will be deleted in ${days} days, on ${on}`
-        : days === 1
-          ? `Your guest data will be deleted tomorrow, ${on}`
-          : `Your guest data will be deleted today, ${on}`,
-    bannerHint: "Save your progress as a free account: just an email, and everything you checked off stays.",
+    quiet: (on: string, capped: boolean) =>
+      capped
+        ? `Guest mode: your data will be deleted on ${on}.`
+        : `Guest mode: your data stays while you check in. With no check-ins it's deleted on ${on}.`,
+    offer: (days: number, on: string, capped: boolean) => {
+      const when = days > 1 ? `in ${days} days, on ${on}` : days === 1 ? `tomorrow, ${on}` : `today, ${on}`
+      return capped ? `Your guest data will be deleted ${when}` : `With no check-ins, your guest data will be deleted ${when}`
+    },
+    bannerHint: (capped: boolean): string =>
+      capped
+        ? "Guest mode lasts up to 60 days. An account keeps everything: just an email."
+        : "Each check-in moves the date; an account keeps everything: just an email.",
     save: "Save progress",
     dialogTitle: "Save your progress",
     dialogText: "Create an account — everything you checked off in the demo stays.",
@@ -709,7 +713,7 @@ export const en = {
     confirmEmail: (email: string) => `We sent an email to ${email} — confirm the address to finish.`,
     pendingTitle: "Check your inbox",
     pendingText: (email: string) =>
-      `Open the link we sent to ${email}. Until then this is still the demo: your habits and check-ins wait here for up to 7 days.`,
+      `Open the link we sent to ${email}. Until then this is still guest mode: your habits and check-ins wait here while you keep checking in.`,
     savedConfirmed: "Email confirmed. Your progress is saved to your account.",
     emailTaken: "This email is already registered. Sign in to your account — demo data isn't carried over.",
     needAccount: "This needs an account — tap “Save progress” at the top.",
@@ -1327,6 +1331,10 @@ export const en = {
     confirmLabel: "Username",
     confirmButton: "Delete forever",
     confirmMismatch: "The username doesn't match",
+  },
+  homeScreenNote: {
+    text: "Checked in from Safari? Save your progress there and sign in here, and everything comes along.",
+    close: "Close",
   },
   pushPrimer: {
     title: "Send you reminders?",

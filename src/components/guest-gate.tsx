@@ -7,6 +7,6 @@ import { GuestBanner } from "./guest-banner"
 export async function GuestGate() {
   const user = await getCurrentUser()
   if (!user?.isGuest) return null
-  const { journey, deletesOn } = await getGuestJourney(user.id)
-  return <GuestBanner {...guestSave(journey, deletesOn)} />
+  const { journey, deletion } = await getGuestJourney(user.id)
+  return <GuestBanner {...guestSave(journey, deletion)} />
 }

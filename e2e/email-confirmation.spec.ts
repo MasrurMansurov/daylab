@@ -32,7 +32,7 @@ async function askForReset(page: Page, email: string) {
 
 
 // the guest line: the save offer, or the quiet "guest mode" line (samples gone once saving starts)
-const GUEST_LINE = /^(Your guest data will be deleted in \d+ days|Guest mode: your data will be deleted on)/
+const GUEST_LINE = /^(With no check-ins, your guest data will be deleted in \d+ days|Guest mode: your data stays while you check in)/
 
 test("sign-up: confirm first, send again, an old link explains itself, the newest one signs you in", async ({ page }) => {
   test.skip(!(await confirmEmailRequired()), '"Confirm email" is off')

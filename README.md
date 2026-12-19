@@ -140,7 +140,7 @@ Next: results you can share, and protocols anyone can write and fork. See [the p
 - **Activity heatmap** (26 weeks), a 30-day chart, a 12-month heatmap per habit, **achievements** drawn as CSS medals.
 
 ### Try, invite, share
-- **Try without signing up** — one tap on the landing page starts a temporary guest (Supabase anonymous sign-in) with two months of sample habits. "Save progress" turns it into an account and keeps what you did; a guest stays private and can't reach other people. Unsaved guests are deleted after 7 days.
+- **Try without signing up** — one tap on the landing page starts a temporary guest (Supabase anonymous sign-in) with two months of sample habits. "Save progress" turns it into an account and keeps what you did; a guest stays private and can't reach other people. Unsaved guests are deleted after 7 days without activity (a check-in, an undo, a new habit), and at the latest after 60 days.
 - **Invite links** — "Invite a friend" makes a personal link (optionally with one habit). The page shows who invites and to which habit, with a link preview for Telegram / WhatsApp / X; after sign-up you follow each other and a pact proposal is waiting.
 - **Year in review** — story-style screens (check-ins, best streak, favorite habit, best month and weekday, comebacks, your year in pixels) ending with a personality label — *Marathoner*, *Comeback kid*, *Early bird*… Shared as a 9:16 image with numbers only, never habit names. Newcomers get "your first N days".
 - **First-party analytics** — where people come from (UTM / referrer, first touch) and a growth funnel in SQL: sign-ups → activated → week-2 retention → invited / shared. No third-party trackers.
