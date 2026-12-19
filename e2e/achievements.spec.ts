@@ -28,7 +28,7 @@ test("public profile shows earned badges only", async ({ page }) => {
   await expect(page.getByRole("listitem", { name: /Hundred days/ })).toHaveCount(0)
 })
 
-test("first check-in unlocks 'First step'", async ({ page }) => {
+test("first check-in unlocks 'First step' (told by the first check-in card, not a second toast)", async ({ page }) => {
   await signIn(page, "tester@daylab.dev", "daylab-tester")
   const name = `E2E first ${Date.now()}`
   await page.getByRole("button", { name: "New habit", exact: true }).click()
@@ -37,7 +37,12 @@ test("first check-in unlocks 'First step'", async ({ page }) => {
   await expect(page.locator("section h3", { hasText: name })).toBeVisible()
 
   await clickAction(page, page.getByRole("button", { name: `Mark "${name}" as done today` }))
-  await expect(page.getByText("Achievement earned: First step")).toBeVisible()
+  // the first check-in ever has its own card; the achievement is earned without a toast on top
+  await expect(page.getByRole("status").filter({ hasText: "Your first check-in" })).toBeVisible()
+  await expect(page.getByText("Achievement earned: First step")).toHaveCount(0)
+  await page.goto("/progress")
+  await expect(page.getByRole("listitem", { name: /First step: Earned/ })).toBeVisible()
+  await page.goto("/dashboard")
 
   // clean up: deleting the habit removes its check-ins too
   const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: name }) })

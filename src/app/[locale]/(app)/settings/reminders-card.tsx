@@ -204,7 +204,12 @@ export function RemindersCard({ initial }: { initial: ReminderSettings }) {
       <CardContent className="grid gap-5">
         {support === "ios-install" && (
           <Notice icon={<SmartphoneIcon />}>
-            {t.reminders.iosInstall}
+            <p>{t.pushPrimer.iosSettings}</p>
+            <ol className="mt-1.5 grid list-decimal gap-1 pl-5">
+              {t.pushPrimer.iosSteps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
           </Notice>
         )}
         {support === "unsupported" && (

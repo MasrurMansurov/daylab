@@ -33,17 +33,20 @@ export function GuestBanner({ stage, deletesOn, daysLeft }: { stage: "quiet" | "
   return (
     <>
       {stage === "quiet" ? (
-        <p role="status" className="mb-6 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-          <HourglassIcon className="size-4 shrink-0" aria-hidden />
-          <span>{t.demo.quiet(on)}</span>
-          <button
-            type="button"
-            data-early-tap="guest-save"
-            onClick={() => setOpen(true)}
-            className="font-medium text-foreground underline underline-offset-4"
-          >
-            {t.demo.save}
-          </button>
+        <p role="status" className="mb-6 flex gap-2 text-sm text-muted-foreground">
+          <HourglassIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {/* text and link side by side with the icon, never under it; the link keeps its 44px touch target */}
+          <span className="grid min-w-0 justify-items-start">
+            <span>{t.demo.quiet(on)}</span>
+            <button
+              type="button"
+              data-early-tap="guest-save"
+              onClick={() => setOpen(true)}
+              className="font-medium text-foreground underline underline-offset-4"
+            >
+              {t.demo.save}
+            </button>
+          </span>
         </p>
       ) : (
         <Notice

@@ -6,10 +6,10 @@ const j = (over: Partial<Journey>): Journey => ({ guest: true, since: "2027-01-1
 
 describe("what Today shows, by days with check-ins (the conditions, as a table)", () => {
   const rows: [string, Partial<Journey>, Partial<ReturnType<typeof disclosure>>][] = [
-    ["day one, nothing checked", {}, { share: false, invite: false, labInvite: false, openChallenge: false, insights: false, profile: false, wrapped: false }],
+    ["day one, nothing checked", {}, { stats: false, share: false, invite: false, labInvite: false, openChallenge: false, insights: false, profile: false, wrapped: false }],
     ["3 days with check-ins: the Lab's invitation", { today: "2027-01-12", activeDays: 3 }, { labInvite: true, invite: false, share: false }],
     ["4 days: invite a friend", { today: "2027-01-13", activeDays: 4 }, { invite: true, share: false }],
-    ["7 days: share, open challenge, insights", { today: "2027-01-16", activeDays: 7 }, { share: true, openChallenge: true, insights: true, wrapped: true }],
+    ["7 days: the numbers, share, open challenge, insights", { today: "2027-01-16", activeDays: 7 }, { stats: true, share: true, openChallenge: true, insights: true, wrapped: true }],
     ["a guest never gets 'make your profile public'", { today: "2027-01-16", activeDays: 7 }, { profile: false }],
     ["an account at 7 days does", { guest: false, today: "2027-01-16", activeDays: 7 }, { profile: true }],
     ["a two-week-old account with few check-ins keeps everything", { guest: false, today: "2027-01-24", activeDays: 1 }, { share: true, invite: true, labInvite: true, insights: true, profile: true }],

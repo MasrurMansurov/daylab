@@ -429,7 +429,9 @@ export function HabitCard({
               aria-pressed={isDone}
               // starts with the visible weekday ("Th — Thursday, Nov 19: done"): WCAG 2.5.3 label in name
               aria-label={`${formatDay(locale, date, { weekday: "short" }).slice(0, 2)} — ${
-                isPaused
+                beforeCreated
+                  ? t.habit.beforeStartDay(formatDay(locale, date, { weekday: "long", month: "short", day: "numeric" }))
+                  : isPaused
                   ? t.vacation.dayStatus[pauseReasons?.get(date) ?? "vacation"](formatDay(locale, date, { weekday: "long", month: "short", day: "numeric" }))
                   : isRepaired
                     ? t.repair.dayStatus(formatDay(locale, date, { weekday: "long", month: "short", day: "numeric" }))
@@ -440,15 +442,18 @@ export function HabitCard({
                     : t.habit.dayStatus(formatDay(locale, date, { weekday: "long", month: "short", day: "numeric" }), isDone)
               }`}
               // min-w-0: seven columns must fit a 320px phone (each day still ≥ 24px wide — WCAG 2.2 AA 2.5.8)
-              className="group flex min-w-0 flex-col items-center gap-1 disabled:opacity-40"
+              className="group flex min-w-0 flex-col items-center gap-1"
             >
-              <span className="text-[11px] text-muted-foreground">
+              <span className={cn("text-[11px] text-muted-foreground", beforeCreated && "opacity-50")}>
                 {formatDay(locale, date, { weekday: "short" }).slice(0, 2)}
               </span>
               <span
                 className={cn(
                   "flex h-7 w-full items-center justify-center rounded-[7px] transition group-enabled:group-hover:opacity-80",
-                  isDone
+                  // before the habit existed: not a miss — no cell, only a faint dot
+                  beforeCreated
+                    ? "bg-transparent"
+                    : isDone
                     ? cn(color.soft, color.text, isMini && "opacity-60")
                     : isPaused
                       ? "bg-pause/15 text-warning"
@@ -458,6 +463,7 @@ export function HabitCard({
                   date === today && "ring-2 ring-foreground/20 ring-offset-1 ring-offset-background"
                 )}
               >
+                {beforeCreated && <span className="size-1 rounded-full bg-muted-foreground/30" aria-hidden />}
                 {/* not only color: done days carry a check mark */}
                 {isDone && <CheckIcon className="size-3.5" strokeWidth={2.5} aria-hidden />}
                 {isFrozen && <SnowflakeIcon className="size-3.5" aria-hidden />}

@@ -119,6 +119,8 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
     for (const id of newlyEarned(previous.current, achievements)) {
       if (celebrated.current.has(id)) continue
       celebrated.current.add(id)
+      // the very first check-in has its own card on Today: no second "first step" on top
+      if (id === "first_checkin" && celebratedFirst.current) continue
       toast.success(t.achievements.unlocked(t.achievements.items[id].name), {
         duration: 6000,
         icon: <AchievementBadge id={id} size={28} className="motion-safe:animate-pop" />,
@@ -577,15 +579,17 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
           {/* a landmark today (a new week, month, year, the end of a break) and habits gone quiet */}
           <FreshStartCard today={today} habits={freshHabits} done={byHabit} paused={pausedDays} pauses={pauses} />
 
-          {/* the numbers come after the habits: checking in is the job of this screen */}
-          <SummaryStrip
-            items={[
-              { label: t.dashboard.statToday, value: `${doneToday}/${habits.length}` },
-              { label: t.dashboard.statBestStreak, value: bestStreak },
-              { label: t.dashboard.statCompletion, value: `${Math.round(rate30 * 100)}%` },
-              { label: t.dashboard.statCheckIns, value: String(totalCheckIns) },
-            ]}
-          />
+          {/* the numbers come after the habits: checking in is the job of this screen (not in the first days: all zeros) */}
+          {show.stats && (
+            <SummaryStrip
+              items={[
+                { label: t.dashboard.statToday, value: `${doneToday}/${habits.length}` },
+                { label: t.dashboard.statBestStreak, value: bestStreak },
+                { label: t.dashboard.statCompletion, value: `${Math.round(rate30 * 100)}%` },
+                { label: t.dashboard.statCheckIns, value: String(totalCheckIns) },
+              ]}
+            />
+          )}
 
           {show.wrapped && <WrappedBanner today={today} />}
 

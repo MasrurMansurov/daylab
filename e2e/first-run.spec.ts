@@ -49,6 +49,10 @@ test("a newcomer: a tiny habit, checked off within a minute, nothing asked", asy
   await expect(page.getByText(/^Guest mode: your data will be deleted on /)).toBeVisible()
   await expect(page.getByText(/Your guest data will be deleted/)).toHaveCount(0)
   await expect(page.getByRole("button", { name: "Share" })).toHaveCount(0)
+  // no row of zeros under the habit in the first days
+  await expect(page.getByText("Best streak", { exact: true })).toHaveCount(0)
+  // the six days before the habit existed aren't misses: a faint dot, no cell
+  await expect(water.getByRole("button", { name: /before this habit started$/ })).toHaveCount(6)
 
   // the button's name says what a tap does, so after the tap it is found by its place
   const cell = water.locator("button[aria-pressed]").first()
@@ -59,6 +63,8 @@ test("a newcomer: a tiny habit, checked off within a minute, nothing asked", asy
   const first = page.getByRole("status").filter({ hasText: "Your first check-in" })
   await expect(first).toContainText("Tomorrow is day two.")
   await expect(first).toContainText("One rule: don't miss twice")
+  // the card says it: no "first step" achievement toast on top
+  await expect(page.getByText("Achievement earned: First step")).toHaveCount(0)
   await expect(page.getByText("Invite a friend")).toHaveCount(0)
 
   // undo right there
@@ -178,4 +184,69 @@ test("notifications: our screen first, the browser's prompt only from its button
   await page.getByRole("menuitem", { name: "Delete" }).click()
   await page.getByRole("button", { name: "Delete", exact: true }).click()
   await expect(c).toHaveCount(0)
+})
+
+test("a guest's reminder time: no permission asked, an account explained", async ({ page }) => {
+  await page.addInitScript(() => {
+    ;(window as unknown as { asked: number }).asked = 0
+    Object.defineProperty(Notification, "permission", { get: () => "default" })
+    Notification.requestPermission = async () => ((window as unknown as { asked: number }).asked++, "denied")
+  })
+  await page.goto("/en/start")
+  await page.getByRole("button", { name: "Read 1 page" }).click()
+  await page.getByRole("button", { name: "Skip" }).click()
+  await expect(page).toHaveURL(/\/en\/dashboard$/, { timeout: 20_000 })
+  await page.getByRole("button", { name: "New habit", exact: true }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel("Name").fill("Stretch for 1 minute")
+  await dialog.getByLabel(/^Reminder/).fill("08:30")
+  await expect(dialog.getByText("Notifications start once you save your progress as an account.")).toBeVisible()
+  await dialog.getByRole("button", { name: "Create habit" }).click()
+  await expect(page.getByText("Reminders come with an account")).toBeVisible()
+  await expect(page.getByRole("dialog", { name: "Send you reminders?" })).toHaveCount(0)
+  expect(await page.evaluate(() => (window as unknown as { asked: number }).asked)).toBe(0)
+})
+
+test.describe("iPhone, Safari, not on the Home Screen", () => {
+  test.use({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1" })
+  test("a reminder time: how to add Daylab to the Home Screen, no permission prompt", async ({ page }) => {
+    await page.addInitScript(() => {
+      // Safari in a tab has no web push at all
+      delete (window as unknown as { PushManager?: unknown }).PushManager
+      ;(window as unknown as { asked: number }).asked = 0
+      Notification.requestPermission = async () => ((window as unknown as { asked: number }).asked++, "denied")
+    })
+    await page.goto("/login")
+    await page.getByLabel("Email").fill("tester@daylab.dev")
+    await page.getByLabel("Password").fill("daylab-tester")
+    await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
+    await expect(page).toHaveURL(/\/dashboard$/)
+
+    const name = `E2E ios ${Date.now()}`
+    await page.getByRole("button", { name: "New habit", exact: true }).click()
+    await page.getByLabel("Name").fill(name)
+    await page.getByRole("dialog").getByLabel(/^Reminder/).fill("08:30")
+    await page.getByRole("button", { name: "Create habit" }).click()
+    const ios = page.getByRole("dialog", { name: "Reminders on iPhone" })
+    await expect(ios).toContainText("08:30 is saved. Safari sends notifications only to Daylab on the Home Screen.")
+    await expect(ios.getByRole("listitem")).toHaveText([
+      "Tap Share at the bottom of Safari: the square with an arrow up.",
+      "Choose “Add to Home Screen”, then Add.",
+      "Open Daylab from the new icon, sign in and turn on reminders in settings.",
+    ])
+    await ios.getByRole("button", { name: "Got it" }).click()
+    expect(await page.evaluate(() => (window as unknown as { asked: number }).asked)).toBe(0)
+
+    // settings say the same, and the switch stays off
+    await page.goto("/settings")
+    await expect(page.getByText("Choose “Add to Home Screen”, then Add.")).toBeVisible()
+    await expect(page.getByRole("switch", { name: "Daily reminder" })).toBeDisabled()
+
+    await page.goto("/dashboard")
+    const c = card(page, name)
+    await c.getByRole("button", { name: "Habit actions" }).click()
+    await page.getByRole("menuitem", { name: "Delete" }).click()
+    await page.getByRole("button", { name: "Delete", exact: true }).click()
+    await expect(c).toHaveCount(0)
+  })
 })

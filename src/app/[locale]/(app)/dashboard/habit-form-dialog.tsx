@@ -26,6 +26,7 @@ import type { Habit } from "@/lib/data"
 import { HABIT_COLOR_NAMES, habitColor, type HabitColor } from "@/lib/habit-colors"
 import { validationMessage } from "@/i18n"
 import { PushPrimer } from "@/components/push-primer"
+import { useIsGuest } from "@/lib/use-is-guest"
 import { useI18n } from "@/i18n/client"
 import { ensurePushOn, pushBlocker, type PushReadiness } from "@/lib/push-device"
 import { cn } from "@/lib/utils"
@@ -75,16 +76,23 @@ export function HabitFormDialog({ open, onOpenChange, habit }: Props) {
       form.reset()
       onOpenChange(false)
       if (!wantsPush) return
+      const time = values.remind_at ?? ""
+      // a guest: no account to send notifications to — say so, ask the browser nothing
+      if (guest) return void toast(t.pushPrimer.guestTitle, { description: t.pushPrimer.guestText(time), duration: 10_000 })
+      const blocker = pushBlocker()
+      // iPhone/iPad in Safari: notifications only reach the Home Screen app — how to add it
+      if (blocker === "ios-install") return setPrimer({ kind: "ios", time })
       // not asked yet: first our own screen (what for, when), the browser's prompt only from its button
-      if (pushBlocker() === null && Notification.permission === "default") return setPrimerFor(values.remind_at ?? "")
+      if (blocker === null && Notification.permission === "default") return setPrimer({ kind: "ask", time })
       const ready = await ensurePushOn(() => turnOnReminders({ timezone: browserTimezone(), locale }))
       notifyPush(ready, values.remind_at ?? "")
     })
   })
-  const [primerFor, setPrimerFor] = useState<string | null>(null)
+  const guest = useIsGuest()
+  const [primer, setPrimer] = useState<{ kind: "ask" | "ios"; time: string } | null>(null)
   const allowPush = () => {
-    const time = primerFor ?? ""
-    setPrimerFor(null)
+    const time = primer?.time ?? ""
+    setPrimer(null)
     // straight from the click: ensurePushOn asks for permission before anything else
     void ensurePushOn(() => turnOnReminders({ timezone: browserTimezone(), locale })).then((ready) => notifyPush(ready, time))
   }
@@ -105,12 +113,14 @@ export function HabitFormDialog({ open, onOpenChange, habit }: Props) {
   return (
     <>
       <PushPrimer
-        open={primerFor !== null}
-        time={primerFor ?? ""}
+        open={primer !== null}
+        kind={primer?.kind ?? "ask"}
+        time={primer?.time ?? ""}
         onAllow={allowPush}
         onLater={() => {
-          setPrimerFor(null)
-          toast(t.pushPrimer.laterToast)
+          const wasAsk = primer?.kind === "ask"
+          setPrimer(null)
+          if (wasAsk) toast(t.pushPrimer.laterToast)
         }}
       />
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -200,7 +210,7 @@ export function HabitFormDialog({ open, onOpenChange, habit }: Props) {
                 )}
               </div>
               <p id="habit-remind-hint" className="text-xs text-muted-foreground">
-                {t.habitForm.remindAtHint} {remindAt && t.habitForm.remindAtNeedsPush}
+                {t.habitForm.remindAtHint} {remindAt && (guest ? t.pushPrimer.guestHint : t.habitForm.remindAtNeedsPush)}
               </p>
               {errors.remind_at && <p className="text-xs text-destructive">{validationMessage(t, errors.remind_at.message)}</p>}
             </div>

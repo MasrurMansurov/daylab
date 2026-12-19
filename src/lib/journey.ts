@@ -60,6 +60,8 @@ export const THRESHOLDS = {
   insights: 7,
   /** "make your profile public", the year's recap banner */
   profile: 7,
+  /** the numbers under the habits (today, best streak, 30 days, check-ins): zeros help nobody */
+  stats: 7,
 } as const
 
 const ageDays = (j: Journey) => Math.max(0, Math.round((Date.parse(j.today) - Date.parse(j.since)) / 86_400_000))
@@ -78,6 +80,7 @@ export function disclosure(j: Journey, { labJoinUntil }: { labJoinUntil?: ISODat
     insights: after(THRESHOLDS.insights),
     profile: !j.guest && after(THRESHOLDS.profile),
     wrapped: after(THRESHOLDS.profile),
+    stats: after(THRESHOLDS.stats),
     /** days with check-ins still to go before insights open (for "3 of 7") */
     insightsProgress: Math.min(j.activeDays, THRESHOLDS.insights),
   }
