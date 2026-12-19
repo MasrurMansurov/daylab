@@ -47,7 +47,7 @@ export function servedOnLegacyHost(path: string): boolean {
 }
 
 /** Storage that belongs to this device and this address only: not carried over. */
-const DEVICE_ONLY = [/^daylab:push-/, /^daylab:chunk-reload$/, /^daylab:tz-synced$/]
+const DEVICE_ONLY = [/^daylab:push-/, /^daylab:chunk-reload$/, /^daylab:tz-synced$/, /^daylab:locale-synced$/]
 const MAX_ENTRIES = 200
 const MAX_BYTES = 64 * 1024
 

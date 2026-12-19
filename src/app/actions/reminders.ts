@@ -7,7 +7,7 @@ import { z } from "zod"
 import { getCurrentUser } from "@/lib/data"
 import { isValidTimezone } from "@/lib/dates"
 import { createClient } from "@/lib/supabase/server"
-import { locales } from "@/i18n"
+import { isLocale, locales } from "@/i18n"
 import { getActionLocale, getActionT } from "@/i18n/server"
 import type { ActionResult } from "@/lib/validation"
 import { guestBlocked } from "@/lib/guest"
@@ -107,6 +107,25 @@ export async function syncTimezone(timezone: string): Promise<ActionResult> {
     .update({ timezone, updated_at: new Date().toISOString() })
     .eq("user_id", user.id)
     .neq("timezone", timezone)
+  return error ? { ok: false, error: dbFailure((await getActionT()).t, error) } : { ok: true }
+}
+
+/**
+ * Notifications speak the language the app is in: the language chosen here (the switcher, or the
+ * one the app is opened in — <TimezoneSync />) becomes the reminders' language, which every push
+ * reads (send-reminders: reminder_settings.locale). Without this it stayed the one from the day
+ * reminders were switched on. No-op when signed out or reminders were never set up.
+ */
+export async function syncLocale(locale: string): Promise<ActionResult> {
+  if (!isLocale(locale)) return { ok: false, error: "locale" }
+  const user = await getCurrentUser()
+  if (!user) return { ok: false, error: "signed out" }
+  const supabase = await createClient()
+  const { error } = await supabase
+    .from("reminder_settings")
+    .update({ locale, updated_at: new Date().toISOString() })
+    .eq("user_id", user.id)
+    .neq("locale", locale)
   return error ? { ok: false, error: dbFailure((await getActionT()).t, error) } : { ok: true }
 }
 
