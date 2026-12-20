@@ -1,7 +1,7 @@
 import { AuthApiError, AuthRetryableFetchError, AuthSessionMissingError } from "@supabase/supabase-js"
 import { describe, expect, it } from "vitest"
 
-import { sessionState, authUnavailable } from "./session-check"
+import { sessionState, authUnavailable, sessionGate, RENDER_SESSION_TIMEOUT_MS, SESSION_CHECK_TIMEOUT_MS } from "./session-check"
 
 /**
  * sessionState against a fake Supabase: each case answers /auth/v1/user the way Supabase (or the
@@ -76,5 +76,18 @@ describe("authUnavailable: Supabase didn't answer vs nobody signed in", () => {
     expect(authUnavailable(new AuthSessionMissingError())).toBe(false)
     expect(authUnavailable(new AuthApiError("gone", 403, "session_not_found"))).toBe(false)
     expect(authUnavailable(new AuthApiError("bad", 400, "refresh_token_not_found"))).toBe(false)
+  })
+})
+
+describe("sessionGate: what a page does with the answer", () => {
+  it("only Supabase's explicit 'ended' ends the session", () => {
+    expect(sessionGate("ended")).toBe("end")
+  })
+  it("alive, and 'unknown' (429, 5xx, a timeout, no answer) render the page", () => {
+    expect(sessionGate("alive")).toBe("render")
+    expect(sessionGate("unknown")).toBe("render")
+  })
+  it("the page waits less than the old proxy budget", () => {
+    expect(RENDER_SESSION_TIMEOUT_MS).toBeLessThan(SESSION_CHECK_TIMEOUT_MS)
   })
 })

@@ -134,7 +134,9 @@ test("the main case: a reset asked for in the installed app, the link opened in 
   // /reset without a reset session explains instead of showing a form
   await again.goto("/en/reset")
   await expect(again.getByText("This link no longer works")).toBeVisible()
-  await deleteAccount(page)
+  // the browser that signed up was signed out by the reset (it ends every other session, and
+  // pages ask Supabase each time): clean up from the app, signed in with the new password
+  await deleteAccount(homeScreenApp)
 })
 
 test("links of the old kind (emails sent before the templates changed) still work", async ({ page, browser }) => {
@@ -307,9 +309,7 @@ test("after a password reset, another device is signed out", async ({ page, brow
 
   // after it: the laptop can't renew any more (its current access token runs out within the hour)
   expect((await renew(nextToken)).status, "the laptop's session renews after the reset").toBe(400)
-  // and the laptop, once a minute has passed (the proxy asks Supabase at most once a minute),
-  // is out: opening Today leads to the sign-in page
-  await page.context().clearCookies({ name: "st_session_checked" })
+  // and the laptop is out: opening Today (the page asks Supabase while it renders) leads to sign-in
   await page.goto("/en/dashboard")
   await expect(page).toHaveURL(/\/en\/login$/)
   // the phone, where the password was reset, stays signed in

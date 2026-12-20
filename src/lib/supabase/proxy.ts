@@ -10,7 +10,6 @@ import {
   type Locale,
 } from "@/i18n/config"
 
-import { sessionState } from "../session-check"
 
 import type { Database } from "./database.types"
 
@@ -23,9 +22,6 @@ const isProtected = (path: string) => PROTECTED_PREFIXES.some((p) => path === p 
 const UNLOCALIZED_PREFIXES = ["/auth/", "/api/", "/icon", "/apple-icon", "/manifest", "/robots.txt", "/sitemap.xml"]
 
 const ONE_YEAR = 60 * 60 * 24 * 365
-/** Remembers, for a minute, that this browser's session was confirmed alive with Supabase. */
-const SESSION_CHECKED = "st_session_checked"
-
 
 function preferredLocale(request: NextRequest): Locale {
   const saved = request.cookies.get(LOCALE_COOKIE)?.value
@@ -112,27 +108,11 @@ export async function updateSession(request: NextRequest) {
   // Don't put code between createServerClient and getClaims():
   // it validates the JWT and refreshes the session if needed.
   const { data } = await supabase.auth.getClaims()
-  let isSignedIn = Boolean(data?.claims?.sub)
+  const isSignedIn = Boolean(data?.claims?.sub)
 
-  // getClaims checks the token's signature here, without asking Supabase, so a session that
-  // ended elsewhere (a password reset signs out every other device) would last until the token
-  // expires, up to an hour. Ask Supabase at most once a minute per browser instead.
-  const sessionId = typeof data?.claims?.session_id === "string" ? data.claims.session_id : null
-  if (isSignedIn && sessionId && request.cookies.get(SESSION_CHECKED)?.value !== sessionId) {
-    // only an explicit "this session is gone" signs out; 429, 5xx, a timeout keep the person in
-    // (src/lib/session-check.ts). getSession() reads the cookie, no network.
-    const token = (await supabase.auth.getSession()).data.session?.access_token
-    const state = token
-      ? await sessionState(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, token)
-      : "unknown"
-    if (state === "ended") {
-      await supabase.auth.signOut({ scope: "local" }) // clears this browser's auth cookies
-      isSignedIn = false
-    } else if (state === "alive") {
-      response.cookies.set(SESSION_CHECKED, sessionId, { path: "/", maxAge: 60, httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:" })
-    }
-    // "unknown" (Supabase unreachable, rate-limited, slow): stay signed in, ask again next time
-  }
+  // getClaims checks the token's signature here, without asking Supabase: a session that ended
+  // elsewhere still looks signed in to the proxy. The server asks Supabase before loading anyone's
+  // data, next to it (src/lib/data.ts getCurrentUser) — asked here, near the visitor, it cost ~0.5 s.
 
   const redirectTo = (target: string, query = "") => {
     const url = request.nextUrl.clone()

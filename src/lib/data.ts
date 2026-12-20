@@ -15,6 +15,9 @@ import { periodRange, type SharePeriod, type ShareHabit } from "./share"
 import type { DayFeeling } from "./insights"
 import { bridgesFor, habitStreak, weekStart } from "./streaks"
 import { evaluateAchievements, statsFromRow } from "./achievements"
+import { getActionLocale } from "@/i18n/server"
+
+import { RENDER_SESSION_TIMEOUT_MS, sessionGate, sessionState, type SessionState } from "./session-check"
 import { GUEST_DAYS, guestDeletion, localDay, type Journey } from "./journey"
 import { addDays, DEFAULT_TIMEZONE, isValidTimezone, logicalToday, parseDayStart, TIMEZONE_COOKIE, type DayStart, type ISODate } from "./dates"
 import { createClient, createPublicClient } from "./supabase/server"
@@ -68,17 +71,44 @@ export async function getToday(): Promise<{ today: ISODate; timeZone: string; da
   return { today: logicalToday(timeZone, dayStart), timeZone, dayStart }
 }
 
-/** Signed-in user (JWT verified) or null. */
+/**
+ * Is this request's session still alive in Supabase — not just a validly signed token? Asked once
+ * per request (render or action), from the server next to Supabase: asked in the proxy, near the
+ * visitor and half a world away, it cost every page ~0.5 s.
+ */
+export const liveSession = cache(async (): Promise<SessionState> => {
+  await connection()
+  const supabase = await createClient()
+  const token = (await supabase.auth.getSession()).data.session?.access_token
+  if (!token) return "unknown"
+  return sessionState(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, token, {
+    timeoutMs: RENDER_SESSION_TIMEOUT_MS,
+  })
+})
+
+/**
+ * Signed-in user or null: the token's signature (getClaims), and Supabase confirming the session
+ * still exists — one that ended elsewhere (a password reset signs out every other device) is
+ * nobody. Everything that reads or writes a person's data goes through here, so nothing of theirs
+ * is loaded, sent or changed for an ended session (the answer comes before any query). Only
+ * Supabase's explicit "ended" counts: a 429, a 5xx or a timeout keeps the person signed in.
+ */
 export async function getCurrentUser() {
   const claims = await getClaims()
   if (!claims?.sub) return null
+  if (sessionGate(await liveSession()) === "end") return null
   // a guest: the no-sign-up demo (Supabase anonymous sign-in) — private, no social features
   return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : null, isGuest: claims.is_anonymous === true }
 }
 
 export async function requireUser() {
   const user = await getCurrentUser()
-  if (!user) redirect("/login")
+  if (!user) {
+    // an ended session still has its cookies (a page can't clear them, and the proxy, seeing a
+    // signed token, would send /login back here): /auth/ended clears them and goes to sign-in
+    if ((await getClaims())?.sub) redirect(`/auth/ended?locale=${await getActionLocale()}`)
+    redirect("/login")
+  }
   return user
 }
 

@@ -60,3 +60,15 @@ export function authUnavailable(error: unknown): boolean {
   const status = (error as { status?: number }).status ?? 0
   return status === 429 || status >= 500
 }
+
+/**
+ * Pages and actions check the session on the server, next to Supabase (src/lib/data.ts
+ * getCurrentUser): a slow answer holds the page, so a shorter wait than the 2 s budget above. Too slow is
+ * "unknown" — the person stays signed in.
+ */
+export const RENDER_SESSION_TIMEOUT_MS = 800
+
+/** What a page does with the answer: only Supabase's explicit "ended" ends it. */
+export function sessionGate(state: SessionState): "render" | "end" {
+  return state === "ended" ? "end" : "render"
+}
