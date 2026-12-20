@@ -1,5 +1,6 @@
 "use client"
 
+import { usePathname } from "next/navigation"
 import { useState } from "react"
 
 import { HourglassIcon } from "lucide-react"
@@ -8,7 +9,7 @@ import { useEarlyTap } from "@/components/early-tap"
 import { lazyDialog, OnceOpened, useIdlePreload } from "@/components/lazy-dialog"
 import { Notice } from "@/components/notice"
 import { Button } from "@/components/ui/button"
-import { formatDay } from "@/i18n"
+import { formatDay, splitLocale } from "@/i18n"
 import { useI18n } from "@/i18n/client"
 import type { ISODate } from "@/lib/dates"
 
@@ -20,7 +21,8 @@ const GuestSaveDialog = saveDialog.Lazy
 /**
  * On every app page for guests. The first two days: one quiet line — how long the data is kept,
  * and a way to save it for whoever wants to (no asking on day one). From the third day, or at a
- * milestone: the offer, with the date the data goes.
+ * milestone: the offer, with the date the data goes — on Today only; Progress, Friends and the
+ * Profile keep the quiet line (one ask per visit is enough, and those pages have their own job).
  */
 export function GuestBanner({
   stage,
@@ -35,6 +37,8 @@ export function GuestBanner({
   daysLeft: number
 }) {
   const { locale, t } = useI18n()
+  const onToday = splitLocale(usePathname()).path === "/dashboard"
+  const show = stage === "offer" && onToday ? "offer" : "quiet"
   const [open, setOpen] = useState(false)
   useIdlePreload(saveDialog)
   // a tap before the page came alive (slow phone) still opens it
@@ -43,7 +47,7 @@ export function GuestBanner({
 
   return (
     <>
-      {stage === "quiet" ? (
+      {show === "quiet" ? (
         <p role="status" className="mb-6 flex gap-2 text-sm text-muted-foreground">
           <HourglassIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
           {/* text and link side by side with the icon, never under it; the link keeps its 44px touch target */}

@@ -138,6 +138,15 @@ test("the third day: the save offer, with the date the guest data goes", async (
   await expect(page.getByText("Each check-in moves the date; an account keeps everything: just an email.")).toBeVisible()
   await expect(page.getByRole("button", { name: "Save progress" })).toBeVisible()
   await expect(page.getByText(/^Guest mode/)).toHaveCount(0)
+
+  // the big offer is for Today only: Progress, Friends and the Profile keep the quiet line
+  for (const path of ["/en/progress", "/en/friends", "/en/me"]) {
+    await page.goto(path)
+    await expect(page.getByText(/^Guest mode: your data stays while you check in\. With no check-ins it's deleted on /), path).toBeVisible()
+    await expect(page.getByText(/^With no check-ins, your guest data will be deleted/), path).toHaveCount(0)
+    // saving stays one tap away
+    await expect(page.getByRole("button", { name: "Save progress" }), path).toBeVisible()
+  }
 })
 
 test("notifications: our screen first, the browser's prompt only from its button", async ({ page }) => {
