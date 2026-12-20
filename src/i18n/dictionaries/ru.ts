@@ -852,6 +852,8 @@ export const ru: Dictionary = {
     teaser: (rate: number, insights: number) => `Эта неделя ${rate}% · ${insights} ${p(insights, "открытие", "открытия", "открытий")}`,
     teaserEmpty: "Эта неделя, открытия, активность и достижения",
     teaserSoon: (days: number, of: number) => `Открытия появятся после ${of} дней с отметками: пока ${days} из ${of}`,
+    // the one-line row on Today: fits a phone next to "Ваш прогресс"
+    teaserSoonShort: (days: number, of: number) => `открытия: ${days} из ${of} дней`,
   },
   challenges: {
     title: "Челленджи",
@@ -1321,6 +1323,7 @@ export const ru: Dictionary = {
     onARoll: "Идёт отлично",
     needsAttention: "Нужно внимание",
     empty: "Сделайте пару отметок — и здесь появится итог недели.",
+    newThisWeek: "Привычки, начатые на этой неделе, войдут в разбор с понедельника.",
   },
   account: {
     dataTitle: "Ваши данные",

@@ -255,7 +255,6 @@
   --animate-wiggle: wiggle 0.6s ease-in-out;
   --animate-confetti: confetti 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   --animate-cell-in: cell-in 0.4s ease-out both;
-  --animate-shine: shine 2.5s ease-in-out infinite;
 
   @keyframes float {
     0%, 100% { transform: translateY(0) rotate(0deg); }
@@ -285,10 +284,6 @@
   @keyframes cell-in {
     from { opacity: 0; transform: scale(0.3); }
     to { opacity: 1; transform: none; }
-  }
-  @keyframes shine {
-    0%, 100% { filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.15)) brightness(1); }
-    50% { filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.2)) brightness(1.08); }
   }
 }
 

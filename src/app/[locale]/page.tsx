@@ -8,7 +8,6 @@ import { Scenes } from "@/components/landing/scenes"
 import { TodayDemo } from "@/components/landing/today-demo"
 import { Link } from "@/components/link"
 import { StartButton } from "@/components/start-button"
-import { TryDemoButton } from "@/components/try-demo-button"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { Button } from "@/components/ui/button"
@@ -71,12 +70,6 @@ export default async function Home() {
               </Button>
             </div>
             <p className="text-sm text-muted-foreground">{t.landing.badge}</p>
-            <TryDemoButton
-              variant="ghost"
-              source="hero"
-              label={t.landing.seeExample}
-              className="-mt-3 h-auto w-fit px-0 py-1 text-left text-sm font-normal whitespace-normal text-muted-foreground underline underline-offset-4 hover:bg-transparent hover:text-foreground"
-            />
           </div>
 
           {/* the product itself, live: tap to check off (the server renders the same first frame) */}

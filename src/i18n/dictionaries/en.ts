@@ -852,6 +852,8 @@ export const en = {
     teaser: (rate: number, insights: number) => `This week ${rate}% · ${insights} ${p(insights, "insight", "insights")}`,
     teaserEmpty: "This week, insights, activity and achievements",
     teaserSoon: (days: number, of: number) => `Insights come after ${of} days with check-ins: ${days} of ${of} so far`,
+    // the one-line row on Today: fits a phone next to "Your progress"
+    teaserSoonShort: (days: number, of: number) => `insights: ${days} of ${of} days`,
   },
   challenges: {
     title: "Challenges",
@@ -1315,6 +1317,7 @@ export const en = {
     onARoll: "On a roll",
     needsAttention: "Needs attention",
     empty: "Check in a few times to see your week here.",
+    newThisWeek: "Habits started this week join the breakdown from Monday.",
   },
   account: {
     dataTitle: "Your data",

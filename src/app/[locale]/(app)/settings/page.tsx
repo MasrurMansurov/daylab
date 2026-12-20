@@ -62,9 +62,10 @@ async function Settings() {
   ]
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-10">
-      {/* section index: a sticky list on wide screens, a scrollable row on phones */}
+      {/* section index: a sticky list on wide screens; on phones the items wrap onto a second line
+          (a sideways-scrolling row cut the last one in half, with nothing saying it scrolls) */}
       <nav aria-label={t.settings.title} className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-        <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 text-sm lg:mx-0 lg:grid lg:px-0">
+        <ul className="flex flex-wrap gap-1 text-sm lg:grid">
           {sections.map((s) => (
             <li key={s.id} className="shrink-0">
               <a

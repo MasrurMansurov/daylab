@@ -18,6 +18,9 @@ export function ActivityChart({ data, max, color = "var(--done)", label = "Compl
   const top = Math.max(1, max)
   const ticks = [top, Math.round(top / 2), 0].filter((v, i, a) => a.indexOf(v) === i)
   const step = Math.max(1, Math.ceil(data.length / X_LABELS))
+  // counted back from today, one every `step` days: today always has its label, and no two
+  // labels end up closer than `step` (the first day and the one after it used to collide)
+  const labelled = new Set(data.map((_, i) => i).filter((i) => (data.length - 1 - i) % step === 0))
 
   return (
     <div className="grid grid-cols-[auto_1fr] gap-x-2 text-[11px] text-muted-foreground">
@@ -62,8 +65,7 @@ export function ActivityChart({ data, max, color = "var(--done)", label = "Compl
       <div />
       <div className="relative mt-1.5 h-4" aria-hidden>
         {data.map((p, i) =>
-          // every `step`-th label, and the last one unless it would crowd the previous
-          i % step === 0 || (i === data.length - 1 && (data.length - 1) % step >= step / 2) ? (
+          labelled.has(i) ? (
             // centered under its bar, free to be wider than the bar
             <span
               key={p.date}

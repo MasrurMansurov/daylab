@@ -445,7 +445,8 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
               <Share2Icon aria-hidden /> <span className="max-sm:sr-only">{t.share.button}</span>
             </Button>
           )}
-          <Button data-early-tap="new-habit" onClick={() => setCreateOpen(true)}>
+          {/* with habits on the screen, checking them in is the job: the add button steps back */}
+          <Button variant={habits.length > 0 ? "outline" : "default"} data-early-tap="new-habit" onClick={() => setCreateOpen(true)}>
             <PlusIcon /> {t.dashboard.newHabit}
           </Button>
         </div>
@@ -622,7 +623,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
             <span className="font-medium">{t.progress.teaserTitle}</span>
             <span className="min-w-0 flex-1 truncate text-muted-foreground">
               {!show.insights
-                ? t.progress.teaserSoon(show.insightsProgress, THRESHOLDS.insights)
+                ? t.progress.teaserSoonShort(show.insightsProgress, THRESHOLDS.insights)
                 : review.rate === null
                   ? t.progress.teaserEmpty
                   : t.progress.teaser(Math.round(review.rate * 100), insights.length)}

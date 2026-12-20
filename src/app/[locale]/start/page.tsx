@@ -29,10 +29,11 @@ export default async function StartPage() {
             <h1 className="text-2xl font-semibold tracking-tight text-balance">{t.start.title}</h1>
             <p className="max-w-md text-muted-foreground">{t.start.subtitle}</p>
           </div>
+          {/* before the choice, where the doubt is: free, open, no account */}
+          <p className="-mt-3 text-sm text-muted-foreground">{t.start.trust}</p>
           <Card className="px-4 py-5 sm:px-6">
             <StarterPicker />
           </Card>
-          <p className="text-sm text-muted-foreground">{t.start.trust}</p>
           <div className="grid gap-1 text-sm text-muted-foreground">
             <TryDemoButton variant="ghost" source="start" className="h-auto w-fit px-0 py-1 text-left font-normal whitespace-normal underline underline-offset-4 hover:bg-transparent hover:text-foreground" label={t.landing.seeExample} />
             <p>

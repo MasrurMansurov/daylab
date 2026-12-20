@@ -71,7 +71,8 @@ async function UserArea({ app }: { app: boolean }) {
   const [user, { t }] = await Promise.all([getCurrentUser(), getT()])
   if (!user) {
     return (
-      <Button size="sm" render={<Link href="/login" />}>
+      // a quiet text link: the page's own main action is the one green button
+      <Button size="sm" variant="ghost" render={<Link href="/login" />}>
         {t.common.signIn}
       </Button>
     )

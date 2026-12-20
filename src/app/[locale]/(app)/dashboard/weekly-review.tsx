@@ -78,7 +78,9 @@ export function WeeklyReview({ review }: { review: Review }) {
               </span>
             </li>
           )}
-          {!top && !behind && <li className="text-muted-foreground">{t.review.empty}</li>}
+          {/* habits started this week count in the % but not yet in the best / lagging pair:
+              "check in a few times" next to a real number read as a contradiction */}
+          {!top && !behind && <li className="text-muted-foreground">{rate ? t.review.newThisWeek : t.review.empty}</li>}
         </ul>
       </CardContent>
     </Card>
