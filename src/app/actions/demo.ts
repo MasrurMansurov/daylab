@@ -36,12 +36,20 @@ export async function startDemo(source?: DemoSource): Promise<ActionResult> {
   return localeRedirect("/dashboard")
 }
 
-const convertSchema = authSchema.extend({ keepSamples: z.boolean() })
+const convertSchema = authSchema.extend({
+  keepSamples: z.boolean(),
+  /** the page saving started on, to come back to after the email link (savedUrl decides what's allowed) */
+  back: z.string().max(100).optional(),
+})
 
-/** Where the confirmation link lands: back in the app, which says the progress is saved. */
-async function savedUrl() {
+/**
+ * Where the confirmation link lands: back in the app, which says the progress is saved — or back
+ * where saving started, when that was a page of ours (an experiment's page: join right after).
+ */
+async function savedUrl(back?: string) {
   const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? ""
-  return `${origin}/auth/callback?next=${encodeURIComponent(`/${await getActionLocale()}/dashboard?account=saved`)}`
+  const next = back && /^\/(en|ru)\/lab\/[a-z0-9-]+$/.test(back) ? back : `/${await getActionLocale()}/dashboard?account=saved`
+  return `${origin}/auth/callback?next=${encodeURIComponent(next)}`
 }
 
 /**
@@ -65,7 +73,7 @@ export async function convertGuest(input: z.infer<typeof convertSchema>): Promis
   const supabase = await createClient()
   const { data, error } = await supabase.auth.updateUser(
     { email: parsed.data.email, password: parsed.data.password },
-    { emailRedirectTo: await savedUrl() }
+    { emailRedirectTo: await savedUrl(parsed.data.back) }
   )
   if (error) {
     const key = authErrorKey(error.code, error.status)
@@ -89,7 +97,7 @@ export async function convertGuest(input: z.infer<typeof convertSchema>): Promis
 }
 
 /** The guest's confirmation email, again (only the newest link works afterwards). */
-export async function resendGuestConfirmation(email: string): Promise<ActionResult> {
+export async function resendGuestConfirmation(email: string, back?: string): Promise<ActionResult> {
   const { t } = await getActionT()
   const user = await getCurrentUser()
   if (!user?.isGuest) return { ok: false, error: t.validation.notSignedIn }
@@ -98,7 +106,7 @@ export async function resendGuestConfirmation(email: string): Promise<ActionResu
   const supabase = await createClient()
   // asking for the address change again sends a fresh link (Supabase's resend({ type:
   // "email_change" }) answers "ok" for a guest but sends nothing: the address isn't theirs yet)
-  const { error } = await supabase.auth.updateUser({ email: parsed.data }, { emailRedirectTo: await savedUrl() })
+  const { error } = await supabase.auth.updateUser({ email: parsed.data }, { emailRedirectTo: await savedUrl(typeof back === "string" ? back : undefined) })
   if (error) return { ok: false, error: t.auth.errors[authErrorKey(error.code, error.status)] }
   return { ok: true, message: t.auth.resent }
 }

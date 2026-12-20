@@ -23,7 +23,16 @@ const schema = authSchema.extend({ keepSamples: z.boolean() })
 type Values = z.infer<typeof schema>
 
 /** Save the demo as an account. Loaded separately from the banner (see guest-banner.tsx). */
-export function GuestSaveDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function GuestSaveDialog({
+  open,
+  onOpenChange,
+  back,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  /** come back to this page after the email link (an experiment's page), instead of Today */
+  back?: string
+}) {
   const { t } = useI18n()
   const router = useRouter()
   const setOpen = onOpenChange
@@ -36,7 +45,7 @@ export function GuestSaveDialog({ open, onOpenChange }: { open: boolean; onOpenC
 
   const onSubmit = form.handleSubmit((values) =>
     start(async () => {
-      const res = await convertGuest(values)
+      const res = await convertGuest({ ...values, back })
       if (!res.ok) return void toast.error(res.error)
       if (res.pending) {
         setWaitingFor(values.email)
@@ -65,7 +74,7 @@ export function GuestSaveDialog({ open, onOpenChange }: { open: boolean; onOpenC
             disabled={pending}
             onClick={() =>
               start(async () => {
-                const res = await resendGuestConfirmation(waitingFor)
+                const res = await resendGuestConfirmation(waitingFor, back)
                 if (res.ok) toast.success(res.message)
                 else toast.error(res.error)
               })

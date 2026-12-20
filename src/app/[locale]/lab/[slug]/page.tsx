@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { Suspense, type CSSProperties } from "react"
 
 import { DecisionButtons, JoinExperimentButton, LeaveExperimentButton, NightTap, RevealSeen } from "@/components/lab/lab-client"
+import { LabGuestSave } from "@/components/lab/lab-guest-save"
 import { Link } from "@/components/link"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
@@ -13,7 +14,7 @@ import { formatDay, intlLocale, type Locale } from "@/i18n"
 import { getT } from "@/i18n/server"
 import { getLab, type LabMe, type LabView } from "@/lib/data"
 import { addDays, diffDays, type ISODate } from "@/lib/dates"
-import { ALL_PROTOCOLS, analyze, anyProtocol, assignment, conditionOn, isRolling, pairs, PHONE_NIGHT, revealOpen, type AnyProtocol, type Season } from "@/lib/lab"
+import { ALL_PROTOCOLS, analyze, anyProtocol, assignment, conditionOn, isRolling, pairs, PHONE_NIGHT, revealOpen, type AnyProtocol, type Season, VERDICT_PER_ARM } from "@/lib/lab"
 import { labCopy, type LabCopy } from "@/lib/lab-copy"
 import { OPEN_CHALLENGE } from "@/lib/open-challenge"
 import { indexableMetadata } from "@/lib/seo"
@@ -170,16 +171,8 @@ async function Participation({ p, c, t, locale }: { p: AnyProtocol; c: LabCopy; 
       </div>
     )
   }
-  if (viewer.isGuest) {
-    return (
-      <div className="grid gap-3">
-        <p className="text-sm">{typo(locale, l.guest)}</p>
-        <Button size="lg" className="h-11 w-fit" render={<Link href="/login?signup=1" />}>
-          {l.signUp}
-        </Button>
-      </div>
-    )
-  }
+  // a guest: save the progress as an account right here, then join (no new sign-up)
+  if (viewer.isGuest) return <LabGuestSave back={`/${locale}/lab/${p.slug}`} />
   // my latest run of this protocol: while it runs, until I decide, and for two weeks after
   // its last morning (the result and my decision stay in view); the January pilot always
   const me = viewer.me
@@ -220,6 +213,9 @@ async function Participation({ p, c, t, locale }: { p: AnyProtocol; c: LabCopy; 
   )
 }
 
+/** About how many rated nights a clear answer needs: VERDICT_PER_ARM of each kind (src/lib/lab.ts). */
+const ANSWER_NIGHTS = 2 * VERDICT_PER_ARM
+
 function MySeason({ protocol, c, p, view, me, t, locale }: { protocol: AnyProtocol; c: LabCopy; p: Season; view: LabView; me: LabMe; t: T["t"]; locale: Locale }) {
   const l = t.lab
   const { today } = view
@@ -247,6 +243,12 @@ function MySeason({ protocol, c, p, view, me, t, locale }: { protocol: AnyProtoc
           </p>
         )}
         {!open && elapsed > 0 && <p className="text-sm text-muted-foreground">{l.rated(data.length, elapsed)}</p>}
+        {/* how close the data is to a reliable answer: the count only — never per kind of night, never the result */}
+        {!open && today >= p.start && (
+          <p className="text-sm text-muted-foreground" data-lab-progress="">
+            {data.length < ANSWER_NIGHTS ? l.towardAnswer(data.length, ANSWER_NIGHTS) : l.answerEnough(data.length)}
+          </p>
+        )}
       </div>
       </div>
 
