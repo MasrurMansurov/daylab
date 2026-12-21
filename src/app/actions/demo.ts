@@ -4,6 +4,8 @@ import { refresh } from "next/cache"
 import { cookies, headers } from "next/headers"
 import { z } from "zod"
 
+import { joinPage } from "@/lib/auth-links"
+
 import { getActionLocale, getActionT, localeRedirect } from "@/i18n/server"
 import { getCurrentUser } from "@/lib/data"
 import { DEFAULT_TIMEZONE, isValidTimezone, logicalToday, parseDayStart, TIMEZONE_COOKIE } from "@/lib/dates"
@@ -50,7 +52,7 @@ const convertSchema = authSchema.extend({
 async function savedUrl(back?: string) {
   const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? ""
   // only an experiment's or a challenge's page of ours; anything else: Today, as before
-  const next = back && /^\/(en|ru)\/(lab|c)\/[a-z0-9-]+$/.test(back) ? back : `/${await getActionLocale()}/dashboard?account=saved`
+  const next = joinPage(back) ?? `/${await getActionLocale()}/dashboard?account=saved`
   return `${origin}/auth/callback?next=${encodeURIComponent(next)}`
 }
 

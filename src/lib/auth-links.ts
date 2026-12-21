@@ -50,5 +50,12 @@ export function nextAfterEmailLink(params: URLSearchParams, origin: string): str
   return fallback(known)
 }
 
+/**
+ * A page to come back to after signing up or saving a guest's progress: only an experiment's or
+ * a challenge's page of ours (/en/lab/phone-night, /ru/c/january-2027), where the person was
+ * about to join. Anything else → null, and the usual place (Today) is used.
+ */
+export const joinPage = (p: string | null | undefined): string | null => (p && /^\/(en|ru)\/(lab|c)\/[a-z0-9-]+$/.test(p) ? p : null)
+
 /** "/en/…" → "en": keeps the page's language on the way to the sign-in page. */
 export const localeOf = (path: string) => /^\/(en|ru)(\/|$|\?)/.exec(path)?.[1]

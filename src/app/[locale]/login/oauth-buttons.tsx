@@ -32,7 +32,7 @@ const PROVIDERS: Record<Provider, { label: string; icon: React.ReactNode }> = {
 }
 
 /** "Continue with Google / GitHub" — only for providers enabled in Supabase. */
-export function OAuthButtons({ providers }: { providers: Provider[] }) {
+export function OAuthButtons({ providers, back }: { providers: Provider[]; back?: string }) {
   const [pending, setPending] = useState<Provider | null>(null)
   const { locale, t } = useI18n()
   if (providers.length === 0) return null
@@ -42,7 +42,8 @@ export function OAuthButtons({ providers }: { providers: Provider[] }) {
     const { error } = await createClient().auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=/${locale}/dashboard`,
+        // back to the experiment's or challenge's page the person came from to join, if any
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(back ?? `/${locale}/dashboard`)}`,
         // let people pick which Google account to use
         queryParams: provider === "google" ? { prompt: "select_account" } : undefined,
       },

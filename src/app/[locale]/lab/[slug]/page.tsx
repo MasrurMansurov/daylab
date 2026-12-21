@@ -161,10 +161,10 @@ async function Participation({ p, c, t, locale }: { p: AnyProtocol; c: LabCopy; 
       <div className="grid gap-3">
         <p className="text-sm text-muted-foreground">{typo(locale, l.consent)}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Button size="lg" className="h-11" render={<Link href="/login?signup=1" />}>
+          <Button size="lg" className="h-11" render={<Link href={`/login?signup=1&next=${encodeURIComponent(`/${locale}/lab/${p.slug}`)}`} />}>
             {l.signUp}
           </Button>
-          <Link href="/login" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          <Link href={`/login?next=${encodeURIComponent(`/${locale}/lab/${p.slug}`)}`} className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
             {l.haveAccount}
           </Link>
         </div>

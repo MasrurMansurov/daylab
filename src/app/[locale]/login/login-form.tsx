@@ -20,6 +20,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { validationMessage } from "@/i18n"
 import { useI18n } from "@/i18n/client"
 import { linkErrorKey } from "@/lib/auth-errors"
+import { joinPage } from "@/lib/auth-links"
 import { authSchema, type AuthInput } from "@/lib/validation"
 
 import type { OAuthProvider } from "@/lib/auth-providers"
@@ -38,10 +39,14 @@ export function LoginForm({ providers }: { providers: OAuthProvider[] }) {
   const [sent, setSent] = useState<Sent | null>(null)
   // signed in with an address that isn't confirmed yet ("Confirm email" on in Supabase)
   const [unconfirmed, setUnconfirmed] = useState<string | null>(null)
-  // invite links send new people here with ?signup=1 (read in the browser: the page stays static)
+  // invite links send new people here with ?signup=1; an experiment's or challenge's page adds
+  // ?next=<that page>, to come back to after signing up or in (read in the browser: the page stays static)
+  const [back, setBack] = useState<string | undefined>()
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (new URLSearchParams(window.location.search).get("signup") === "1") setMode("signup")
+    if (params.get("signup") === "1") setMode("signup")
+    setBack(joinPage(params.get("next")) ?? undefined)
   }, [])
   const [pending, startTransition] = useTransition()
 
@@ -53,7 +58,7 @@ export function LoginForm({ providers }: { providers: OAuthProvider[] }) {
 
   const onSubmit = form.handleSubmit((values) =>
     startTransition(async () => {
-      const res = mode === "signin" ? await signIn(values) : await signUp(values)
+      const res = mode === "signin" ? await signIn(values, back) : await signUp(values, back)
       // on success the action redirects, so we only get here on error / "check email"
       if (!res.ok) {
         if (res.reason === "email_not_confirmed") setUnconfirmed(values.email)
@@ -80,7 +85,7 @@ export function LoginForm({ providers }: { providers: OAuthProvider[] }) {
         </CardHeader>
         <CardContent className="grid w-full gap-3">
           <p className="text-xs text-muted-foreground">{t.auth.newestLinkHint}</p>
-          {sent.kind === "confirm" && <ResendButton email={sent.email} />}
+          {sent.kind === "confirm" && <ResendButton email={sent.email} back={back} />}
           <Button
             variant="link"
             onClick={() => {
@@ -116,12 +121,12 @@ export function LoginForm({ providers }: { providers: OAuthProvider[] }) {
         </Suspense>
 
         {unconfirmed && (
-          <Notice role="alert" icon={MailWarningIcon} tone="warning" title={t.auth.notConfirmedTitle} action={<ResendButton email={unconfirmed} size="sm" />}>
+          <Notice role="alert" icon={MailWarningIcon} tone="warning" title={t.auth.notConfirmedTitle} action={<ResendButton email={unconfirmed} back={back} size="sm" />}>
             {t.auth.notConfirmedText(unconfirmed)}
           </Notice>
         )}
 
-        <OAuthButtons providers={providers} />
+        <OAuthButtons providers={providers} back={back} />
         <Tabs value={mode} onValueChange={(v) => setMode(v as Mode)}>
           <TabsList className="w-full">
             <TabsTrigger value="signin">{t.auth.tabSignIn}</TabsTrigger>
@@ -219,7 +224,7 @@ function ForgotForm({ defaultEmail, onBack, onSent }: { defaultEmail: string; on
 }
 
 /** Sends the sign-up confirmation again. Only the newest link works after that. */
-function ResendButton({ email, size }: { email: string; size?: "sm" }) {
+function ResendButton({ email, back, size }: { email: string; back?: string; size?: "sm" }) {
   const { t } = useI18n()
   const [pending, start] = useTransition()
   return (
@@ -229,7 +234,7 @@ function ResendButton({ email, size }: { email: string; size?: "sm" }) {
       disabled={pending}
       onClick={() =>
         start(async () => {
-          const res = await resendConfirmation(email)
+          const res = await resendConfirmation(email, back)
           if (res.ok) toast.success(res.message)
           else toast.error(res.error)
         })

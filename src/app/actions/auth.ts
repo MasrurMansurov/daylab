@@ -5,7 +5,7 @@ import { redirect } from "next/navigation"
 import { z } from "zod"
 
 import { authErrorKey, linkErrorKey } from "@/lib/auth-errors"
-import { isEmailLinkType, localeOf, nextAfterEmailLink } from "@/lib/auth-links"
+import { isEmailLinkType, joinPage, localeOf, nextAfterEmailLink } from "@/lib/auth-links"
 import { pwnedCount } from "@/lib/pwned"
 import { createClient } from "@/lib/supabase/server"
 import { getActionLocale, getActionT, localeRedirect } from "@/i18n/server"
@@ -22,8 +22,20 @@ const emailSchema = z.object({ email: authSchema.shape.email })
 
 /** Where a link in an email should land: /auth/callback, then `next` (a path in the current language). */
 async function callbackUrl(next: string) {
+  return callbackTo(`/${await getActionLocale()}${next}`)
+}
+async function callbackTo(path: string) {
   const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? ""
-  return `${origin}/auth/callback?next=${encodeURIComponent(`/${await getActionLocale()}${next}`)}`
+  return `${origin}/auth/callback?next=${encodeURIComponent(path)}`
+}
+
+/**
+ * The confirmation link of a sign-up: back to the experiment's or challenge's page the person
+ * came from to join (`back`, checked by joinPage), otherwise Today, which says the email is confirmed.
+ */
+const confirmedUrl = (back?: string) => {
+  const page = joinPage(back)
+  return page ? callbackTo(page) : callbackUrl("/dashboard?account=confirmed")
 }
 
 async function failure(error: { code?: string; status?: number; message: string }): Promise<ActionResult> {
@@ -33,7 +45,8 @@ async function failure(error: { code?: string; status?: number; message: string 
   return { ok: false, error: t.auth.errors[key], reason: error.code }
 }
 
-export async function signIn(input: AuthInput): Promise<ActionResult> {
+/** `back`: the experiment's or challenge's page the person came from to join (see joinPage). */
+export async function signIn(input: AuthInput, back?: string): Promise<ActionResult> {
   const parsed = authSchema.safeParse(input)
   const { t } = await getActionT()
   if (!parsed.success) return { ok: false, error: t.auth.invalidCredentials }
@@ -43,10 +56,11 @@ export async function signIn(input: AuthInput): Promise<ActionResult> {
   // "email_not_confirmed": the form offers to send the confirmation email again
   if (error) return failure(error)
 
-  return localeRedirect("/dashboard")
+  const page = joinPage(back)
+  return page ? redirect(page) : localeRedirect("/dashboard")
 }
 
-export async function signUp(input: AuthInput): Promise<ActionResult> {
+export async function signUp(input: AuthInput, back?: string): Promise<ActionResult> {
   const parsed = authSchema.safeParse(input)
   const { t } = await getActionT()
   if (!parsed.success) return { ok: false, error: t.auth.invalidCredentials }
@@ -56,18 +70,21 @@ export async function signUp(input: AuthInput): Promise<ActionResult> {
   const supabase = await createClient()
   const { data, error } = await supabase.auth.signUp({
     ...parsed.data,
-    options: { emailRedirectTo: await callbackUrl("/dashboard?account=confirmed") },
+    options: { emailRedirectTo: await confirmedUrl(back) },
   })
   if (error) return failure(error)
 
   // "Confirm email" off in Supabase → we already have a session
-  if (data.session) return localeRedirect("/dashboard")
+  if (data.session) {
+    const page = joinPage(back)
+    return page ? redirect(page) : localeRedirect("/dashboard")
+  }
 
   return { ok: true, message: t.auth.confirmEmail }
 }
 
 /** Sends the confirmation email again (sign-up). Only the newest link works afterwards. */
-export async function resendConfirmation(email: string): Promise<ActionResult> {
+export async function resendConfirmation(email: string, back?: string): Promise<ActionResult> {
   const { t } = await getActionT()
   const parsed = emailSchema.safeParse({ email })
   if (!parsed.success) return { ok: false, error: t.auth.invalidCredentials }
@@ -75,7 +92,7 @@ export async function resendConfirmation(email: string): Promise<ActionResult> {
   const { error } = await supabase.auth.resend({
     type: "signup",
     email: parsed.data.email,
-    options: { emailRedirectTo: await callbackUrl("/dashboard?account=confirmed") },
+    options: { emailRedirectTo: await confirmedUrl(back) },
   })
   if (error) return failure(error)
   return { ok: true, message: t.auth.resent }

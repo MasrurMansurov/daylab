@@ -120,10 +120,10 @@ function Entry({ view, slug, t, locale }: { view: OpenChallengeView; slug: strin
       <div className="grid gap-3">
         <p className="text-sm text-muted-foreground">{typo(locale, c.consent)}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Button size="lg" className="h-11" render={<Link href="/login?signup=1" />}>
+          <Button size="lg" className="h-11" render={<Link href={`/login?signup=1&next=${encodeURIComponent(`/${locale}/c/${slug}`)}`} />}>
             {c.signUp}
           </Button>
-          <Link href="/login" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          <Link href={`/login?next=${encodeURIComponent(`/${locale}/c/${slug}`)}`} className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
             {c.haveAccount}
           </Link>
         </div>
