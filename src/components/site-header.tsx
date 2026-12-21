@@ -80,7 +80,8 @@ async function UserArea({ app }: { app: boolean }) {
   // a demo guest on a public page: one way back to their demo (no account menu to offer)
   if (user.isGuest && !app) {
     return (
-      <Button size="sm" render={<Link href="/dashboard" />}>
+      // quiet, like "Sign in": the page's own main action is the one green button
+      <Button size="sm" variant="ghost" render={<Link href="/dashboard" />}>
         {/* the short label on phones keeps the header within 320px; the name is always the visible text */}
         <span className="sm:hidden">{t.demo.backToDemoShort}</span>
         <span className="max-sm:hidden">{t.demo.backToDemo}</span>

@@ -94,3 +94,41 @@ test("during an experiment: how many nights are rated, of about 20 — and nothi
     await expect(page.getByRole("button", { name: "Join the experiment" })).toBeVisible()
   }
 })
+
+test("guest → the challenge's page → save progress → (confirm the email) → join with their habit", async ({ page }) => {
+  test.setTimeout(90_000)
+  await page.goto("/en/start")
+  await page.getByRole("button", { name: "Drink a glass of water" }).click()
+  await page.getByRole("button", { name: "Skip" }).click()
+  await expect(page).toHaveURL(/\/en\/dashboard$/, { timeout: 20_000 })
+  // the header's way back is quiet for a guest too: one green button per page
+  await page.goto("/en/c/january-2027")
+  const back = page.getByRole("banner").getByRole("link", { name: /^(My habits|Back to my habits)$/ })
+  await expect(back.first()).toBeVisible()
+  expect(await back.first().getAttribute("class")).not.toMatch(/\bbg-primary\b/)
+
+  await expect(page.getByText("You're in guest mode. To join, save your progress as a free account: just an email, and your check-ins stay.")).toBeVisible()
+  await expect(page.getByText(/demo account/i)).toHaveCount(0)
+  await page.getByRole("main").getByRole("button", { name: "Save progress" }).click()
+  const dialog = page.getByRole("dialog")
+  const email = `e2e-challengeguest-${Date.now()}@example.com`
+  await dialog.getByLabel("Email").fill(email)
+  await dialog.getByLabel("Password").fill(`Str3ak!y-${crypto.randomUUID()}`)
+  await dialog.getByRole("button", { name: "Create account" }).click()
+
+  if (await confirmEmailRequired()) {
+    await expect(dialog.getByRole("heading", { name: "Check your inbox" })).toBeVisible({ timeout: 15_000 })
+    await openEmailLink(page, await newestLink(email))
+    await expect(page).toHaveURL(/\/en\/c\/january-2027$/, { timeout: 15_000 })
+  } else {
+    await expect(dialog).toHaveCount(0, { timeout: 15_000 })
+  }
+
+  // an account now: join with the habit started as a guest
+  await page.getByRole("radio", { name: "Drink a glass of water" }).check({ force: true })
+  await page.getByRole("button", { name: "Join the challenge" }).click()
+  await expect(page.getByRole("button", { name: "Leave the challenge" })).toBeVisible()
+  await page.getByRole("button", { name: "Leave the challenge" }).click()
+  await expect(page.getByRole("button", { name: "Join the challenge" })).toBeVisible()
+  await deleteAccount(page)
+})

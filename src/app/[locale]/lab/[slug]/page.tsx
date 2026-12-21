@@ -4,7 +4,7 @@ import { notFound } from "next/navigation"
 import { Suspense, type CSSProperties } from "react"
 
 import { DecisionButtons, JoinExperimentButton, LeaveExperimentButton, NightTap, RevealSeen } from "@/components/lab/lab-client"
-import { LabGuestSave } from "@/components/lab/lab-guest-save"
+import { GuestSaveHere } from "@/components/guest-save-here"
 import { Link } from "@/components/link"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
@@ -172,7 +172,7 @@ async function Participation({ p, c, t, locale }: { p: AnyProtocol; c: LabCopy; 
     )
   }
   // a guest: save the progress as an account right here, then join (no new sign-up)
-  if (viewer.isGuest) return <LabGuestSave back={`/${locale}/lab/${p.slug}`} />
+  if (viewer.isGuest) return <GuestSaveHere text={typo(locale, l.guest)} back={`/${locale}/lab/${p.slug}`} />
   // my latest run of this protocol: while it runs, until I decide, and for two weeks after
   // its last morning (the result and my decision stay in view); the January pilot always
   const me = viewer.me

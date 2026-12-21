@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
+import { GuestSaveHere } from "@/components/guest-save-here"
 import { Link } from "@/components/link"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
@@ -129,16 +130,8 @@ function Entry({ view, slug, t, locale }: { view: OpenChallengeView; slug: strin
       </div>
     )
   }
-  if (viewer.isGuest) {
-    return (
-      <div className="grid gap-3">
-        <p className="text-sm">{typo(locale, c.guest)}</p>
-        <Button size="lg" className="h-11 w-fit" render={<Link href="/login?signup=1" />}>
-          {c.signUp}
-        </Button>
-      </div>
-    )
-  }
+  // a guest: save the progress as an account right here, then join (no new sign-up)
+  if (viewer.isGuest) return <GuestSaveHere text={typo(locale, c.guest)} back={`/${locale}/c/${slug}`} />
   if (viewer.entry && board.me) {
     const me = board.me
     return (

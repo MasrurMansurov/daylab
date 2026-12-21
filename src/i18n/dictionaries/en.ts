@@ -1097,7 +1097,7 @@ export const en = {
     over: "This challenge has ended",
     signUp: "Create an account to join",
     haveAccount: "Already have an account? Sign in",
-    guest: "This is the demo account. Create your own to join: it's free.",
+    guest: "You're in guest mode. To join, save your progress as a free account: just an email, and your check-ins stay.",
     meUpcoming: "It starts on 1 January. The habit stays on your Today screen as usual.",
     meActive: (days: number, place: number) => `${days} ${p(days, "day", "days")} so far, place ${place}`,
     meNeverTwice: "No two misses in a row so far.",

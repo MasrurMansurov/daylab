@@ -44,11 +44,13 @@ const convertSchema = authSchema.extend({
 
 /**
  * Where the confirmation link lands: back in the app, which says the progress is saved — or back
- * where saving started, when that was a page of ours (an experiment's page: join right after).
+ * where saving started, when that was a page of ours (an experiment's or the open challenge's
+ * page: join right after).
  */
 async function savedUrl(back?: string) {
   const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? ""
-  const next = back && /^\/(en|ru)\/lab\/[a-z0-9-]+$/.test(back) ? back : `/${await getActionLocale()}/dashboard?account=saved`
+  // only an experiment's or a challenge's page of ours; anything else: Today, as before
+  const next = back && /^\/(en|ru)\/(lab|c)\/[a-z0-9-]+$/.test(back) ? back : `/${await getActionLocale()}/dashboard?account=saved`
   return `${origin}/auth/callback?next=${encodeURIComponent(next)}`
 }
 
