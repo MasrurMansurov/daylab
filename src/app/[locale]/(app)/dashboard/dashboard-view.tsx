@@ -1,6 +1,5 @@
 "use client"
 
-import { DayCharacter } from "@/components/day-character"
 import { useEarlyTap } from "@/components/early-tap"
 import {
   BellRingIcon,
@@ -21,25 +20,17 @@ import { reorderHabits, toggleHabitLog } from "@/app/actions/habits"
 import { applyQueue, enqueue, loadQueue, saveQueue, type QueuedToggle } from "@/lib/offline-queue"
 import { canComeBackToday, comebackDays, isQuickComeback } from "@/lib/comeback"
 import { AchievementBadge } from "@/components/achievement-badge"
-import { IconTile } from "@/components/icon-tile"
-import { SummaryStrip } from "@/components/summary-strip"
 import { ConfettiBurst } from "@/components/confetti-burst"
 import { StarterPicker } from "@/components/starter-picker"
 import { disclosure, THRESHOLDS, type Journey } from "@/lib/journey"
 import { FreshStartCard } from "./fresh-start-card"
-import { InvitePrompt } from "./invite-prompt"
 import { WrappedBanner } from "./wrapped-banner"
-import { PactsCard } from "./pacts-card"
-import type { Pact } from "@/lib/pacts"
 import type { DayFeeling } from "@/lib/insights"
 import { FeelingCard } from "./feeling-card"
-import type { Challenge } from "@/lib/challenges"
-import { isAnnounced, OPEN_CHALLENGE, type OpenLine } from "@/lib/open-challenge"
 import type { RewardItem } from "@/lib/profile-style"
-import { labProtocol, type LabLine as LabLineData } from "@/lib/lab"
+import { labProtocol } from "@/lib/lab"
 import { LabLine } from "@/components/lab/lab-line"
-import { ChallengesCard } from "@/components/challenges/challenges-card"
-import type { Pause, Repair } from "@/lib/data"
+import type { Pause, Repair, TodayLab } from "@/lib/data"
 import { findInsights } from "@/lib/insights"
 import { weeklyReview } from "@/lib/review"
 import { Button } from "@/components/ui/button"
@@ -53,7 +44,7 @@ import { useI18n } from "@/i18n/client"
 import type { ISODate } from "@/lib/dates"
 import { clientToday } from "@/lib/day-start-client"
 import { newlyEarned, type Achievement } from "@/lib/achievements"
-import { bridgesFor, completionRate, daysBetween, habitStreak, isDueToday } from "@/lib/streaks"
+import { bridgesFor, daysBetween, isDueToday } from "@/lib/streaks"
 import { asPauseReason, type PauseReason } from "@/lib/pause"
 
 import { HabitCard } from "./habit-card"
@@ -66,17 +57,12 @@ type Props = {
   logs: HabitLog[]
   today: ISODate
   profile: { username: string; display_name: string | null; is_public: boolean } | null
-  archivedCount: number
   todayNotes: Record<string, string>
   /** step ids ticked today, per habit */
   todaySteps?: Record<string, string[]>
   achievements: Achievement[]
-  pacts: Pact[]
-  challenges: Challenge[]
-  /** the open challenge line (a month before it starts until it ends) */
-  openChallenge?: OpenLine | null
-  /** the Lab experiment line (lib/lab.ts labLine) */
-  lab?: LabLineData | null
+  /** the experiment on Today (lib/data.ts getTodayLab): its line and my nights so far */
+  lab?: TodayLab | null
   repairs: Repair[]
   pauses: Pause[]
   strength: Record<string, { week: ISODate; score: number }[]>
@@ -93,14 +79,13 @@ type Props = {
 
 type Toggle = { habitId: string; date: ISODate; done: boolean; mini?: boolean }
 
-export function DashboardView({ habits: serverHabits, logs, today, profile, archivedCount, todayNotes, todaySteps = {}, achievements, pacts, challenges, repairs, pauses, strength, feelings, cheers, spareRepairs = 0, openChallenge = null, lab = null, journey, totalCheckins }: Props) {
+export function DashboardView({ habits: serverHabits, logs, today, profile, todayNotes, todaySteps = {}, achievements, repairs, pauses, strength, feelings, cheers, spareRepairs = 0, lab = null, journey, totalCheckins }: Props) {
   const { locale, t } = useI18n()
-  const openLine = openChallenge && isAnnounced(openChallenge, today) ? <OpenChallengeLine line={openChallenge} /> : null
   // while an experiment still takes people, its invitation comes right after the first check-in
-  const show = disclosure(journey, { labJoinUntil: lab?.kind === "invite" ? labProtocol(lab.slug)?.joinUntil : null })
+  const show = disclosure(journey, { labJoinUntil: lab?.line.kind === "invite" ? labProtocol(lab.line.slug)?.joinUntil : null })
   // someone in an experiment sees its line and the morning rating whatever their check-ins (the pilot)
-  const labParticipant = Boolean(lab && lab.kind !== "invite")
-  const labLine = lab && (labParticipant || show.labInvite) ? <LabLine line={lab} /> : null
+  const labParticipant = Boolean(lab && lab.line.kind !== "invite")
+  const labLine = lab && (labParticipant || show.labInvite) ? <LabLine line={lab.line} /> : null
   // the first check-in ever, made just now: a small celebration and the one rule worth knowing
   const [firstCheckIn, setFirstCheckIn] = useState<{ habitId: string; date: ISODate } | null>(null)
   const celebratedFirst = useRef(false)
@@ -343,7 +328,6 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
     })
   }
 
-  const doneToday = habits.filter((h) => byHabit.get(h.id)?.has(today)).length
   // nothing is "due" on vacation
   // graduated habits run on autopilot — never "due"
   const activeHabits = habits.filter((h) => !h.graduated_at)
@@ -368,14 +352,6 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
   }, [router])
   // weekly habits whose target is already met aren't "left" for today
   const leftToday = activeHabits.filter((h) => isDueToday(byHabit.get(h.id)!, today, h.target_per_week)).length
-  const best = habits
-    .map((h) => habitStreak(byHabit.get(h.id)!, today, h.target_per_week, bridgesOf(h.id)))
-    .sort((a, b) => (b.unit === "day" ? b.current : b.current * 7) - (a.unit === "day" ? a.current : a.current * 7))[0]
-  const bestStreak = t.dashboard.streakShort(best?.current ?? 0, best?.unit ?? "day")
-  const rate30 = habits.length
-    ? habits.reduce((s, h) => s + completionRate(byHabit.get(h.id)!, today, 30, h.created_at.slice(0, 10), h.target_per_week, bridgesOf(h.id)), 0) /
-      habits.length
-    : 0
   const review = useMemo(
     () =>
       weeklyReview(
@@ -407,50 +383,59 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
       ),
     [habits, byHabit, today, feelings]
   )
-  const totalCheckIns = [...perDay.values()].reduce((a, b) => a + b, 0)
 
-  const name = profile?.display_name || profile?.username
+
+  // the experiment comes first for someone in it: tonight's condition and this morning's
+  // rating are one action (the rating is last night's result), so they sit together
+  const experimentBlock = labParticipant && lab && (
+    <section aria-label={t.nav.lab} className="grid overflow-hidden rounded-xl border bg-card max-md:divide-y md:grid-cols-2 md:divide-x">
+      <LabLine line={lab.line} nights={lab.nights} total={lab.total} bare />
+      <FeelingCard today={feelings[today] ?? { mood: null, energy: null }} bare />
+    </section>
+  )
+  const activeCount = activeHabits.length
+  const doneActive = activeHabits.filter((h) => byHabit.get(h.id)?.has(today)).length
 
   return (
-    // one column, like a list you work through — not a dashboard of cards
-    <div className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+    <div className="grid w-full grid-cols-1 gap-8">
+      <header className="grid gap-1">
+        <div className="flex min-h-10 items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">
             {formatDay(locale, today, { weekday: "long", month: "long", day: "numeric" })}
           </p>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-            {habits.length === 0 ? (
-              t.dashboard.welcome(name)
-            ) : activePause && leftToday > 0 ? (
-              t.vacation.heading[pauseReason]
-            ) : leftToday === 0 ? (
-              <>
-                {t.dashboard.allDone}
-                {/* a quiet "done": confetti is kept for streak milestones */}
-                <span key={celebration} className={cn("inline-flex", celebration > 0 && "motion-safe:animate-pop")}>
-                  <DayCharacter pose="done" size={30} />
-                  {/* without the character (switched off): the quiet check stays */}
-                  <CircleCheckIcon aria-hidden className="day-character-fallback size-7 text-done" />
-                </span>
-              </>
-            ) : (
-              t.dashboard.leftToday(leftToday)
-            )}
-          </h1>
-        </div>
-        <div className="flex gap-2">
-          {habits.length > 0 && show.share && (
-            <Button variant="outline" data-early-tap="share" onClick={() => setShareOpen(true)}>
-              <Share2Icon aria-hidden /> <span className="max-sm:sr-only">{t.share.button}</span>
-            </Button>
+          {habits.length > 0 && (
+            <div className="flex gap-2">
+              {show.share && (
+                <Button variant="outline" data-early-tap="share" onClick={() => setShareOpen(true)} aria-label={t.share.button}>
+                  <Share2Icon aria-hidden /> <span className="max-md:sr-only">{t.share.button}</span>
+                </Button>
+              )}
+              {/* checking in is the job of this screen: adding a habit is a quiet button */}
+              <Button variant="outline" data-early-tap="new-habit" onClick={() => setCreateOpen(true)} aria-label={t.dashboard.newHabit}>
+                <PlusIcon aria-hidden /> <span className="max-md:sr-only">{t.dashboard.newHabit}</span>
+              </Button>
+            </div>
           )}
-          {/* with habits on the screen, checking them in is the job: the add button steps back */}
-          <Button variant={habits.length > 0 ? "outline" : "default"} data-early-tap="new-habit" onClick={() => setCreateOpen(true)}>
-            <PlusIcon /> {t.dashboard.newHabit}
-          </Button>
         </div>
-      </div>
+        <h1 className="flex items-center gap-2.5 text-[28px] leading-tight font-semibold tracking-tight text-balance tabular-nums md:text-[32px]">
+          {habits.length === 0 ? (
+            t.start.title
+          ) : activePause && leftToday > 0 ? (
+            t.vacation.heading[pauseReason]
+          ) : leftToday === 0 ? (
+            <>
+              {t.dashboard.allDone}
+              <CircleCheckIcon
+                key={celebration}
+                aria-hidden
+                className={cn("size-7 shrink-0 text-done", celebration > 0 && "motion-safe:animate-pop")}
+              />
+            </>
+          ) : (
+            t.dashboard.doneOf(doneActive, activeCount)
+          )}
+        </h1>
+      </header>
       <AccountNotice />
       {firstCheckIn && (
         <FirstCheckIn onClose={() => setFirstCheckIn(null)} onUndo={() => onToggle(firstCheckIn.habitId, firstCheckIn.date, false)} />
@@ -464,7 +449,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
         <div className="-mt-4 grid gap-1 text-sm text-muted-foreground">
           {cheers.highFives.length > 0 && (
             <p className="flex items-center gap-2">
-              <HandIcon className="size-4 shrink-0 -rotate-12 text-streak" fill="currentColor" aria-hidden />
+              <HandIcon className="size-4 shrink-0 -rotate-12" aria-hidden />
               {t.cheers.highFives(cheers.highFives)}
             </p>
           )}
@@ -477,23 +462,16 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
         </div>
       )}
 
+      {experimentBlock}
+
       {habits.length === 0 ? (
         <>
           <Card className="gap-5 px-4 py-6 sm:px-6">
-            <div className="flex items-start gap-3">
-              <DayCharacter pose="open" size={40} className="mt-0.5" />
-              <div className="grid gap-1">
-                <h2 className="font-medium">{t.start.title}</h2>
-                <p className="max-w-md text-sm text-muted-foreground">{t.start.subtitle}</p>
-              </div>
-            </div>
+            <p className="max-w-md text-sm text-muted-foreground">{t.start.subtitle}</p>
             <StarterPicker />
           </Card>
-          {/* someone who signed up from the challenge page starts here, with no habits yet: the way back */}
-          {openLine}
-          {labLine}
-          {/* an experiment participant rates the morning here even with no habits — that rating is the result */}
-          {lab && lab.kind !== "invite" && <FeelingCard today={feelings[today] ?? { mood: null, energy: null }} />}
+          {/* an invitation to the experiment (new people, while it takes them) */}
+          {!labParticipant && labLine}
         </>
       ) : (
         <>
@@ -545,17 +523,17 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
 
           {autopilot.length > 0 && (
             <details className="group rounded-xl border bg-card">
-              <summary className="flex cursor-pointer list-none items-center gap-3 p-4">
-                <IconTile icon={GraduationCapIcon} tone="emerald" size="sm" />
+              <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5">
+                <GraduationCapIcon className="size-[18px] text-muted-foreground" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium">
                     {t.strength.autopilot} <span className="text-muted-foreground tabular-nums">· {autopilot.length}</span>
                   </span>
-                  <span className="block truncate text-xs text-muted-foreground">{t.strength.autopilotSub}</span>
+                  <span className="block truncate text-sm text-muted-foreground">{t.strength.autopilotSub}</span>
                 </span>
-                <ChevronRightIcon className="size-5 text-muted-foreground transition group-open:rotate-90" />
+                <ChevronRightIcon className="size-5 text-muted-foreground transition-transform group-open:rotate-90" />
               </summary>
-              <div className="grid gap-3 px-4 pb-4">
+              <div className="divide-y border-t">
                 {autopilot.map((h) => (
                   <HabitCard
                     key={h.id}
@@ -563,14 +541,14 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
                     done={byHabit.get(h.id)!}
                     mini={miniByHabit.get(h.id)}
                     paused={pausedDays}
-                pauseReasons={pauseReasonByDay}
+                    pauseReasons={pauseReasonByDay}
                     repaired={repairedByHabit.get(h.id)}
                     monthlyRepairUsed={monthlyRepairUsed(h.id)}
                     spareRepairs={spareRepairs}
                     today={today}
                     onToggle={onToggle}
                     todayNote={todayNotes[h.id]}
-                stepsDone={todaySteps[h.id]}
+                    stepsDone={todaySteps[h.id]}
                   />
                 ))}
               </div>
@@ -580,73 +558,27 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
           {/* a landmark today (a new week, month, year, the end of a break) and habits gone quiet */}
           <FreshStartCard today={today} habits={freshHabits} done={byHabit} paused={pausedDays} pauses={pauses} />
 
-          {/* the numbers come after the habits: checking in is the job of this screen (not in the first days: all zeros) */}
-          {show.stats && (
-            <SummaryStrip
-              items={[
-                { label: t.dashboard.statToday, value: `${doneToday}/${habits.length}` },
-                { label: t.dashboard.statBestStreak, value: bestStreak },
-                { label: t.dashboard.statCompletion, value: `${Math.round(rate30 * 100)}%` },
-                { label: t.dashboard.statCheckIns, value: String(totalCheckIns) },
-              ]}
-            />
-          )}
+          {/* not in an experiment: the morning rating stays here, after the habits, as before */}
+          {!labParticipant && <FeelingCard today={feelings[today] ?? { mood: null, energy: null }} />}
+          {!labParticipant && labLine}
 
-          {show.wrapped && <WrappedBanner today={today} />}
-
-          {/* the best moment to ask: a check-in just made, and no shared streak yet (not in the first days) */}
-          {show.invite && doneToday > 0 && pacts.length === 0 && (
-            <InvitePrompt habits={habits.map((h) => ({ id: h.id, name: h.name, color: h.color }))} />
-          )}
-
-          <FeelingCard today={feelings[today] ?? { mood: null, energy: null }} />
-
-          {pacts.length > 0 && (
-            <PactsCard
-              pacts={pacts}
-              byHabit={byHabit}
-              today={today}
-              habits={habits.map((h) => ({ id: h.id, name: h.name, color: h.color }))}
-            />
-          )}
-          {challenges.length > 0 && (
-            <ChallengesCard challenges={challenges} habits={habits.map((h) => ({ id: h.id, name: h.name, color: h.color }))} />
-          )}
-
-          {(show.openChallenge || openChallenge?.joined) && openLine}
-          {labLine}
-
-          <Link
-            href="/progress"
-            className="group flex items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm transition-colors hover:bg-muted/50"
-          >
-            <span className="font-medium">{t.progress.teaserTitle}</span>
-            <span className="min-w-0 flex-1 truncate text-muted-foreground">
-              {!show.insights
-                ? t.progress.teaserSoonShort(show.insightsProgress, THRESHOLDS.insights)
-                : review.rate === null
-                  ? t.progress.teaserEmpty
-                  : t.progress.teaser(Math.round(review.rate * 100), insights.length)}
-            </span>
-            <ChevronRightIcon className="size-4 text-muted-foreground transition group-hover:translate-x-0.5" />
-          </Link>
-
-          {archivedCount > 0 && (
-            <p className="-mt-4 text-center text-sm">
-              <Link href="/archive" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-                {t.dashboard.archivedLink(archivedCount)}
-              </Link>
-            </p>
-          )}
-
-          {show.profile && profile && !profile.is_public && (
-            <p className="text-center text-sm text-muted-foreground">
-              {t.dashboard.makePublicPrompt}{" "}
-              <Link href="/settings" className="font-medium text-foreground underline underline-offset-4">
-                {t.dashboard.makePublicLink}
-              </Link>
-            </p>
-          )}
+          <div className="grid gap-2">
+            <Link
+              href="/progress"
+              className="group flex items-center gap-3 rounded-xl border bg-card px-4 py-3.5 text-sm transition-colors hover:bg-muted/50"
+            >
+              <span className="font-medium">{t.progress.teaserTitle}</span>
+              <span className="min-w-0 flex-1 text-muted-foreground">
+                {!show.insights
+                  ? t.progress.teaserSoonShort(show.insightsProgress, THRESHOLDS.insights)
+                  : review.rate === null
+                    ? t.progress.teaserEmpty
+                    : t.progress.teaser(Math.round(review.rate * 100), insights.length)}
+              </span>
+              <ChevronRightIcon className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+            </Link>
+            {show.wrapped && <WrappedBanner today={today} />}
+          </div>
         </>
       )}
 
@@ -654,23 +586,6 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
         <HabitFormDialog open={createOpen} onOpenChange={setCreateOpen} />
       </OnceOpened>
     </div>
-  )
-}
-
-/** One quiet row, like the Progress teaser: an invitation before you're in, your count after. */
-function OpenChallengeLine({ line }: { line: OpenLine }) {
-  const { t } = useI18n()
-  const c = t.openChallenge
-  const text = !line.joined ? c.dashJoin : line.phase === "upcoming" ? c.dashIn(line.daysTo) : c.dashActive(line.days)
-  return (
-    <Link
-      href={`/c/${OPEN_CHALLENGE}`}
-      className="group flex items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm transition-colors hover:bg-muted/50"
-    >
-      <span className="min-w-0 flex-1 truncate">{text}</span>
-      {!line.joined && <span className="text-muted-foreground">{c.dashJoinCta}</span>}
-      <ChevronRightIcon className="size-4 text-muted-foreground transition group-hover:translate-x-0.5" />
-    </Link>
   )
 }
 
@@ -682,8 +597,7 @@ function FirstCheckIn({ onClose, onUndo }: { onClose: () => void; onUndo: () => 
     <Card role="status" className="gap-3 px-4 py-5 sm:px-6">
       <div className="flex items-start gap-3">
         <span className="relative inline-flex">
-          <DayCharacter pose="done" size={40} className="motion-safe:animate-pop" />
-          <CircleCheckIcon aria-hidden className="day-character-fallback size-9 text-done" />
+          <CircleCheckIcon aria-hidden className="size-9 text-done motion-safe:animate-pop" />
           <ConfettiBurst count={16} distance={36} />
         </span>
         <div className="grid gap-1">

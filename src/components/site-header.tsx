@@ -49,7 +49,7 @@ export function SiteHeader({ app = false }: { app?: boolean }) {
  */
 async function SessionNav({ app }: { app: boolean }) {
   const [user, { t }] = await Promise.all([getCurrentUser(), getT()])
-  if (user && (app || !user.isGuest)) return <AppNav />
+  if (user && (app || !user.isGuest)) return <AppNav header />
   return (
     <nav aria-label={t.nav.main} className="hidden items-center gap-1 md:flex">
       {[

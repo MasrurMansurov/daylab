@@ -11,8 +11,12 @@ import { cn } from "@/lib/utils"
 
 type Feeling = { mood: number | null; energy: number | null }
 
-/** "How are you today?" — mood and energy, one tap each. */
-export function FeelingCard({ today }: { today: Feeling }) {
+/**
+ * "How are you today?" — mood and energy, one tap each. For an experiment's
+ * participant it sits next to the experiment on Today (`bare`: no card of its own,
+ * the two scales stacked): that rating is last night's result.
+ */
+export function FeelingCard({ today, bare = false }: { today: Feeling; bare?: boolean }) {
   const { t } = useI18n()
   const [value, setValue] = useOptimistic(today)
   const [, start] = useTransition()
@@ -47,8 +51,9 @@ export function FeelingCard({ today }: { today: Feeling }) {
               title={name}
               onClick={() => pick(key, level)}
               className={cn(
-                "h-8 rounded-md text-sm tabular-nums transition-colors duration-150",
-                on ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                "h-10 rounded-md text-sm tabular-nums transition-colors duration-150",
+                // the chosen level: a coral-tinted cell with an outline, not a second filled button
+                on ? "bg-done-soft font-semibold text-foreground shadow-[inset_0_0_0_1.5px_var(--color-done)]" : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
               {level}
@@ -59,16 +64,18 @@ export function FeelingCard({ today }: { today: Feeling }) {
     </div>
   )
 
-  return (
-    <Card className="gap-3 p-4">
+  const body = (
+    <>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h2 className="text-sm font-medium">{t.feeling.title}</h2>
         {!value.mood && !value.energy && <span className="text-xs text-muted-foreground">{t.feeling.hint}</span>}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className={cn("grid gap-4", !bare && "sm:grid-cols-2")}>
         {row("mood", t.feeling.mood, t.feeling.moodScale, SmileIcon)}
         {row("energy", t.feeling.energy, t.feeling.energyScale, BatteryMediumIcon)}
       </div>
-    </Card>
+    </>
   )
+  if (bare) return <div className="grid content-start gap-3 p-4 md:p-5">{body}</div>
+  return <Card className="gap-3 p-4">{body}</Card>
 }

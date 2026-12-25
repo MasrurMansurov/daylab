@@ -5,6 +5,7 @@ import { Suspense, type CSSProperties } from "react"
 
 import { DecisionButtons, JoinExperimentButton, LeaveExperimentButton, NightTap, RevealSeen } from "@/components/lab/lab-client"
 import { GuestSaveHere } from "@/components/guest-save-here"
+import { NightCell } from "@/components/lab/night-cell"
 import { Link } from "@/components/link"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
@@ -19,7 +20,7 @@ import { labCopy, type LabCopy } from "@/lib/lab-copy"
 import { OPEN_CHALLENGE } from "@/lib/open-challenge"
 import { indexableMetadata } from "@/lib/seo"
 import { typo } from "@/lib/typography"
-import { cn } from "@/lib/utils"
+
 
 type Props = { params: Promise<{ locale: string; slug: string }> }
 type T = Awaited<ReturnType<typeof getT>>
@@ -133,21 +134,6 @@ export default async function LabPage({ params }: Props) {
 async function Members({ slug, t }: { slug: string; t: T["t"] }) {
   const view = await getLab(slug)
   return <> · {t.lab.members(view?.members ?? 0)}</>
-}
-
-/** "As usual" is a plain neutral cell; the change is the same cell hatched in clay — texture first (it reads without color), clay second. Neither outcome looks "right". */
-function NightCell({ condition, className, faint }: { condition: "A" | "B"; className?: string; faint?: boolean }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "inline-block shrink-0 rounded-[3px]",
-        condition === "A" ? "bg-muted-foreground/45" : "cell-hatch bg-change/15 text-change",
-        faint && "opacity-35",
-        className
-      )}
-    />
-  )
 }
 
 async function Participation({ p, c, t, locale }: { p: AnyProtocol; c: LabCopy; t: T["t"]; locale: Locale }) {

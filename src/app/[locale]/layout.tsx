@@ -3,7 +3,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next"
 
 import { ServiceWorkerRegister } from "@/components/sw-register"
 import type { Metadata, Viewport } from "next"
-import { Golos_Text, IBM_Plex_Mono, IBM_Plex_Sans, Wix_Madefor_Display, Wix_Madefor_Text } from "next/font/google"
+import { Golos_Text } from "next/font/google"
 import { notFound } from "next/navigation"
 
 import { CharacterPref } from "@/components/character-pref"
@@ -25,15 +25,8 @@ import { BRAND_COLORS, BRAND_NAME } from "@/lib/brand"
 import { SITE_URL } from "@/lib/seo"
 import "../globals.css"
 
-// REDESIGN STEP 1 (temporary): the three brand variants' families, all free with full Cyrillic.
-// Once one variant is chosen the other two families go. A: Golos Text alone,
-// B: IBM Plex Sans + IBM Plex Mono, C: Wix Madefor Text + Wix Madefor Display.
+// Golos Text for all text: drawn by Paratype with Cyrillic at its core, tabular figures
 const golos = Golos_Text({ variable: "--font-golos", subsets: ["latin", "cyrillic"] })
-const plexSans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin", "cyrillic"], weight: ["400", "500", "600"] })
-const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin", "cyrillic"], weight: ["400", "500"] })
-const wixText = Wix_Madefor_Text({ variable: "--font-wix-text", subsets: ["latin", "cyrillic"] })
-const wixDisplay = Wix_Madefor_Display({ variable: "--font-wix-display", subsets: ["latin", "cyrillic"] })
-const FONT_VARS = [golos, plexSans, plexMono, wixText, wixDisplay].map((f) => f.variable).join(" ")
 
 /** Prerender every page once per language. */
 export function generateStaticParams() {
@@ -75,7 +68,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${FONT_VARS} h-full antialiased`}
+      className={`${golos.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
         {/* storage saved under the product's old name moves to "daylab:" before anything reads it */}
@@ -87,12 +80,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
           }}
         />
         <CharacterPref />
-        {/* REDESIGN STEP 1 (temporary): which brand variant to preview (a by default) */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var b=localStorage.getItem("daylab:brand-preview");if(b==="b"||b==="c")document.documentElement.dataset.brand=b}catch(e){}`,
-          }}
-        />
         {/* a tap before the page comes alive is remembered, not lost (see early-tap.tsx) */}
         <script dangerouslySetInnerHTML={{ __html: EARLY_TAP_SCRIPT }} />
         {/* WCAG 2.4.1: the first Tab jumps past the header straight to the page */}

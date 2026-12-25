@@ -72,12 +72,7 @@ const PAIRS = [
 
 const root = block(":root")
 const dark = block(".dark")
-const THEMES = [["A light", root], ["A dark", { ...root, ...dark }]]
-for (const v of ["b", "c"]) {
-  const base = { ...root, ...block(`:root[data-brand="${v}"]`) }
-  THEMES.push([`${v.toUpperCase()} light`, { ...base, ...block(`:root[data-brand="${v}"]:not(.dark)`) }])
-  THEMES.push([`${v.toUpperCase()} dark`, { ...base, ...dark, ...block(`:root[data-brand="${v}"].dark`) }])
-}
+const THEMES = [["light", root], ["dark", { ...root, ...dark }]]
 
 let failed = 0
 for (const [name, vars] of THEMES) {

@@ -9,7 +9,7 @@ import { cache } from "react"
 import type { Pact, PactProof } from "./pacts"
 import type { PauseReason } from "./pause"
 import { buildChallenges, type Challenge } from "./challenges"
-import { anyProtocol, labLine, PHONE_NIGHT, type LabLine, type Season } from "./lab"
+import { anyProtocol, assignment, labLine, PHONE_NIGHT, type Condition, type LabLine, type Season } from "./lab"
 import { parseBoard, timing, type OpenBoard, type OpenLine } from "./open-challenge"
 import { periodRange, type SharePeriod, type ShareHabit } from "./share"
 import type { DayFeeling } from "./insights"
@@ -19,7 +19,7 @@ import { getActionLocale } from "@/i18n/server"
 
 import { RENDER_SESSION_TIMEOUT_MS, sessionGate, sessionState, type SessionState } from "./session-check"
 import { GUEST_DAYS, guestDeletion, localDay, type Journey } from "./journey"
-import { addDays, DEFAULT_TIMEZONE, isValidTimezone, logicalToday, parseDayStart, TIMEZONE_COOKIE, type DayStart, type ISODate } from "./dates"
+import { addDays, diffDays, DEFAULT_TIMEZONE, isValidTimezone, logicalToday, parseDayStart, TIMEZONE_COOKIE, type DayStart, type ISODate } from "./dates"
 import { createClient, createPublicClient } from "./supabase/server"
 import type { AchievementStats } from "./achievements"
 import type { Tables } from "./supabase/database.types"
@@ -925,11 +925,65 @@ export const getLab = cache(async (slug: string): Promise<LabView | null> => {
   }
 })
 
+/** One of my experiments for the Experiments section: the protocol, my run of it and where it stands. */
+export type MyExperiment = { slug: string; me: LabMe; holdsUntil: ISODate }
+
+/**
+ * The Experiments section: the run that holds me now (one at a time: running, about to
+ * start or waiting for its last morning) and the finished ones, newest first. A guest has
+ * none (guests can't join; they see what's on offer).
+ */
+export async function getMyExperiments(): Promise<{ today: ISODate; isGuest: boolean; current: MyExperiment | null; past: MyExperiment[] }> {
+  const user = await requireUser()
+  if (user.isGuest) return { today: (await getToday()).today, isGuest: true, current: null, past: [] }
+  const [{ today }, supabase] = await Promise.all([getToday(), createClient()])
+  const { data: rows } = await supabase
+    .from("experiments")
+    .select(EXPERIMENT_COLUMNS)
+    .eq("user_id", user.id)
+    .order("season_start", { ascending: false })
+    .limit(12)
+  const known = (rows ?? []).filter((e) => anyProtocol(e.protocol))
+  const all = await Promise.all(known.map(async (e) => ({ slug: e.protocol, me: await loadMe(supabase, user.id, e), holdsUntil: holdsUntil(e) })))
+  const current = all.find((x) => x.holdsUntil >= today) ?? null
+  return { today, isGuest: false, current, past: all.filter((x) => x !== current && x.holdsUntil < today) }
+}
+
 /**
  * The experiment line on Today (plain data for the client): my current
  * experiment of any protocol (or its result, for two weeks); without one, the
  * invitation to the January pilot while it takes people.
  */
+/** Tonight's experiment on Today, with my nights so far (the kind of each, and whether its morning is rated) for the little strip. */
+export type TodayLab = { line: LabLine; nights: { condition: Condition; rated: boolean }[]; total: number }
+
+export async function getTodayLab(): Promise<TodayLab | null> {
+  const user = await requireUser()
+  if (user.isGuest) return null
+  const [{ today }, supabase] = await Promise.all([getToday(), createClient()])
+  const { data: rows } = await supabase
+    .from("experiments")
+    .select(EXPERIMENT_COLUMNS)
+    .eq("user_id", user.id)
+    .order("season_start", { ascending: false })
+    .limit(1)
+  const latest = rows?.[0]
+  const protocol = latest ? anyProtocol(latest.protocol) : null
+  if (!(latest && protocol && today <= addDays(holdsUntil(latest), 14))) {
+    const invite = labLine(PHONE_NIGHT, today, null)
+    return invite ? { line: invite, nights: [], total: 0 } : null
+  }
+  const me = await loadMe(supabase, user.id, latest)
+  const line = labLine(protocol, today, me)
+  if (!line) return null
+  const p = me.season
+  const nights = assignment(p, me.seed)
+    .map((condition, i) => ({ day: addDays(p.start, i), condition }))
+    .filter((n) => n.day >= me.joinedOn && n.day < today)
+    .map((n) => ({ condition: n.condition, rated: me.ratings.get(addDays(n.day, p.outcomeLag))?.[p.outcome] != null }))
+  return { line, nights, total: diffDays(p.start, p.end) + 1 }
+}
+
 export async function getLabLine(): Promise<LabLine | null> {
   const user = await requireUser()
   if (user.isGuest) return null

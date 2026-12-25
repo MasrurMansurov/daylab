@@ -5,8 +5,7 @@ import { Suspense } from "react"
 
 import { Skeleton } from "@/components/ui/skeleton"
 import { evaluateAchievements } from "@/lib/achievements"
-import { getChallenges, getDashboardData, getLabLine, getOpenChallengeLine, getPacts, getRecentCheers } from "@/lib/data"
-import { OPEN_CHALLENGE } from "@/lib/open-challenge"
+import { getDashboardData, getRecentCheers, getTodayLab } from "@/lib/data"
 
 import { DashboardView } from "./dashboard-view"
 
@@ -23,34 +22,24 @@ export default function DashboardPage() {
 }
 
 async function Dashboard() {
-  const [{ user, habits, logs, today, profile, archivedCount, todayNotes, todaySteps, stats, repairs, pauses, strength, feelings, spareRepairs }, pacts, challenges, cheers, openChallenge, lab] =
-    await Promise.all([
-    getDashboardData(),
-    getPacts(),
-    getChallenges(),
-    getRecentCheers(),
-    getOpenChallengeLine(OPEN_CHALLENGE),
-    getLabLine(),
-  ])
+  // pacts, challenges and the open challenge live in Profile now: Today doesn't ask for them
+  const [{ user, habits, logs, today, profile, todayNotes, todaySteps, stats, repairs, pauses, strength, feelings, spareRepairs }, cheers, lab] =
+    await Promise.all([getDashboardData(), getRecentCheers(), getTodayLab()])
   return (
     <DashboardView
       habits={habits}
       logs={logs}
       today={today}
       profile={profile}
-      archivedCount={archivedCount}
       todayNotes={todayNotes}
       todaySteps={todaySteps}
       achievements={evaluateAchievements(stats)}
-      pacts={pacts}
-      challenges={challenges}
       repairs={repairs}
       pauses={pauses}
       strength={strength}
       feelings={feelings}
       cheers={cheers}
       spareRepairs={spareRepairs}
-      openChallenge={openChallenge}
       lab={lab}
       journey={{
         guest: user.isGuest,
@@ -66,14 +55,15 @@ async function Dashboard() {
 
 function DashboardSkeleton() {
   return (
-    <div className="mx-auto grid w-full max-w-3xl gap-8">
+    <div className="grid w-full gap-8">
       <div className="grid gap-2">
         <Skeleton className="h-4 w-40" />
-        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-8 w-56" />
       </div>
-      <div className="grid grid-cols-1 gap-3">
+      <Skeleton className="h-40 rounded-xl" />
+      <div className="divide-y rounded-xl border">
         {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-36 rounded-xl" />
+          <Skeleton key={i} className="m-4 h-12 rounded-lg" />
         ))}
       </div>
     </div>
