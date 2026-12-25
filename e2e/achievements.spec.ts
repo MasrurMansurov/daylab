@@ -45,7 +45,7 @@ test("first check-in unlocks 'First step' (told by the first check-in card, not 
   await page.goto("/dashboard")
 
   // clean up: deleting the habit removes its check-ins too
-  const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: name }) })
+  const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: name }) })
   await card.getByRole("button", { name: "Habit actions" }).click()
   await page.getByRole("menuitem", { name: "Delete" }).click()
   await page.getByRole("button", { name: "Delete", exact: true }).click()

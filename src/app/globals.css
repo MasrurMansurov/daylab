@@ -39,9 +39,10 @@
   --color-heat-2: var(--heat-2);
   --color-heat-3: var(--heat-3);
   --color-heat-4: var(--heat-4);
-  /* elevation: two steps only — rows sit flat on paper; popovers and the hero card float */
-  --shadow-soft: 0 1px 2px oklch(0.3 0.01 85 / 0.06);
-  --shadow-raised: 0 1px 2px oklch(0 0 0 / 0.04), 0 10px 28px -14px oklch(0.3 0.02 85 / 0.22);
+  /* elevation: two steps only — rows sit flat; popovers, dialogs and the hero card float.
+     Neutral shadows (no colour), small; on the dark theme depth comes from surface steps */
+  --shadow-soft: 0 1px 2px oklch(0 0 0 / 0.05);
+  --shadow-raised: 0 1px 2px oklch(0 0 0 / 0.04), 0 12px 32px -16px oklch(0 0 0 / 0.18);
   /* motion: short and purposeful; the check-in fill is the one signature moment */
   --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
   --duration-fast: 150ms;
@@ -235,41 +236,23 @@
    Used through `motion-safe:` variants, so people who prefer reduced motion
    get a static UI. */
 @theme {
-  --animate-float: float 5s ease-in-out infinite;
   --animate-rise: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-pop: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  --animate-wiggle: wiggle 0.6s ease-in-out;
+  --animate-pop: pop 0.3s cubic-bezier(0.23, 1, 0.32, 1);
   --animate-confetti: confetti 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  --animate-cell-in: cell-in 0.4s ease-out both;
 
-  @keyframes float {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-10px) rotate(-4deg); }
-  }
   @keyframes rise {
     from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: none; }
   }
   @keyframes pop {
     0% { transform: scale(1); }
-    40% { transform: scale(1.22); }
+    40% { transform: scale(1.1); }
     100% { transform: scale(1); }
-  }
-  @keyframes wiggle {
-    0%, 100% { rotate: 0deg; }
-    20% { rotate: -14deg; }
-    40% { rotate: 12deg; }
-    60% { rotate: -8deg; }
-    80% { rotate: 5deg; }
   }
   @keyframes confetti {
     0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
     60% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--rot)); opacity: 1; }
     100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 6px)) scale(0.6) rotate(var(--rot)); opacity: 0; }
-  }
-  @keyframes cell-in {
-    from { opacity: 0; transform: scale(0.3); }
-    to { opacity: 1; transform: none; }
   }
 }
 
@@ -377,22 +360,6 @@ body:has([data-tabbar]) {
 }
 
 /* Lab nights are drawn in SVG: components/lab/night-cell.tsx */
-
-/*
- * The companion (components/day-character.tsx) can be switched off in Settings:
- * an inline script in the root layout sets html[data-character="off"] before
- * the first paint, so it never flashes in. Where it stands in for an icon, a
- * quiet fallback shows instead.
- */
-.day-character-fallback {
-  display: none;
-}
-:root[data-character="off"] .day-character:not(.day-character-preview) {
-  display: none;
-}
-:root[data-character="off"] .day-character-fallback {
-  display: inline-block;
-}
 
 /*
  * A tap that landed before the page came alive (early-tap.tsx): the button looks

@@ -53,9 +53,9 @@ async function SessionNav({ app }: { app: boolean }) {
   return (
     <nav aria-label={t.nav.main} className="hidden items-center gap-1 md:flex">
       {[
+        { href: "/lab", label: t.nav.lab },
         { href: "/demo", label: t.demoPage.link },
         { href: "/templates", label: t.guides.link },
-        { href: "/leaderboard", label: t.nav.leaderboard },
       ].map(({ href, label }) => (
         <Link key={href} href={href} className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
           {label}

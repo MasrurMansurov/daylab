@@ -11,9 +11,9 @@ import { StreakGlyph } from "@/components/streak-glyph"
 
 /** The three sample habits: daily streaks or a weekly goal, with the week so far (Mon…Sat; Sunday is today). */
 const HABITS = [
-  { color: "bg-habit-emerald", soft: "bg-habit-emerald/55", streak: 16, weekly: false, week: [1, 1, 1, 1, 1, 1], done: false },
-  { color: "bg-habit-sky", soft: "bg-habit-sky/55", streak: 2, weekly: true, week: [1, 0, 1, 0, 0, 0], done: true },
-  { color: "bg-habit-rose", soft: "bg-habit-rose/55", streak: 23, weekly: false, week: [1, 1, 1, 1, 1, 1], done: false },
+  { color: "bg-primary", dot: "bg-habit-emerald", soft: "bg-done/45", streak: 16, weekly: false, week: [1, 1, 1, 1, 1, 1], done: false },
+  { color: "bg-primary", dot: "bg-habit-sky", soft: "bg-done/45", streak: 2, weekly: true, week: [1, 0, 1, 0, 0, 0], done: true },
+  { color: "bg-primary", dot: "bg-habit-rose", soft: "bg-done/45", streak: 23, weekly: false, week: [1, 1, 1, 1, 1, 1], done: false },
 ] as const
 
 /**
@@ -61,7 +61,7 @@ export function TodayDemo() {
                   onClick={() => toggle(i)}
                   className={cn(
                     "relative flex size-10 shrink-0 items-center justify-center rounded-[12px] border-2 transition-[background-color,border-color,transform] duration-200 ease-out active:scale-90",
-                    isDone ? cn("border-transparent text-white dark:text-background", h.color) : "border-input hover:border-foreground/50"
+                    isDone ? cn("border-transparent text-primary-foreground", h.color) : "border-input hover:border-foreground/50"
                   )}
                 >
                   <CheckIcon
@@ -72,7 +72,10 @@ export function TodayDemo() {
                   {burst[i] > 0 && <ConfettiBurst key={burst[i]} />}
                 </button>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm leading-snug font-medium">{d.habits[i]}</span>
+                  <span className="flex items-center gap-2 text-sm leading-snug font-medium">
+                    <span aria-hidden className={cn("size-2 shrink-0 rounded-full", h.dot)} />
+                    {d.habits[i]}
+                  </span>
                   <span className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
                     <StreakGlyph className={cn("size-3", isDone ? "text-foreground" : "text-foreground/60")} aria-hidden />
                     {label(i, isDone)}

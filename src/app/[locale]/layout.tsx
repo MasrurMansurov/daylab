@@ -6,7 +6,6 @@ import type { Metadata, Viewport } from "next"
 import { Golos_Text } from "next/font/google"
 import { notFound } from "next/navigation"
 
-import { CharacterPref } from "@/components/character-pref"
 import { EARLY_TAP_SCRIPT } from "@/lib/early-tap-script"
 import { STORAGE_RENAME_SCRIPT } from "@/lib/storage-rename-script"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -73,13 +72,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
         {/* storage saved under the product's old name moves to "daylab:" before anything reads it */}
         <script dangerouslySetInnerHTML={{ __html: STORAGE_RENAME_SCRIPT }} />
-        {/* the companion switched off on this device (Settings): hide it before the first paint */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem("daylab:character")==="off")document.documentElement.dataset.character="off"}catch(e){}`,
-          }}
-        />
-        <CharacterPref />
         {/* a tap before the page comes alive is remembered, not lost (see early-tap.tsx) */}
         <script dangerouslySetInnerHTML={{ __html: EARLY_TAP_SCRIPT }} />
         {/* WCAG 2.4.1: the first Tab jumps past the header straight to the page */}

@@ -70,7 +70,7 @@ test("a weekly challenge with a stake: invite, join, standings", async ({ browse
       await expect(del).toHaveCount(n - 1)
     }
     await tester.goto("/dashboard")
-    const habit = tester.locator("[data-slot=card]", { has: tester.locator("h3", { hasText: "Walk 20 minutes" }) })
+    const habit = tester.locator("[data-habit-row]", { has: tester.locator("h3", { hasText: "Walk 20 minutes" }) })
     await habit.getByRole("button", { name: "Habit actions" }).click()
     await tester.getByRole("menuitem", { name: "Delete" }).click()
     await tester.getByRole("button", { name: "Delete", exact: true }).click()

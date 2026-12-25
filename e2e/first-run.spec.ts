@@ -19,7 +19,7 @@ async function guestId(page: Page) {
   return session.user.id
 }
 
-const card = (page: Page, name: string) => page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: name }) })
+const card = (page: Page, name: string) => page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: name }) })
 
 test("a newcomer: a tiny habit, checked off within a minute, nothing asked", async ({ page }) => {
   const started = Date.now()

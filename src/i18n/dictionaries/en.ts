@@ -5,6 +5,9 @@ const p = (n: number, one: string, other: string) => plural("en", n, { one, othe
 
 export const en = {
   me: {
+    together: "Together",
+    togetherHint: (pacts: number, challenges: number) =>
+      pacts + challenges === 0 ? "Friends, shared streaks and challenges" : `Shared streaks: ${pacts} · challenges: ${challenges}`,
     title: "Profile",
     publicOn: "How others see you",
     publicOff: "Off — turn it on in Settings",
@@ -58,6 +61,26 @@ export const en = {
     accountMenu: "Account menu",
     toggleTheme: "Toggle theme",
     language: "Language",
+  },
+  home: {
+    title: "Does this habit actually work for you?",
+    lead: `${BRAND_NAME} is the free habit tracker that doesn't just count streaks — it runs fair experiments with you to show whether a habit actually works for you.`,
+    duringLabel: "During the experiment",
+    duringNote: "A coin decides which night is which. The result stays sealed until the last night.",
+    afterLabel: "After the last night",
+    afterResult: "points of morning energy",
+    afterRange: (lo: string, hi: string) => `likely between ${lo} and ${hi} · example`,
+    example: "Example",
+    howTitle: "How an experiment works",
+    how: [
+      { title: "Pick what to test", text: "Phone outside the bedroom, no screens in the evening, no caffeine after 2 pm — experiments for a month or for 28 nights. One at a time." },
+      { title: "A coin decides which night is which", text: "Every evening Daylab tells you whether tonight is as usual or with the change. Nights come in pairs, half of each. In the morning, one rating: that's last night's result." },
+      { title: "After the last night, a fair answer", text: "The difference as a number with a range, no colour for better or worse. If there's no clear difference, Daylab says so: that's an answer too." },
+    ],
+    testTitle: "What you can test",
+    allExperiments: "All experiments",
+    trackerTitle: "Between experiments, a tracker that forgives",
+    trackerLead: "One tap to check in, the week in view. A freeze covers a missed day, and on a hard day the mini version counts.",
   },
   landing: {
     badge: "Free · Open source · No ads",
@@ -353,6 +376,9 @@ export const en = {
     doneToday: "Done today",
   },
   habitPage: {
+    today: "Today",
+    doneToday: "Done",
+    notYet: "Not checked in yet",
     comebacks: (n: number, quick: number) =>
       `Comebacks after a missed day this year: ${n}${quick ? `, ${quick} of them the very next day` : ""}.`,
     since: (date: string) => `since ${date}`,
@@ -368,6 +394,13 @@ export const en = {
     byWeekdaySub: "When you usually do it",
   },
   settings: {
+    theme: {
+      title: "Theme",
+      text: "By default it follows the device. The choice is kept on this device.",
+      system: "Device",
+      light: "Light",
+      dark: "Dark",
+    },
     sections: { profile: "Profile", look: "Appearance", notifications: "Notifications", day: "Day & pauses", data: "Your data" },
     title: "Settings",
     subtitle: "Your profile, notifications and data.",

@@ -6,7 +6,7 @@ import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { OnceOpened, ShareDialog } from "../dashboard/lazy-dialogs"
 
-import { Achievements } from "@/components/achievements"
+import { Link } from "@/components/link"
 import { Heatmap } from "@/components/heatmap"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatDay } from "@/i18n"
@@ -132,15 +132,10 @@ export function ProgressView({ habits, logs, today, achievements, feelings, repa
         </>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t.achievements.title}</CardTitle>
-          <CardDescription>{t.achievements.subtitle(achievements.filter((a) => a.earned).length, achievements.length)}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Achievements achievements={achievements} locale={locale} />
-        </CardContent>
-      </Card>
+      {/* the achievements live in Profile now (not a main screen) */}
+      <Link href="/me#me-achievements" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+        {t.achievements.subtitle(achievements.filter((a) => a.earned).length, achievements.length)}
+      </Link>
     </div>
   )
 }

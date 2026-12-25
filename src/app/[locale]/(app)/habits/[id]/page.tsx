@@ -34,6 +34,7 @@ import { SummaryStrip } from "@/components/summary-strip"
 import { ArchivedCheckIn } from "./archived-check-in"
 import { FeelingCompareCard } from "./feeling-compare-card"
 import { HabitActions } from "./habit-actions"
+import { HabitToday } from "./habit-today"
 import { NotesList } from "./notes-list"
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ lag?: string }> }
@@ -64,7 +65,7 @@ async function HabitDetail({ params, searchParams }: Props) {
   const weekdays = Array.from({ length: 7 }, (_, i) => formatDay(locale, addDays(A_MONDAY, i), { weekday: "short" }))
   if (!data) notFound()
 
-  const { habit, logs, today, notes, repairs, pauses, strength, feelings } = data
+  const { habit, logs, today, notes, repairs, pauses, strength, feelings, spareRepairs, stepsDone } = data
   const color = habitColor(habit.color)
   const target = habit.target_per_week
   const createdOn = habit.created_at.slice(0, 10)
@@ -114,13 +115,30 @@ async function HabitDetail({ params, searchParams }: Props) {
           </p>
           {habit.cue && (
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground" title={t.habit.planTitle}>
-              <ClockArrowUpIcon className={cn("size-4", color.text)} aria-hidden /> {t.habit.when(habit.cue)}
+              <ClockArrowUpIcon className="size-4" aria-hidden /> {t.habit.when(habit.cue)}
             </p>
           )}
           {habit.description && <p className="text-sm">{habit.description}</p>}
         </div>
         <HabitActions habit={habit} archived={Boolean(habit.archived_at)} />
       </div>
+
+      {!habit.archived_at && (
+        <HabitToday
+          habit={habit}
+          today={today}
+          done={[...done]}
+          mini={logs.filter((l) => l.is_mini).map((l) => l.log_date as ISODate)}
+          bridges={[...bridges]}
+          monthlyRepairUsed={repairs.some((r) => !r.gift && r.day.startsWith(today.slice(0, 7)))}
+          spareRepairs={spareRepairs}
+          strength={strength}
+          completion28={completionRate(done, today, 28, createdOn, target, bridges)}
+          steps={habit.steps}
+          stepsDone={stepsDone}
+          paused={pauses.some((p) => p.start_date <= today && today <= p.end_date)}
+        />
+      )}
 
       {habit.archived_at && (
         <ArchivedCheckIn
@@ -174,7 +192,7 @@ async function HabitDetail({ params, searchParams }: Props) {
           <CardTitle>{t.habitPage.last12}</CardTitle>
         </CardHeader>
         <CardContent>
-          <Heatmap counts={counts} max={1} today={today} weeks={53} doneClassName={color.dot} locale={locale} />
+          <Heatmap counts={counts} max={1} today={today} weeks={53} doneClassName="bg-done" locale={locale} />
         </CardContent>
       </Card>
 
@@ -185,7 +203,7 @@ async function HabitDetail({ params, searchParams }: Props) {
             <CardDescription>{t.habitPage.byMonthSub}</CardDescription>
           </CardHeader>
           <CardContent>
-            <ActivityChart data={months} max={Math.max(...months.map((m) => m.done), 1)} color={color.hex} label={t.habitPage.byMonthSub} />
+            <ActivityChart data={months} max={Math.max(...months.map((m) => m.done), 1)} color="var(--color-done)" label={t.habitPage.byMonthSub} />
           </CardContent>
         </Card>
         <Card className="lg:col-span-2">
@@ -199,7 +217,7 @@ async function HabitDetail({ params, searchParams }: Props) {
                 <span className="w-8 text-muted-foreground">{day}</span>
                 <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
                   <div
-                    className={cn("h-full rounded-full", color.dot)}
+                    className="h-full rounded-full bg-done"
                     style={{ width: `${(byWeekday[i] / maxWeekday) * 100}%` }}
                   />
                 </div>

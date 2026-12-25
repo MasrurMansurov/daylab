@@ -7,7 +7,6 @@ import { toast } from "sonner"
 import { toggleHabitStep } from "@/app/actions/habits"
 import { useI18n } from "@/i18n/client"
 import type { ISODate } from "@/lib/dates"
-import type { habitColor } from "@/lib/habit-colors"
 import { cn } from "@/lib/utils"
 
 type Props = {
@@ -17,7 +16,6 @@ type Props = {
   /** the day's check-in: a full one ticks every step, none clears them */
   state: "full" | "mini" | "none"
   today: ISODate
-  color: ReturnType<typeof habitColor>
 }
 
 /**
@@ -25,7 +23,7 @@ type Props = {
  * streak goes on) — the database settles it. One tap on the card still does
  * everything at once.
  */
-export function HabitSteps({ steps, doneIds, state, today, color }: Props) {
+export function HabitSteps({ steps, doneIds, state, today }: Props) {
   const { t } = useI18n()
   const base = state === "full" ? steps.map((s) => s.id) : state === "none" ? [] : doneIds
   const [ticked, setTicked] = useOptimistic(new Set(base), (cur: Set<string>, { id, on }: { id: string; on: boolean }) => {
@@ -49,14 +47,14 @@ export function HabitSteps({ steps, doneIds, state, today, color }: Props) {
   }
 
   return (
-    <div className="mt-3">
+    <div>
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className="inline-flex items-center gap-1.5 rounded-md text-xs text-muted-foreground transition-colors hover:text-foreground"
       >
-        <span className={cn("font-medium tabular-nums", done === steps.length && color.text)}>{t.steps.progress(done, steps.length)}</span>
+        <span className={cn("font-medium tabular-nums", done === steps.length && "text-done")}>{t.steps.progress(done, steps.length)}</span>
         <ChevronDownIcon className={cn("size-3.5 transition-transform", open && "rotate-180")} aria-hidden />
         <span className="sr-only">{open ? t.steps.hide : t.steps.show}</span>
       </button>
@@ -77,7 +75,7 @@ export function HabitSteps({ steps, doneIds, state, today, color }: Props) {
                   <span
                     className={cn(
                       "flex size-4.5 shrink-0 items-center justify-center rounded-full border transition-colors",
-                      on ? cn(color.soft, color.text, "border-transparent") : "border-muted-foreground/40"
+                      on ? "border-transparent bg-done-soft text-done" : "border-muted-foreground/40"
                     )}
                     aria-hidden
                   >

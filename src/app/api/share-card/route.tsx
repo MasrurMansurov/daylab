@@ -11,16 +11,16 @@ import { dayLevel, emojiGrid, SHARE_PERIODS, summarize, type SharePeriod, type S
 
 const SIZE = 1080
 const COLORS: Record<string, string> = {
-  emerald: "#7ebc87",
+  emerald: "#f37d65",
   sky: "#7bb3d4",
   violet: "#c09bcc",
   rose: "#e88e8b",
   amber: "#d69f58",
-  slate: "#aeaaa2",
+  slate: "#aeaba8",
 }
-const EMPTY = "#23211d"
-const FUTURE = "#1a1815"
-const LEVEL = [EMPTY, "#28422c", "#7fc489"]
+const EMPTY = "#24221f"
+const FUTURE = "#1a1816"
+const LEVEL = [EMPTY, "#4a2620", "#f37d65"]
 
 function headings(period: SharePeriod, s: ShareSummary, locale: Locale) {
   const t = getDictionary(locale).share
@@ -59,9 +59,9 @@ export async function GET(request: NextRequest) {
   }
 
   const stat = (value: string | number, label: string) => (
-    <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "28px 32px", borderRadius: 28, background: "#1a1815" }}>
-      <div style={{ fontFamily: OG_HEADING, fontSize: 64, fontWeight: 700, lineHeight: 1 }}>{String(value)}</div>
-      <div style={{ marginTop: 12, fontSize: 26, color: "#a8a49c" }}>{label}</div>
+    <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "28px 32px", borderRadius: 28, background: "#1a1816" }}>
+      <div style={{ fontFamily: OG_HEADING, fontSize: 64, fontWeight: 600, lineHeight: 1 }}>{String(value)}</div>
+      <div style={{ marginTop: 12, fontSize: 26, color: "#a7a4a1" }}>{label}</div>
     </div>
   )
 
@@ -74,23 +74,23 @@ export async function GET(request: NextRequest) {
           display: "flex",
           flexDirection: "column",
           padding: 72,
-          background: "#110f0c",
-          color: "#f2f0ec",
+          background: "#0f0e0d",
+          color: "#f2f0ee",
           fontFamily: OG_TEXT,
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={LOGO} width={60} height={60} alt="" />
-            <div style={{ fontFamily: OG_HEADING, fontSize: 38, fontWeight: 700 }}>{BRAND_SLUG}</div>
+            <img src={LOGO} width={210} height={60} alt="" />
+            <div style={{ fontFamily: OG_HEADING, fontSize: 38, fontWeight: 600 }}>{BRAND_SLUG}</div>
           </div>
-          <div style={{ fontSize: 30, color: "#a8a49c" }}>{name}</div>
+          <div style={{ fontSize: 30, color: "#a7a4a1" }}>{name}</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", marginTop: 56 }}>
-          <div style={{ fontFamily: OG_HEADING, fontSize: 72, fontWeight: 700, lineHeight: 1.05 }}>{title}</div>
-          {subtitle && <div style={{ marginTop: 14, fontSize: 32, color: "#a8a49c" }}>{subtitle}</div>}
+          <div style={{ fontFamily: OG_HEADING, fontSize: 72, fontWeight: 600, lineHeight: 1.05 }}>{title}</div>
+          {subtitle && <div style={{ marginTop: 14, fontSize: 32, color: "#a7a4a1" }}>{subtitle}</div>}
         </div>
 
         <div style={{ display: "flex", gap: 20, marginTop: 44 }}>
@@ -101,7 +101,7 @@ export async function GET(request: NextRequest) {
 
         <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center", marginTop: 36 }}>
           {s.checkins === 0 ? (
-            <div style={{ fontSize: 34, color: "#7d7a74" }}>{t.share.empty}</div>
+            <div style={{ fontSize: 34, color: "#7d7a77" }}>{t.share.empty}</div>
           ) : period === "week" ? (
             <WeekGrid habits={habits} s={s} today={today} locale={locale} />
           ) : period === "month" ? (
@@ -111,7 +111,7 @@ export async function GET(request: NextRequest) {
           )}
         </div>
 
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "#7d7a74" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "#7d7a77" }}>
           <div style={{ display: "flex" }}>
             {period === "year" && s.topHabit ? t.share.topHabit(s.topHabit.name, s.topHabit.checkins) : t.share.longestRun(s.longestRun)}
           </div>
@@ -143,15 +143,17 @@ function WeekGrid({
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ display: "flex", gap: 12, marginLeft: 280 }}>
         {days.map((d) => (
-          <div key={d} style={{ width: 72, display: "flex", justifyContent: "center", fontSize: 22, color: "#7d7a74", textTransform: "uppercase" }}>
+          <div key={d} style={{ width: 72, display: "flex", justifyContent: "center", fontSize: 22, color: "#7d7a77",  }}>
             {weekday(d)}
           </div>
         ))}
       </div>
       {rows.map((h) => (
         <div key={h.id} style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ width: 268, fontSize: 28, color: "#d3d1cd", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
-            {h.name}
+          <div style={{ width: 268, display: "flex", alignItems: "center", gap: 12, fontSize: 26, lineHeight: 1.2, color: "#d4d2cf" }}>
+            <div style={{ width: 12, height: 12, borderRadius: 6, flexShrink: 0, background: COLORS[h.color] ?? COLORS.emerald }} />
+            {/* wraps onto a second line rather than being cut */}
+            <div style={{ display: "flex" }}>{h.name}</div>
           </div>
           {days.map((d) => (
             <div
@@ -160,7 +162,8 @@ function WeekGrid({
                 width: 72,
                 height: 48,
                 borderRadius: 12,
-                background: h.done.has(d) ? (COLORS[h.color] ?? COLORS.emerald) : d > today ? FUTURE : EMPTY,
+                // check-ins are coral on every screen; the habit's own colour is the dot by its name
+                background: h.done.has(d) ? "#f37d65" : d > today ? FUTURE : EMPTY,
               }}
             />
           ))}
@@ -192,7 +195,7 @@ function MonthGrid({ s, today }: { s: ShareSummary; today: ISODate }) {
                   alignItems: "center",
                   justifyContent: "center",
                   fontSize: 20,
-                  color: "#a8a49c",
+                  color: "#a7a4a1",
                   background: outside ? "transparent" : d > today ? FUTURE : LEVEL[dayLevel(s.perDay.get(d) ?? 0, s.habits)],
                 }}
               >

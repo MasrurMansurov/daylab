@@ -73,7 +73,7 @@ test("join with a new daily habit, appear on the board as 'You', see it on Today
   } finally {
     // leaving keeps the habit: delete it, so the next tests start with an empty Today (they pick templates)
     await page.goto("/en/dashboard")
-    const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: "E2E January habit" }) })
+    const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: "E2E January habit" }) })
     await card.getByRole("button", { name: "Habit actions" }).click()
     await page.getByRole("menuitem", { name: "Delete" }).click()
     await page.getByRole("button", { name: "Delete", exact: true }).click()

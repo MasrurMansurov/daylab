@@ -1,4 +1,4 @@
-import { ArchiveIcon, ChevronRightIcon, ExternalLinkIcon, SettingsIcon, SparklesIcon, type LucideIcon } from "lucide-react"
+import { ArchiveIcon, ChevronRightIcon, ExternalLinkIcon, FlagIcon, SettingsIcon, SparklesIcon, UsersIcon, type LucideIcon } from "lucide-react"
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
@@ -6,7 +6,10 @@ import { Link } from "@/components/link"
 import { SignOutButton } from "@/components/sign-out-button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getT } from "@/i18n/server"
-import { getArchivedCount, getToday, requireUser } from "@/lib/data"
+import { Achievements } from "@/components/achievements"
+import { evaluateAchievements } from "@/lib/achievements"
+import { getArchivedCount, getChallenges, getDashboardStats, getOpenChallengeLine, getPacts, getToday, requireUser } from "@/lib/data"
+import { isAnnounced, OPEN_CHALLENGE } from "@/lib/open-challenge"
 import { initials } from "@/lib/initials"
 import { REPO_URL } from "@/lib/seo"
 import { createClient } from "@/lib/supabase/server"
@@ -66,14 +69,21 @@ function Row({ href, icon: Icon, label, hint, external }: { href: string; icon?:
 async function Hub() {
   const user = await requireUser()
   const supabase = await createClient()
-  const [{ t }, { today }, archived, { data: profile }, { count: highFives }, { count: spareRepairs }] = await Promise.all([
+  const [{ t, locale }, { today }, archived, { data: profile }, { count: highFives }, { count: spareRepairs }, pacts, challenges, openLine, stats] = await Promise.all([
     getT(),
     getToday(),
     getArchivedCount(user.id),
     supabase.from("profiles").select("username, display_name, is_public, avatar_url").eq("id", user.id).single(),
     supabase.from("cheers").select("id", { count: "exact", head: true }).eq("to_id", user.id).eq("kind", "high_five"),
     supabase.from("streak_gifts").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("used_at", null),
+    // moved here from Today: shared streaks, challenges and January's open challenge
+    getPacts(),
+    getChallenges(),
+    getOpenChallengeLine(OPEN_CHALLENGE),
+    getDashboardStats(),
   ])
+  const c = t.openChallenge
+  const openText = openLine && isAnnounced(openLine, today) ? (!openLine.joined ? c.dashJoin : openLine.phase === "upcoming" ? c.dashIn(openLine.daysTo) : c.dashActive(openLine.days)) : null
   const name = profile?.display_name || profile?.username || ""
 
   return (
@@ -113,6 +123,27 @@ async function Hub() {
         <Row href="/settings" icon={SettingsIcon} label={t.nav.settings} hint={t.me.settingsHint} />
         {isWrappedSeason(today) && <Row href="/wrapped" icon={SparklesIcon} label={t.me.yearInReview} />}
       </ul>
+
+      {!user.isGuest && (
+        <section aria-labelledby="me-together" className="grid gap-2">
+          <h2 id="me-together" className="px-1 text-sm text-muted-foreground">
+            {t.me.together}
+          </h2>
+          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+            <Row href="/friends" icon={UsersIcon} label={t.nav.friends} hint={t.me.togetherHint(pacts.length, challenges.length)} />
+            {openText && <Row href={`/c/${OPEN_CHALLENGE}`} icon={FlagIcon} label={c.title} hint={openText} />}
+          </ul>
+        </section>
+      )}
+
+      {stats && (
+        <section aria-labelledby="me-achievements" className="grid gap-2">
+          <h2 id="me-achievements" className="px-1 text-sm text-muted-foreground">
+            {t.achievements.title}
+          </h2>
+          <Achievements achievements={evaluateAchievements(stats)} locale={locale} />
+        </section>
+      )}
 
       <section aria-labelledby="me-tools" className="grid gap-2">
         <h2 id="me-tools" className="px-1 text-sm text-muted-foreground">

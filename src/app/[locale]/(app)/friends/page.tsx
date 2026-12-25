@@ -4,7 +4,6 @@ import { Suspense } from "react"
 
 import { ChallengesCard } from "@/components/challenges/challenges-card"
 import { FollowButton } from "@/components/follow-button"
-import { FriendsTabs } from "@/components/friends-tabs"
 import { HighFiveButton } from "@/components/high-five-button"
 import { IconTile } from "@/components/icon-tile"
 import { PersonMenu } from "@/components/person-menu"
@@ -33,7 +32,6 @@ export default async function FriendsPage({ searchParams }: { searchParams: Prom
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <Suspense fallback={<div className="h-9" />}>
-        <FriendsTabs />
       </Suspense>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>

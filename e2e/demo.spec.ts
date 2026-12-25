@@ -27,7 +27,7 @@ test("demo: try without signing up, then save it as an account", async ({ browse
 
     // checking in works like for anyone
     // the sample history gives a running streak up to yesterday (a freeze covers its one miss)
-    const reading = page.locator("[data-slot=card]", { has: page.getByRole("link", { name: "Read 10 pages" }) })
+    const reading = page.locator("[data-habit-row]", { has: page.getByRole("link", { name: "Read 10 pages" }) })
     const streak = async () => Number((await reading.getByText(/^\d+ days$/).first().textContent())?.match(/\d+/)?.[0])
     const before = await streak()
     expect(before).toBeGreaterThan(14)

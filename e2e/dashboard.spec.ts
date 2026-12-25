@@ -85,17 +85,17 @@ test("create, edit and delete a habit", async ({ page }) => {
   await page.getByRole("radio", { name: "violet" }).click()
   await page.getByRole("button", { name: "Create habit" }).click()
   await expect(page.locator("section h3", { hasText: name })).toBeVisible()
-  const created = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: name }) })
+  const created = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: name }) })
   await expect(created.getByText("0/3 this week")).toBeVisible()
 
-  const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: name }) })
+  const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: name }) })
   await card.getByRole("button", { name: "Habit actions" }).click()
   await page.getByRole("menuitem", { name: "Edit" }).click()
   await page.getByLabel("Name").fill(`${name} (edited)`)
   await page.getByRole("button", { name: "Save" }).click()
   await expect(page.locator("section h3", { hasText: `${name} (edited)` })).toBeVisible()
 
-  const edited = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: `${name} (edited)` }) })
+  const edited = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: `${name} (edited)` }) })
   await edited.getByRole("button", { name: "Habit actions" }).click()
   await page.getByRole("menuitem", { name: "Delete" }).click()
   await page.getByRole("button", { name: "Delete", exact: true }).click()
@@ -114,7 +114,7 @@ test("settings show the profile and sign out works", async ({ page }) => {
 
 test("archive, undo, archive again and restore from the archive page", async ({ page }) => {
   const name = `E2E archive ${Date.now()}`
-  const cardOf = (n: string) => page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: n }) })
+  const cardOf = (n: string) => page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: n }) })
 
   await page.getByRole("button", { name: "New habit" }).click()
   await page.getByLabel("Name").fill(name)
@@ -212,7 +212,7 @@ test("add a note to today's check-in and see it on the habit page", async ({ pag
   const wasDone = (await doneButton.getAttribute("aria-pressed")) === "true"
   if (!wasDone) await clickAction(page, doneButton)
 
-  const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: "No sugar" }) })
+  const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: "No sugar" }) })
   const note = `E2E note ${Date.now()}`
   await card.getByRole("button", { name: /^(Add a note|Edit note)$/ }).click()
   const dialog = page.getByRole("dialog")

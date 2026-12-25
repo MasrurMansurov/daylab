@@ -1,4 +1,3 @@
-import { DayCharacter } from "@/components/day-character"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Suspense, type CSSProperties } from "react"
@@ -217,7 +216,6 @@ function MySeason({ protocol, c, p, view, me, t, locale }: { protocol: AnyProtoc
   return (
     <div className="grid gap-4">
       <div className="flex items-start gap-3">
-      <DayCharacter pose="lab" size={40} className="mt-0.5" />
       <div className="grid gap-1">
         <p className="font-medium">
           {today < p.start ? l.joined : tonight ? `${l.night(tonight.night, tonight.total)} · ${c.tonight[tonight.condition]}` : l.seasonOver}
@@ -322,8 +320,6 @@ function Result({ protocol, c, p, me, data, t, locale }: { protocol: AnyProtocol
     <section aria-labelledby="result" className="grid gap-2 border-t pt-4">
       <RevealSeen slug={p.slug} />
       <h2 id="result" className="flex items-center gap-2 font-medium">
-        {/* the same pose whatever the outcome */}
-        <DayCharacter pose="lab" size={28} />
         {l.resultTitle}
       </h2>
       {r.level === "notEnough" ? (

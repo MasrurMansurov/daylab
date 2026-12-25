@@ -5,9 +5,9 @@ import { BRAND_COLORS, BRAND_NAME } from "@/lib/brand"
 /** Makes Daylab installable ("Add to Home Screen") and open full-screen like an app. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${BRAND_NAME} — habits, honestly`,
+    name: `${BRAND_NAME} — habits, tested honestly`,
     short_name: BRAND_NAME,
-    description: "A calm habit tracker that forgives a missed day, and small honest experiments on yourself.",
+    description: "The free habit tracker that runs fair experiments with you to show whether a habit actually works for you.",
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",

@@ -17,7 +17,7 @@ test("a habit with steps: partial = mini, all = done, one tap does everything", 
   test.setTimeout(90_000)
   await signIn(page)
   const name = `E2E steps ${Date.now()}`
-  const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: name }) })
+  const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: name }) })
   const step = (title: string) => card.getByRole("checkbox", { name: new RegExp(`^${title}:`) })
 
   await page.getByRole("button", { name: "New habit" }).click()

@@ -9,7 +9,7 @@ test("mini version keeps the streak and can be upgraded to full", async ({ page 
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
   await addHabit(page, "Read 10 pages", { mini: "1 page" })
-  const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: "Read 10 pages" }) })
+  const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: "Read 10 pages" }) })
   await expect(card).toBeVisible()
 
   try {

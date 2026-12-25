@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next"
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
 
 /** Private app pages (all noindex anyway) — keeps crawlers from spending time on login redirects. */
-const APP = ["/dashboard", "/settings", "/me", "/wrapped"]
+const APP = ["/dashboard", "/experiments", "/settings", "/me", "/wrapped"]
 
 export default function robots(): MetadataRoute.Robots {
   return {

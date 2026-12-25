@@ -14,7 +14,7 @@ test("a habit with an if-then plan shows when to do it", async ({ page }) => {
   await expect(page.getByLabel(/When\? \(if-then plan\)/)).toHaveValue("After brushing my teeth")
   await page.getByRole("button", { name: "Create habit" }).click()
 
-  const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: name }) })
+  const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: name }) })
   await expect(card.getByText("When: after brushing my teeth")).toBeVisible()
 
   // clean up

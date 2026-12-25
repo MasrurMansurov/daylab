@@ -87,7 +87,7 @@ test.describe("on a 320px phone", () => {
   test("a long habit name doesn't widen Today or the archive", async ({ page }) => {
     test.setTimeout(90_000)
     const name = `Оченьдлинноеназваниепривычкибезпробелов${Date.now()}`.slice(0, 60)
-    const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: name }) })
+    const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: name }) })
     await page.goto("/login")
     await page.getByLabel("Email").fill("demo@daylab.dev")
     await page.getByLabel("Password").fill("daylab-demo")

@@ -61,5 +61,5 @@ export async function addHabit(page: Page, name: string, { mini }: { mini?: stri
   if (mini) await dialog.getByLabel(/^Mini version/).fill(mini)
   await dialog.getByRole("button", { name: "Create habit" }).click()
   await expect(dialog).toHaveCount(0)
-  await expect(page.locator("[data-slot=card] h3", { hasText: name }).first()).toBeVisible()
+  await expect(page.locator("[data-habit-row] h3", { hasText: name }).first()).toBeVisible()
 }

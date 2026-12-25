@@ -5,16 +5,16 @@ import { Suspense, type CSSProperties } from "react"
 import { GuestSaveHere } from "@/components/guest-save-here"
 import { JoinExperimentButton } from "@/components/lab/lab-client"
 import { NightCell } from "@/components/lab/night-cell"
+import { ResultDots } from "@/components/lab/result-dots"
 import { Link } from "@/components/link"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatDay, intlLocale, type Locale } from "@/i18n"
 import { getT } from "@/i18n/server"
 import { getMyExperiments, type MyExperiment } from "@/lib/data"
 import { addDays, diffDays, type ISODate } from "@/lib/dates"
-import { analyze, anyProtocol, assignment, conditionOn, pairs, PHONE_NIGHT, revealOpen, ROLLING_PROTOCOLS, VERDICT_PER_ARM, type AnyProtocol, type LabResult, type Pair } from "@/lib/lab"
+import { analyze, anyProtocol, assignment, conditionOn, pairs, PHONE_NIGHT, revealOpen, ROLLING_PROTOCOLS, VERDICT_PER_ARM, type AnyProtocol, type LabResult } from "@/lib/lab"
 import { labCopy } from "@/lib/lab-copy"
 import { typo } from "@/lib/typography"
-import { cn } from "@/lib/utils"
 
 type T = Awaited<ReturnType<typeof getT>>
 
@@ -60,12 +60,14 @@ async function Body({ t, locale }: { t: T["t"]; locale: Locale }) {
           <h2 id="next" className="text-sm font-medium text-muted-foreground">
             {e.next}
           </h2>
-          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
-            <li className="grid gap-0.5 px-4 py-3.5">
-              <span className="font-medium">{e.february}</span>
-              <span className="text-sm text-muted-foreground">{e.februaryText}</span>
-            </li>
-          </ul>
+          {today <= FEBRUARY_LINE_UNTIL && (
+            <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+              <li className="grid gap-0.5 px-4 py-3.5">
+                <span className="font-medium">{e.february}</span>
+                <span className="text-sm text-muted-foreground">{e.februaryText}</span>
+              </li>
+            </ul>
+          )}
           <div className="grid gap-1 pt-2">
             <h3 className="font-medium">{e.anyDay}</h3>
             <p className="text-sm text-muted-foreground">{e.anyDayText}</p>
@@ -126,10 +128,12 @@ async function Body({ t, locale }: { t: T["t"]; locale: Locale }) {
               <Row href={`/lab/${PHONE_NIGHT.slug}`} title={e.pilotInvite} meta={e.pilotInviteText} />
             </li>
           )}
-          <li className="grid gap-0.5 px-4 py-3.5">
-            <span className="font-medium">{e.february}</span>
-            <span className="text-sm text-muted-foreground">{e.februaryText}</span>
-          </li>
+          {today <= FEBRUARY_LINE_UNTIL && (
+            <li className="grid gap-0.5 px-4 py-3.5">
+              <span className="font-medium">{e.february}</span>
+              <span className="text-sm text-muted-foreground">{e.februaryText}</span>
+            </li>
+          )}
         </ul>
         <div className="grid gap-1 pt-2">
           <h3 className="font-medium">{e.anyDay}</h3>
@@ -200,6 +204,9 @@ function Row({ href, title, meta }: { href: string; title: string; meta: string 
     </Link>
   )
 }
+
+/** "February: the topic comes from January" — said until the announcement, then gone. */
+const FEBRUARY_LINE_UNTIL = "2027-02-07"
 
 /** About how many rated nights a clear answer needs: VERDICT_PER_ARM of each kind (src/lib/lab.ts). */
 const ANSWER_NIGHTS = 2 * VERDICT_PER_ARM
@@ -328,7 +335,7 @@ function ResultCard({ x, t, locale }: { x: MyExperiment; t: T["t"]; locale: Loca
         )}
         {r.level === "notEnough" && <p className="text-pretty">{typo(locale, c.result.notEnough(r.nA, r.nB))}</p>}
       </div>
-      {data.length > 0 && <Dots data={data} labelA={upperFirst(l.legendA)} labelB={upperFirst(c.legendB)} axis={e.axisLabel} note={e.exampleNote} />}
+      {data.length > 0 && <ResultDots data={data} labelA={upperFirst(l.legendA)} labelB={upperFirst(c.legendB)} axis={e.axisLabel} note={e.exampleNote} />}
       {x.me.decision && <p className="border-t pt-4 text-sm">{l.decided[x.me.decision]}</p>}
       <Link href={`/lab/${x.slug}`} className="group flex items-center gap-1 justify-self-start text-sm text-muted-foreground hover:text-foreground">
         {e.pageLink}
@@ -356,79 +363,6 @@ function PastRow({ x, t, locale }: { x: MyExperiment; t: T["t"]; locale: Locale 
     <li>
       <Row href={`/lab/${x.slug}`} title={c.short} meta={`${dates} · ${verdict(r, t, (v) => signedFormat.format(v).replace("-", "−"))}`} />
     </li>
-  )
-}
-
-/**
- * Every rated morning as a dot, on one 1–5 scale: "as usual" nights in grey, nights with
- * the change in coral (the kind of night, never "better" or "worse"); a bar marks each mean.
- * Plain HTML, not a scaled SVG, so the labels stay readable at any width.
- */
-function Dots({ data, labelA, labelB, axis, note }: { data: Pair[]; labelA: string; labelB: string; axis: string; note: string }) {
-  const at = (v: number) => `${((v - 1) / 4) * 100}%`
-  const rows = [
-    { cond: "A" as const, label: labelA, dot: "bg-muted-foreground" },
-    { cond: "B" as const, label: labelB, dot: "bg-change" },
-  ]
-  const scale = (children: React.ReactNode, className?: string) => (
-    // the 1–5 track, inset so the dots at 1 and 5 stay inside
-    <div className={cn("relative mx-4", className)}>{children}</div>
-  )
-  return (
-    <figure className="grid gap-2">
-      <div className="grid grid-cols-1 items-center gap-x-4 sm:grid-cols-[auto_minmax(0,1fr)]">
-        {rows.map((row) => {
-          const values = data.filter((d) => d.condition === row.cond).map((d) => d.value)
-          const count = new Map<number, number>()
-          for (const v of values) count.set(v, (count.get(v) ?? 0) + 1)
-          const seen = new Map<number, number>()
-          const mean = values.reduce((sum, v) => sum + v, 0) / Math.max(1, values.length)
-          return (
-            <div key={row.cond} className="contents">
-              <span className="text-sm max-sm:pt-2">{row.label}</span>
-              {scale(
-                <>
-                  {[1, 2, 3, 4, 5].map((v) => (
-                    <span key={v} aria-hidden className="absolute inset-y-0 w-px bg-border" style={{ left: at(v) }} />
-                  ))}
-                  {values.map((v, i) => {
-                    const k = seen.get(v) ?? 0
-                    seen.set(v, k + 1)
-                    // up to five side by side, centred on the value; more go to the next line
-                    const inRow = Math.min(5, (count.get(v) ?? 1) - Math.floor(k / 5) * 5)
-                    const dx = ((k % 5) - (inRow - 1) / 2) * 8
-                    const lines = Math.ceil((count.get(v) ?? 1) / 5)
-                    const dy = (Math.floor(k / 5) - (lines - 1) / 2) * 9
-                    return (
-                      <span
-                        key={i}
-                        aria-hidden
-                        className={cn("absolute size-[7px] -translate-1/2 rounded-full opacity-80", row.dot)}
-                        style={{ left: `calc(${at(v)} + ${dx}px)`, top: `calc(50% + ${dy}px)` }}
-                      />
-                    )
-                  })}
-                  {values.length > 0 && <span aria-hidden className="absolute inset-y-2 w-[2.5px] -translate-x-1/2 rounded-full bg-foreground" style={{ left: at(mean) }} />}
-                </>,
-                "h-14"
-              )}
-            </div>
-          )
-        })}
-        <span className="max-sm:hidden" />
-        {scale(
-          [1, 2, 3, 4, 5].map((v) => (
-            <span key={v} className="absolute -translate-x-1/2 text-xs text-muted-foreground tabular-nums" style={{ left: at(v) }}>
-              {v}
-            </span>
-          )),
-          "h-5"
-        )}
-      </div>
-      <figcaption className="text-xs text-muted-foreground">
-        {note} · {axis}
-      </figcaption>
-    </figure>
   )
 }
 

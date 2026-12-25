@@ -10,10 +10,8 @@ import { SiteHeader } from "@/components/site-header"
 import { Button } from "@/components/ui/button"
 import { GUIDE_SLUGS, GUIDES, slugToKey } from "@/content/habit-guides"
 import { getT } from "@/i18n/server"
-import { habitColor } from "@/lib/habit-colors"
 import { indexableMetadata, SITE_URL } from "@/lib/seo"
 import { HABIT_TEMPLATES } from "@/lib/templates"
-import { cn } from "@/lib/utils"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -38,7 +36,6 @@ export default async function GuidePage({ params }: Props) {
   const { locale, t } = await getT()
   const g = GUIDES[key][locale]
   const tpl = HABIT_TEMPLATES.find((x) => x.key === key)!
-  const color = habitColor(tpl.color)
   const Icon = tpl.icon
   const others = HABIT_TEMPLATES.filter((x) => x.key !== key)
 
@@ -69,8 +66,8 @@ export default async function GuidePage({ params }: Props) {
               </span>
             </nav>
             <h1 className="flex items-center gap-3 text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
-              <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl", color.soft)}>
-                <Icon className={cn("size-5", color.text)} aria-hidden />
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted">
+                <Icon className="size-5 text-muted-foreground" aria-hidden />
               </span>
               {g.title}
             </h1>
@@ -86,7 +83,7 @@ export default async function GuidePage({ params }: Props) {
             <ul className="grid gap-2">
               {g.cues.map((cue) => (
                 <li key={cue} className="flex gap-2.5 rounded-lg border px-4 py-3 text-sm">
-                  <CheckIcon className={cn("mt-0.5 size-4 shrink-0", color.text)} aria-hidden /> {cue}
+                  <CheckIcon className="mt-0.5 size-4 shrink-0 text-done" aria-hidden /> {cue}
                 </li>
               ))}
             </ul>
@@ -103,7 +100,7 @@ export default async function GuidePage({ params }: Props) {
             <ol className="grid gap-2">
               {g.steps.map((step, i) => (
                 <li key={step} className="flex items-center gap-3 text-sm">
-                  <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-medium", color.soft, color.text)}>
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium tabular-nums">
                     {i + 1}
                   </span>
                   {step}

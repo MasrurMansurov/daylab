@@ -20,7 +20,7 @@ test("log today's mood and energy in one tap each", async ({ page }) => {
     await expect(page.getByRole("radio", { name: "Mood: Good" })).toHaveAttribute("aria-checked", "true")
     await expect(page.getByRole("radio", { name: "Energy: Tired" })).toHaveAttribute("aria-checked", "true")
   } finally {
-    const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: "Write a journal" }) })
+    const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: "Write a journal" }) })
     await card.getByRole("button", { name: "Habit actions" }).click()
     await page.getByRole("menuitem", { name: "Delete" }).click()
     await page.getByRole("button", { name: "Delete", exact: true }).click()

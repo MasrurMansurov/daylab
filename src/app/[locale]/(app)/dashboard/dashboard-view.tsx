@@ -409,14 +409,12 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, toda
           <p className="text-sm text-muted-foreground">
             {formatDay(locale, today, { weekday: "long", month: "long", day: "numeric" })}
           </p>
-          {habits.length > 0 && (
-            <div className="flex gap-2">
-              {/* checking in is the job of this screen: adding a habit is a quiet button */}
-              <Button variant="outline" data-early-tap="new-habit" onClick={() => setCreateOpen(true)} aria-label={t.dashboard.newHabit}>
-                <PlusIcon aria-hidden /> <span className="max-md:sr-only">{t.dashboard.newHabit}</span>
-              </Button>
-            </div>
-          )}
+          <div className="flex gap-2">
+            {/* checking in is the job of this screen: adding a habit is a quiet button */}
+            <Button variant="outline" data-early-tap="new-habit" onClick={() => setCreateOpen(true)} aria-label={t.dashboard.newHabit}>
+              <PlusIcon aria-hidden /> <span className="max-md:sr-only">{t.dashboard.newHabit}</span>
+            </Button>
+          </div>
         </div>
         <h1 className="flex items-center gap-2.5 text-[28px] leading-tight font-semibold tracking-tight text-balance tabular-nums md:text-[32px]">
           {habits.length === 0 ? (

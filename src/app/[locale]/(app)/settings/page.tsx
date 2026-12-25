@@ -1,4 +1,4 @@
-import { CharacterCard } from "./character-card"
+import { ThemeCard } from "./theme-card"
 import type { Metadata } from "next"
 
 import { Suspense } from "react"
@@ -107,7 +107,7 @@ async function Settings() {
             rewards={look.rewards}
             habits={look.habits.map((h) => ({ ...h, streak: t.habit.streak(h.streak.current, h.streak.unit) }))}
           />
-          <CharacterCard />
+          <ThemeCard />
         </section>
 
         <section id="notifications" className="grid scroll-mt-24 gap-4">

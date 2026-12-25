@@ -297,17 +297,18 @@ export async function getHabitDetail(id: string) {
   const since = addDays(today, -370)
 
   // one wave: every query is scoped to the user, so nothing leaks if the habit isn't theirs
-  const [{ data: row }, logs, { data: notes }, { repairs, pauses }, { data: strengthRows }, { data: moodRows }] = await Promise.all([
+  const [{ data: row }, logs, { data: notes }, { repairs, pauses }, { data: strengthRows }, { data: moodRows }, { count: spareRepairs }, { data: stepLogRows }] = await Promise.all([
     supabase
       .from("habits")
-      .select("id, name, description, color, position, target_per_week, created_at, mini_label, cue, graduated_at, is_private, archived_at, habit_reminders(remind_at)")
+      .select("id, name, description, color, position, target_per_week, created_at, mini_label, cue, graduated_at, is_private, archived_at, habit_reminders(remind_at), habit_steps(id, title, position)")
       .eq("id", id)
       .eq("user_id", user.id)
+      .order("position", { referencedTable: "habit_steps" })
       .maybeSingle(),
     fetchAllLogs((from, to) =>
       supabase
         .from("habit_logs")
-        .select("habit_id, log_date")
+        .select("habit_id, log_date, is_mini")
         .eq("habit_id", id)
         .eq("user_id", user.id)
         .gte("log_date", since)
@@ -325,10 +326,13 @@ export async function getHabitDetail(id: string) {
       .limit(12),
     // ratings for the "how you felt" comparison (12 weeks + the next-day pairs)
     supabase.from("daily_moods").select("day, mood, energy").eq("user_id", user.id).gte("day", addDays(today, -86)),
+    // what moved here from Today's card: spare repairs (from invites) and today's ticked steps
+    supabase.from("streak_gifts").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("used_at", null),
+    supabase.from("habit_step_logs").select("step_id").eq("user_id", user.id).eq("habit_id", id).eq("log_date", today),
   ])
   if (!row) return null
-  const { habit_reminders, ...rest } = row
-  const habit = { ...rest, remind_at: habit_reminders?.remind_at.slice(0, 5) ?? null }
+  const { habit_reminders, habit_steps, ...rest } = row
+  const habit = { ...rest, remind_at: habit_reminders?.remind_at.slice(0, 5) ?? null, steps: habit_steps.map(({ id, title }) => ({ id, title })) }
 
   return {
     habit,
@@ -339,6 +343,8 @@ export async function getHabitDetail(id: string) {
     pauses,
     notes: Object.fromEntries((notes ?? []).map((n) => [n.log_date, n.note])),
     feelings: new Map((moodRows ?? []).map((m) => [m.day as ISODate, { mood: m.mood, energy: m.energy }])),
+    spareRepairs: spareRepairs ?? 0,
+    stepsDone: (stepLogRows ?? []).map((r) => r.step_id as string),
   }
 }
 
@@ -924,6 +930,12 @@ export const getLab = cache(async (slug: string): Promise<LabView | null> => {
     },
   }
 })
+
+/** My achievement stats (Profile shows the badges now, not Progress). */
+export async function getDashboardStats() {
+  const user = await requireUser()
+  return achievementStats(await createClient(), user.id)
+}
 
 /** One of my experiments for the Experiments section: the protocol, my run of it and where it stands. */
 export type MyExperiment = { slug: string; me: LabMe; holdsUntil: ISODate }

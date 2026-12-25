@@ -104,7 +104,7 @@ test("two friends start a pact, see each other's check-ins, then end it", async 
     }
     await expect(card).toHaveCount(0, { timeout: 15_000 })
 
-    const habit = tester.locator("[data-slot=card]", { has: tester.locator("h3", { hasText: "Drink 8 glasses of water" }) })
+    const habit = tester.locator("[data-habit-row]", { has: tester.locator("h3", { hasText: "Drink 8 glasses of water" }) })
     await habit.getByRole("button", { name: "Habit actions" }).click()
     await tester.getByRole("menuitem", { name: "Delete" }).click()
     await tester.getByRole("button", { name: "Delete", exact: true }).click()

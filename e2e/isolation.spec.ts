@@ -35,7 +35,7 @@ test("a new user starts from a tiny habit: one tap, one optional step", async ({
   await signIn(page, TESTER)
   await page.getByRole("button", { name: "Drink a glass of water" }).click()
   await page.getByRole("button", { name: "Skip" }).click()
-  const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: "Drink a glass of water" }) })
+  const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: "Drink a glass of water" }) })
   await expect(card).toBeVisible()
 
   // clean up so the tester account stays empty

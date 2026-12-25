@@ -33,7 +33,7 @@ function List({ id, title, items, locale, muted }: { id: string; title: string; 
 export function Rules({ locale }: { locale: Locale }) {
   const r = getDictionary(locale).landing.rules
   return (
-    <div className="mx-auto grid max-w-5xl gap-10 px-4 py-20">
+    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 md:px-8">
       <div className="grid max-w-2xl gap-2">
         <h2 id="rules-title" className="text-xl font-semibold tracking-[-0.02em] text-balance sm:text-2xl">
           {typo(locale, r.title)}
