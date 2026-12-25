@@ -16,7 +16,7 @@ type Feeling = { mood: number | null; energy: number | null }
  * participant it sits next to the experiment on Today (`bare`: no card of its own,
  * the two scales stacked): that rating is last night's result.
  */
-export function FeelingCard({ today, bare = false }: { today: Feeling; bare?: boolean }) {
+export function FeelingCard({ today, bare = false, hint = true }: { today: Feeling; bare?: boolean; hint?: boolean }) {
   const { t } = useI18n()
   const [value, setValue] = useOptimistic(today)
   const [, start] = useTransition()
@@ -68,7 +68,7 @@ export function FeelingCard({ today, bare = false }: { today: Feeling; bare?: bo
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h2 className="text-sm font-medium">{t.feeling.title}</h2>
-        {!value.mood && !value.energy && <span className="text-xs text-muted-foreground">{t.feeling.hint}</span>}
+        {hint && !value.mood && !value.energy && <span className="text-xs text-muted-foreground">{t.feeling.hint}</span>}
       </div>
       <div className={cn("grid gap-4", !bare && "sm:grid-cols-2")}>
         {row("mood", t.feeling.mood, t.feeling.moodScale, SmileIcon)}
@@ -76,6 +76,6 @@ export function FeelingCard({ today, bare = false }: { today: Feeling; bare?: bo
       </div>
     </>
   )
-  if (bare) return <div className="grid content-start gap-3 p-4 md:p-5">{body}</div>
+  if (bare) return <div className="grid content-start gap-3 px-4 pt-3.5 pb-4 md:p-5">{body}</div>
   return <Card className="gap-3 p-4">{body}</Card>
 }

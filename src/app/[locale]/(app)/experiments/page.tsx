@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { Suspense, type CSSProperties } from "react"
 
 import { GuestSaveHere } from "@/components/guest-save-here"
+import { JoinExperimentButton } from "@/components/lab/lab-client"
 import { NightCell } from "@/components/lab/night-cell"
 import { Link } from "@/components/link"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -10,7 +11,7 @@ import { formatDay, intlLocale, type Locale } from "@/i18n"
 import { getT } from "@/i18n/server"
 import { getMyExperiments, type MyExperiment } from "@/lib/data"
 import { addDays, diffDays, type ISODate } from "@/lib/dates"
-import { analyze, anyProtocol, assignment, conditionOn, pairs, PHONE_NIGHT, revealOpen, ROLLING_PROTOCOLS, VERDICT_PER_ARM, type LabResult, type Pair } from "@/lib/lab"
+import { analyze, anyProtocol, assignment, conditionOn, pairs, PHONE_NIGHT, revealOpen, ROLLING_PROTOCOLS, VERDICT_PER_ARM, type AnyProtocol, type LabResult, type Pair } from "@/lib/lab"
 import { labCopy } from "@/lib/lab-copy"
 import { typo } from "@/lib/typography"
 import { cn } from "@/lib/utils"
@@ -48,22 +49,51 @@ async function Body({ t, locale }: { t: T["t"]; locale: Locale }) {
   const { today, isGuest, current, past } = await getMyExperiments()
   const pilotOpen = today <= PHONE_NIGHT.joinUntil && !current && !past.some((x) => x.slug === PHONE_NIGHT.slug)
   const [latest, ...older] = past
+  // no experiment yet: the choice comes first — the one taking people now, with one button
+  if (!current && !latest) {
+    const featured = pilotOpen ? PHONE_NIGHT : ROLLING_PROTOCOLS[0]
+    const others = ROLLING_PROTOCOLS.filter((p) => p.slug !== featured.slug)
+    return (
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
+        <Featured protocol={featured} isGuest={isGuest} t={t} locale={locale} />
+        <section aria-labelledby="next" className="grid gap-3">
+          <h2 id="next" className="text-sm font-medium text-muted-foreground">
+            {e.next}
+          </h2>
+          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+            <li className="grid gap-0.5 px-4 py-3.5">
+              <span className="font-medium">{e.february}</span>
+              <span className="text-sm text-muted-foreground">{e.februaryText}</span>
+            </li>
+          </ul>
+          <div className="grid gap-1 pt-2">
+            <h3 className="font-medium">{e.anyDay}</h3>
+            <p className="text-sm text-muted-foreground">{e.anyDayText}</p>
+          </div>
+          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+            {others.map((p) => (
+              <li key={p.slug}>
+                <Row href={`/lab/${p.slug}`} title={labCopy(t, p).title} meta={`${e.nights(p.seasonDays)} · ${t.lab.outcomeName[p.outcome]}`} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    )
+  }
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
       <div className="grid gap-8">
-        <section aria-labelledby="now" className="grid gap-3">
-          <h2 id="now" className="text-sm font-medium text-muted-foreground">
-            {e.now}
-          </h2>
-          {current ? (
+        {current ? (
+          <section aria-labelledby="now" className="grid gap-3">
+            <h2 id="now" className="text-sm font-medium text-muted-foreground">
+              {e.now}
+            </h2>
             <Current x={current} today={today} t={t} locale={locale} />
-          ) : (
-            <div className="grid gap-3 rounded-xl border bg-card p-5">
-              <p className="text-pretty">{typo(locale, e.noneNow)}</p>
-              {isGuest && <GuestSaveHere text={typo(locale, t.lab.guest)} back={`/${locale}/lab/${PHONE_NIGHT.slug}`} />}
-            </div>
-          )}
-        </section>
+          </section>
+        ) : (
+          <Featured protocol={pilotOpen ? PHONE_NIGHT : ROLLING_PROTOCOLS.find((p) => !past.some((x) => x.slug === p.slug)) ?? ROLLING_PROTOCOLS[0]} isGuest={isGuest} t={t} locale={locale} />
+        )}
 
         <section aria-labelledby="results" className="grid gap-3">
           <h2 id="results" className="text-sm font-medium text-muted-foreground">
@@ -124,6 +154,43 @@ async function Body({ t, locale }: { t: T["t"]; locale: Locale }) {
   )
 }
 
+/** The experiment to start now: what it asks, its two kinds of nights and one Join button (or saving a guest's progress). */
+function Featured({ protocol, isGuest, t, locale }: { protocol: AnyProtocol; isGuest: boolean; t: T["t"]; locale: Locale }) {
+  const c = labCopy(t, protocol)
+  const e = t.experiments
+  return (
+    <section aria-labelledby="pick" className="grid gap-5 rounded-xl border bg-card p-5 md:p-6">
+          <div className="grid gap-1.5">
+            <p className="text-sm text-muted-foreground tabular-nums">{c.dates}</p>
+            <h2 id="pick" className="text-xl leading-snug font-semibold tracking-tight text-pretty">
+              {c.title}
+            </h2>
+          </div>
+          <p className="max-w-prose text-pretty">{typo(locale, c.lead)}</p>
+          <div className="flex items-center gap-3 text-sm">
+            <NightCell condition="A" className="size-4" /> {t.lab.nightA}
+            <NightCell condition="B" className="ml-2 size-4" /> {c.nightB}
+          </div>
+          <div className="grid gap-3 border-t pt-5">
+            {isGuest ? (
+              <GuestSaveHere text={typo(locale, t.lab.guest)} back={`/${locale}/lab/${protocol.slug}`} />
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground">{typo(locale, t.lab.consent)}</p>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                  <JoinExperimentButton slug={protocol.slug} />
+                  <Link href={`/lab/${protocol.slug}`} className="group flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+                    {e.howItWorks}
+                    <ChevronRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                  </Link>
+                </div>
+              </>
+            )}
+          </div>
+        </section>
+  )
+}
+
 function Row({ href, title, meta }: { href: string; title: string; meta: string }) {
   return (
     <Link href={href} className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-3.5 transition-colors hover:bg-muted/50">
@@ -166,7 +233,7 @@ function Current({ x, today, t, locale }: { x: MyExperiment; today: ISODate; t: 
         tonight && (
           <p className="flex items-center gap-2.5 font-medium">
             <NightCell condition={tonight.condition} className="size-4" />
-            <span className="text-muted-foreground tabular-nums">{l.night(tonight.night, tonight.total)} ·</span> {c.tonight[tonight.condition]}
+            <span className="whitespace-nowrap text-muted-foreground tabular-nums">{l.night(tonight.night, tonight.total)} ·</span> {c.tonight[tonight.condition]}
           </p>
         )
       )}

@@ -233,6 +233,7 @@ export const ru: Dictionary = {
     confirmEmail: "Проверьте почту, чтобы подтвердить email.",
   },
   dashboard: {
+    newLine: "Daylab поможет честно проверить, помогает ли она именно вам.",
     doneOf: (done: number, total: number) => `${done} из ${total} отмечено`,
     welcome: (name?: string | null) => `Добро пожаловать${name ? `, ${name}` : ""}`,
     allDone: "На сегодня всё сделано",
@@ -256,6 +257,10 @@ export const ru: Dictionary = {
     streakShort: (n: number, unit: "day" | "week") => `${n} ${unit === "day" ? "дн." : "нед."}`,
   },
   habit: {
+    missedKept: "вчера пропуск, серия сохранена",
+    missedRestart: "Вчера пропуск: серия начнётся заново с сегодняшней отметки",
+    moveUp: "Выше",
+    moveDown: "Ниже",
     actions: "Действия с привычкой",
     markDone: (name: string) => `Отметить «${name}» как выполненную сегодня`,
     markUndone: (name: string) => `Снять отметку с «${name}» за сегодня`,
@@ -915,6 +920,7 @@ export const ru: Dictionary = {
     hide: "Скрыть",
   },
   experiments: {
+    howItWorks: "Как это устроено",
     title: "Опыты",
     lead: "Честная проверка, помогает ли привычка именно вам. Какие ночи с изменением, решает жребий, а результат запечатан до последней ночи.",
     now: "Сейчас",
@@ -949,6 +955,7 @@ export const ru: Dictionary = {
     },
   },
   lab: {
+    changeRating: "Изменить оценку",
     title: "Телефон ночует вне спальни: больше ли энергии утром?",
     short: "Опыт января",
     dates: "1–31 января 2027 · 31 ночь",

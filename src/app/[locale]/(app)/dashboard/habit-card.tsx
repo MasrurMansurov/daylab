@@ -1,6 +1,6 @@
 "use client"
 
-import { ArchiveIcon, CheckIcon, FeatherIcon, LockIcon, RotateCcwIcon, SnowflakeIcon, TreePalmIcon, WrenchIcon, MessageSquarePlusIcon, StickyNoteIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from "lucide-react"
+import { ArchiveIcon, ArrowDownIcon, ArrowUpIcon, CheckIcon, FeatherIcon, LockIcon, RotateCcwIcon, SnowflakeIcon, TreePalmIcon, WrenchIcon, MessageSquarePlusIcon, StickyNoteIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from "lucide-react"
 import { useState, useTransition, type ReactNode, useMemo } from "react"
 import { toast } from "sonner"
 
@@ -63,6 +63,8 @@ type Props = {
   todayNote?: string
   /** ids of this habit's steps ticked today */
   stepsDone?: string[]
+  /** the order without dragging: "Move up / Move down" in the menu */
+  move?: { up?: () => void; down?: () => void }
 }
 
 /** Streak lengths worth a celebration; everyday check-ins get a quiet pop. */
@@ -81,6 +83,7 @@ export function HabitCard({
   onToggle,
   dragHandle,
   todayNote,
+  move,
 }: Props) {
   const { locale, t } = useI18n()
   const color = habitColor(habit.color)
@@ -128,12 +131,19 @@ export function HabitCard({
   const longDay = (date: ISODate) => formatDay(locale, date, { weekday: "long", month: "short", day: "numeric" })
 
   // the one line under the name: the streak — or, when it matters more, the way back
+  const yesterday = addDays(today, -1)
+  const keptYesterday = !doneToday && Boolean(streak.frozen?.has(yesterday))
   const line = repair ? (
     <Link href={`/habits/${habit.id}#repair`} className="text-foreground underline-offset-4 hover:underline">
       {t.repair.offer(repair.streak)}
     </Link>
+  ) : keptYesterday ? (
+    // a freeze covered yesterday: the streak is safe
+    <>
+      <span className="text-foreground">{t.habit.streak(streak.current, streak.unit)}</span> · {t.habit.missedKept}
+    </>
   ) : comebackToday && !doneToday ? (
-    t.comeback.nudge
+    t.habit.missedRestart
   ) : streak.current === 0 && streak.best > 0 ? (
     habit.created_at.slice(0, 10) >= addDays(today, -(HISTORY_DAYS - 1)) ? t.habit.total(done.size) : t.habit.totalHalfYear(done.size)
   ) : (
@@ -156,26 +166,30 @@ export function HabitCard({
         aria-pressed={doneToday && !miniToday}
         aria-label={doneToday && !miniToday ? t.habit.markUndone(habit.name) : t.habit.markDone(habit.name)}
         title={miniToday ? t.habit.miniDoneHint : undefined}
-        className={cn(
-          // the check-in: a rounded square that fills with coral from its centre
-          "relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border-2 transition-[border-color,transform] duration-(--duration-fast) active:scale-95",
-          doneToday ? "border-transparent text-primary-foreground" : "border-input hover:border-foreground/50"
-        )}
+        // the target is 48×48; the square inside is 44×44 in both states (an inset outline, then a fill of the same box)
+        className="group/check -m-0.5 flex size-12 shrink-0 items-center justify-center rounded-[14px] transition-transform duration-(--duration-fast) active:scale-95"
       >
         <span
-          aria-hidden
           className={cn(
-            "absolute inset-0 bg-primary transition-[transform,opacity] duration-(--duration-base) ease-(--ease-out-soft)",
-            doneToday ? "scale-100 opacity-100" : "scale-0 opacity-0",
-            miniToday && "opacity-55"
+            "relative flex size-11 items-center justify-center overflow-hidden rounded-[12px] transition-shadow duration-(--duration-fast)",
+            doneToday ? "text-primary-foreground" : "shadow-[inset_0_0_0_2px_var(--color-input)] group-hover/check:shadow-[inset_0_0_0_2px_var(--color-foreground)]"
           )}
-        />
-        <CheckIcon
-          key={bursts}
-          strokeWidth={2.75}
-          className={cn("relative size-5 transition-opacity delay-75 duration-(--duration-fast)", doneToday ? "opacity-100" : "opacity-0")}
-        />
-        {bursts > 0 && doneToday && !miniToday && MILESTONES.includes(streak.current) && <ConfettiBurst key={bursts} count={18} distance={34} />}
+        >
+          <span
+            aria-hidden
+            className={cn(
+              "absolute inset-0 bg-primary transition-[transform,opacity] duration-(--duration-base) ease-(--ease-out-soft)",
+              doneToday ? "scale-100 opacity-100" : "scale-0 opacity-0",
+              miniToday && "opacity-55"
+            )}
+          />
+          <CheckIcon
+            key={bursts}
+            strokeWidth={2.75}
+            className={cn("relative size-5 transition-opacity delay-75 duration-(--duration-fast)", doneToday ? "opacity-100" : "opacity-0")}
+          />
+          {bursts > 0 && doneToday && !miniToday && MILESTONES.includes(streak.current) && <ConfettiBurst key={bursts} count={18} distance={34} />}
+        </span>
       </button>
 
       <div className="min-w-0">
@@ -263,7 +277,7 @@ export function HabitCard({
       </div>
 
       <div className="col-start-3 row-start-1 flex items-center md:col-start-4">
-        {dragHandle}
+        {dragHandle && <span className="max-md:hidden">{dragHandle}</span>}
         <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
           <DropdownMenuTrigger
             render={<Button variant="ghost" size="icon-sm" aria-label={t.habit.actions} disabled={pending} data-early-tap={`menu:${habit.id}`} className="text-muted-foreground" />}
@@ -290,6 +304,16 @@ export function HabitCard({
             <DropdownMenuItem onClick={() => setEditOpen(true)}>
               <PencilIcon /> {t.common.edit}
             </DropdownMenuItem>
+            {move?.up && (
+              <DropdownMenuItem onClick={move.up}>
+                <ArrowUpIcon /> {t.habit.moveUp}
+              </DropdownMenuItem>
+            )}
+            {move?.down && (
+              <DropdownMenuItem onClick={move.down}>
+                <ArrowDownIcon /> {t.habit.moveDown}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem
               onClick={() =>
                 startTransition(async () => {

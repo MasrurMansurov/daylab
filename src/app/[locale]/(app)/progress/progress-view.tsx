@@ -1,6 +1,10 @@
 "use client"
 
-import { useMemo } from "react"
+import { Share2Icon } from "lucide-react"
+import { useMemo, useState } from "react"
+
+import { Button } from "@/components/ui/button"
+import { OnceOpened, ShareDialog } from "../dashboard/lazy-dialogs"
 
 import { Achievements } from "@/components/achievements"
 import { Heatmap } from "@/components/heatmap"
@@ -34,6 +38,7 @@ type Props = {
 /** Everything about how it's going: this week, patterns, activity, achievements. */
 export function ProgressView({ habits, logs, today, achievements, feelings, repairs, pauses, letter }: Props) {
   const { t, locale } = useI18n()
+  const [shareOpen, setShareOpen] = useState(false)
 
   const byHabit = useMemo(() => {
     const map = new Map<string, Set<ISODate>>(habits.map((h) => [h.id, new Set()]))
@@ -72,12 +77,25 @@ export function ProgressView({ habits, logs, today, achievements, feelings, repa
     return { date, label: formatDay(locale, date), done: perDay.get(date) ?? 0 }
   })
 
+  // sharing a streak card: here, with the numbers, once there are a week of days to show (lib/journey.ts)
+  const canShare = habits.length > 0 && new Set(logs.map((l) => l.log_date)).size >= THRESHOLDS.share
+
   return (
     <div className="grid gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t.progress.title}</h1>
-        <p className="text-sm text-muted-foreground">{t.progress.subtitle}</p>
-      </div>
+      <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="grid gap-1">
+          <h1 className="text-[28px] leading-tight font-semibold tracking-tight md:text-[32px]">{t.progress.title}</h1>
+          <p className="text-muted-foreground">{t.progress.subtitle}</p>
+        </div>
+        {canShare && (
+          <Button variant="outline" onClick={() => setShareOpen(true)}>
+            <Share2Icon aria-hidden /> {t.share.button}
+          </Button>
+        )}
+      </header>
+      <OnceOpened open={shareOpen}>
+        <ShareDialog open={shareOpen} onOpenChange={setShareOpen} />
+      </OnceOpened>
 
       {habits.length === 0 ? (
         <Card className="items-center border-dashed py-12 text-center text-sm text-muted-foreground">{t.progress.empty}</Card>

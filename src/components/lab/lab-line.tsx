@@ -58,7 +58,7 @@ export function LabLine({
       <Link href={href} className="group grid gap-2">
         <span className="flex items-center justify-between gap-3 text-sm">
           <span className="font-medium">{c.short}</span>
-          <span className="flex items-center gap-1 text-muted-foreground tabular-nums">
+          <span className="flex shrink-0 items-center gap-1 whitespace-nowrap text-muted-foreground tabular-nums">
             {l.night(line.night, line.total)}
             <ChevronRightIcon className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
           </span>
@@ -71,7 +71,8 @@ export function LabLine({
       </Link>
       {nights.length > 0 && total > 0 && (
         // every night of the season: done ones by kind (faint until the morning is rated), tonight outlined, the rest empty
-        <div aria-hidden style={{ "--cols": Math.ceil(total / 2) } as CSSProperties} className="grid grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-1">
+        // on phones the strip stays on the Experiments screen: Today keeps to the action
+        <div aria-hidden style={{ "--cols": Math.ceil(total / 2) } as CSSProperties} className="grid grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-1 max-md:hidden">
           {Array.from({ length: total }, (_, i) =>
             i < nights.length ? (
               <NightCell key={i} condition={nights[i].condition} faint={!nights[i].rated} className="aspect-square w-full" />

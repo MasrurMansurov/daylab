@@ -10,7 +10,6 @@ import {
   CloudOffIcon,
   TreePalmIcon,
   PlusIcon,
-  Share2Icon,
 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react"
@@ -29,6 +28,7 @@ import type { DayFeeling } from "@/lib/insights"
 import { FeelingCard } from "./feeling-card"
 import type { RewardItem } from "@/lib/profile-style"
 import { labProtocol } from "@/lib/lab"
+import { ExperimentToday } from "@/components/lab/experiment-today"
 import { LabLine } from "@/components/lab/lab-line"
 import type { Pause, Repair, TodayLab } from "@/lib/data"
 import { findInsights } from "@/lib/insights"
@@ -49,7 +49,7 @@ import { asPauseReason, type PauseReason } from "@/lib/pause"
 
 import { HabitCard } from "./habit-card"
 import { AccountNotice } from "./account-notice"
-import { HabitFormDialog, OnceOpened, ShareDialog, usePreloadDialogs } from "./lazy-dialogs"
+import { HabitFormDialog, OnceOpened, usePreloadDialogs } from "./lazy-dialogs"
 import { SortableHabits } from "./sortable-habits"
 
 type Props = {
@@ -91,10 +91,8 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, toda
   const celebratedFirst = useRef(false)
   const router = useRouter()
   const [createOpen, setCreateOpen] = useState(false)
-  const [shareOpen, setShareOpen] = useState(false)
   usePreloadDialogs()
   useEarlyTap("new-habit", () => setCreateOpen(true))
-  useEarlyTap("share", () => setShareOpen(true))
 
   // celebrate achievements unlocked by a check-in (the server re-renders with new stats)
   const previous = useRef(achievements)
@@ -388,11 +386,19 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, toda
   // the experiment comes first for someone in it: tonight's condition and this morning's
   // rating are one action (the rating is last night's result), so they sit together
   const experimentBlock = labParticipant && lab && (
-    <section aria-label={t.nav.lab} className="grid overflow-hidden rounded-xl border bg-card max-md:divide-y md:grid-cols-2 md:divide-x">
-      <LabLine line={lab.line} nights={lab.nights} total={lab.total} bare />
-      <FeelingCard today={feelings[today] ?? { mood: null, energy: null }} bare />
-    </section>
+    <ExperimentToday line={lab.line} nights={lab.nights} total={lab.total} feeling={feelings[today] ?? { mood: null, energy: null }} />
   )
+  // "Move up / Move down" in a habit's menu: the order without dragging (phones)
+  const moveOf = (id: string) => {
+    const ids = activeHabits.map((h) => h.id)
+    const i = ids.indexOf(id)
+    const swap = (j: number) => () => {
+      const next = [...ids]
+      ;[next[i], next[j]] = [next[j], next[i]]
+      onReorder(next)
+    }
+    return { up: i > 0 ? swap(i - 1) : undefined, down: i < ids.length - 1 ? swap(i + 1) : undefined }
+  }
   const activeCount = activeHabits.length
   const doneActive = activeHabits.filter((h) => byHabit.get(h.id)?.has(today)).length
 
@@ -405,11 +411,6 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, toda
           </p>
           {habits.length > 0 && (
             <div className="flex gap-2">
-              {show.share && (
-                <Button variant="outline" data-early-tap="share" onClick={() => setShareOpen(true)} aria-label={t.share.button}>
-                  <Share2Icon aria-hidden /> <span className="max-md:sr-only">{t.share.button}</span>
-                </Button>
-              )}
               {/* checking in is the job of this screen: adding a habit is a quiet button */}
               <Button variant="outline" data-early-tap="new-habit" onClick={() => setCreateOpen(true)} aria-label={t.dashboard.newHabit}>
                 <PlusIcon aria-hidden /> <span className="max-md:sr-only">{t.dashboard.newHabit}</span>
@@ -435,14 +436,12 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, toda
             t.dashboard.doneOf(doneActive, activeCount)
           )}
         </h1>
+        {habits.length === 0 && <p className="max-w-xl text-pretty text-muted-foreground">{t.dashboard.newLine}</p>}
       </header>
       <AccountNotice />
       {firstCheckIn && (
         <FirstCheckIn onClose={() => setFirstCheckIn(null)} onUndo={() => onToggle(firstCheckIn.habitId, firstCheckIn.date, false)} />
       )}
-      <OnceOpened open={shareOpen}>
-        <ShareDialog open={shareOpen} onOpenChange={setShareOpen} />
-      </OnceOpened>
 
       {/* friends: one quiet line, not a notification center */}
       {cheers && (cheers.highFives.length > 0 || (cheers.nudges.length > 0 && leftToday > 0)) && (
@@ -503,6 +502,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, toda
             onReorder={onReorder}
             renderHabit={(h, dragHandle) => (
               <HabitCard
+                move={moveOf(h.id)}
                 habit={h}
                 done={byHabit.get(h.id)!}
                 mini={miniByHabit.get(h.id)}
@@ -567,13 +567,15 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, toda
               href="/progress"
               className="group flex items-center gap-3 rounded-xl border bg-card px-4 py-3.5 text-sm transition-colors hover:bg-muted/50"
             >
+              <span className="grid min-w-0 flex-1 gap-0.5 sm:flex sm:gap-3">
               <span className="font-medium">{t.progress.teaserTitle}</span>
-              <span className="min-w-0 flex-1 text-muted-foreground">
+              <span className="min-w-0 text-muted-foreground">
                 {!show.insights
                   ? t.progress.teaserSoonShort(show.insightsProgress, THRESHOLDS.insights)
                   : review.rate === null
                     ? t.progress.teaserEmpty
                     : t.progress.teaser(Math.round(review.rate * 100), insights.length)}
+              </span>
               </span>
               <ChevronRightIcon className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
             </Link>

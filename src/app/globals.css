@@ -376,18 +376,7 @@ body:has([data-tabbar]) {
   }
 }
 
-/*
- * Lab: a "changed" night is drawn like the Daylab mark — the cell's lower-right half
- * filled along the diagonal (currentColor) — so it reads by shape, without colour.
- * An "as usual" night is a plain grey cell. cell-hatch is the older hatching, kept
- * for the side-by-side comparison in the redesign review.
- */
-@utility cell-litmus {
-  background-image: linear-gradient(135deg, transparent 50%, currentColor 50%);
-}
-@utility cell-hatch {
-  background-image: repeating-linear-gradient(135deg, currentColor 0 1.5px, transparent 1.5px 4px);
-}
+/* Lab nights are drawn in SVG: components/lab/night-cell.tsx */
 
 /*
  * The companion (components/day-character.tsx) can be switched off in Settings:

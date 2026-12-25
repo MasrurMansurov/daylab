@@ -231,6 +231,7 @@ export const en = {
     confirmEmail: "Check your inbox to confirm your email.",
   },
   dashboard: {
+    newLine: "Daylab helps you check, fairly, whether it actually works for you.",
     doneOf: (done: number, total: number) => `${done} of ${total} done`,
     welcome: (name?: string | null) => `Welcome${name ? `, ${name}` : ""}`,
     allDone: "All done for today",
@@ -254,6 +255,10 @@ export const en = {
     streakShort: (n: number, unit: "day" | "week") => `${n} ${unit === "day" ? p(n, "day", "days") : p(n, "week", "weeks")}`,
   },
   habit: {
+    missedKept: "missed yesterday, streak kept",
+    missedRestart: "Missed yesterday: the streak starts again with today's check-in",
+    moveUp: "Move up",
+    moveDown: "Move down",
     actions: "Habit actions",
     markDone: (name: string) => `Mark "${name}" as done today`,
     markUndone: (name: string) => `Mark "${name}" as not done today`,
@@ -915,6 +920,7 @@ export const en = {
     hide: "Hide",
   },
   experiments: {
+    howItWorks: "How it works",
     title: "Experiments",
     lead: "A fair test of whether a habit works for you. A coin decides which nights get the change, and the result stays sealed until the last night.",
     now: "Now",
@@ -949,6 +955,7 @@ export const en = {
     },
   },
   lab: {
+    changeRating: "Change rating",
     title: "Phone out of the bedroom: more energy in the morning?",
     short: "January experiment",
     dates: "1–31 January 2027 · 31 nights",
