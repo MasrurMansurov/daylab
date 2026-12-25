@@ -1,29 +1,90 @@
 import { Link } from "@/components/link"
-import { BRAND_NAME, BRAND_SLUG } from "@/lib/brand"
+import { BRAND_NAME } from "@/lib/brand"
 import { cn } from "@/lib/utils"
 
-/**
- * The Daylab symbol: a 2×2 fragment of the day grid — three days marked, today
- * still open (or, in the Lab, the one night that's different). One color
- * (currentColor, moss by default); the same geometry as scripts/brand-assets.mjs.
+/*
+ * REDESIGN STEP 1 (temporary): three candidate marks, one per brand variant; CSS in
+ * globals.css shows the current variant's (.brand-a / .brand-b / .brand-c). Once a
+ * variant is chosen, the other two go and the chosen one becomes the only mark.
+ *
+ * A "Пара": two nights of an experiment side by side — one as usual (solid), one
+ *   changed (hatched). The pair is how Daylab compares.
+ * B "Лакмус": an indicator strip, half reacted — a test that shows a result.
+ * C "Сигнал": a day (the square) with one live reading in it (the dot).
  */
-export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
+function MarkA({ size }: { size: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className={cn("shrink-0 text-primary", className)}>
-      <rect x="8" y="8" width="21" height="21" rx="5" fill="currentColor" />
-      <rect x="35" y="8" width="21" height="21" rx="5" fill="currentColor" />
-      <rect x="8" y="35" width="21" height="21" rx="5" fill="currentColor" />
-      <rect x="37.25" y="37.25" width="16.5" height="16.5" rx="2.75" fill="none" stroke="currentColor" strokeWidth="4.5" />
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className="shrink-0 text-primary">
+      <defs>
+        <clipPath id="mark-a-cell">
+          <rect x="35" y="19" width="23" height="26" rx="5.5" />
+        </clipPath>
+      </defs>
+      <rect x="6" y="19" width="23" height="26" rx="5.5" fill="currentColor" />
+      <g clipPath="url(#mark-a-cell)" stroke="currentColor" strokeWidth="3.4">
+        <path d="M27 49 L53 15 M36 55 L62 21 M18 43 L44 9" />
+      </g>
+      <rect x="36.7" y="20.7" width="19.6" height="22.6" rx="3.8" fill="none" stroke="currentColor" strokeWidth="3.4" />
     </svg>
   )
 }
 
-/** Symbol + wordmark ("daylab", lowercase, Unbounded). */
+function MarkB({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className="shrink-0 text-primary">
+      <defs>
+        <clipPath id="mark-b-square">
+          <rect x="9" y="9" width="46" height="46" rx="11" />
+        </clipPath>
+      </defs>
+      <path d="M55 9 L55 55 L9 55 Z" fill="currentColor" clipPath="url(#mark-b-square)" />
+      <rect x="11" y="11" width="42" height="42" rx="9" fill="none" stroke="currentColor" strokeWidth="4" />
+    </svg>
+  )
+}
+
+function MarkC({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className="shrink-0">
+      <rect x="8" y="8" width="48" height="48" rx="12" className="fill-foreground" />
+      <circle cx="40" cy="40" r="7.5" className="fill-done" />
+    </svg>
+  )
+}
+
+/** The mark alone (favicon-like places). */
+export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
+  return (
+    <span className={cn("inline-flex", className)}>
+      <span className="brand-a">
+        <MarkA size={size} />
+      </span>
+      <span className="brand-b">
+        <MarkB size={size} />
+      </span>
+      <span className="brand-c">
+        <MarkC size={size} />
+      </span>
+    </span>
+  )
+}
+
+/** Mark + wordmark. */
 export function Logo({ href = "/" }: { href?: string }) {
   return (
-    <Link href={href} className="flex items-center gap-2 rounded-md" aria-label={BRAND_NAME}>
-      <LogoMark size={26} />
-      <span className="font-brand text-[17px] font-semibold tracking-tight">{BRAND_SLUG}</span>
+    <Link href={href} className="flex items-center rounded-md" aria-label={BRAND_NAME}>
+      <span className="brand-a items-center gap-1.5">
+        <MarkA size={28} />
+        <span className="font-brand text-[19px] leading-none font-semibold tracking-[-0.03em]">Daylab</span>
+      </span>
+      <span className="brand-b items-center gap-2">
+        <MarkB size={24} />
+        <span className="font-brand text-[17px] leading-none font-medium tracking-[-0.02em]">daylab</span>
+      </span>
+      <span className="brand-c items-center gap-2">
+        <MarkC size={24} />
+        <span className="font-brand text-[19px] leading-none font-semibold tracking-[-0.02em]">Daylab</span>
+      </span>
     </Link>
   )
 }

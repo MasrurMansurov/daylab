@@ -50,6 +50,7 @@ export const ru: Dictionary = {
     friends: "Друзья",
     leaderboard: "Рейтинг",
     progress: "Прогресс",
+    lab: "Опыты",
     main: "Основное меню",
     me: "Профиль",
     following: "Подписки",

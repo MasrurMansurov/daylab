@@ -7,12 +7,12 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  /* Onest for all text; Martian Mono (font-data) for numbers, dates and Lab data;
-     Unbounded (font-brand) only in the Daylab wordmark */
-  --font-heading: var(--font-sans);
-  --font-brand: var(--font-unbounded);
-  --font-data: var(--font-martian);
+  --font-sans: var(--brand-sans);
+  /* each brand variant (below) names its interface face, its heading face, the face
+     for figures and the wordmark's face */
+  --font-heading: var(--brand-heading);
+  --font-brand: var(--brand-wordmark);
+  --font-data: var(--brand-data);
   /* Daylab's state vocabulary — use these, never raw Tailwind hues, for habit states */
   --color-change: var(--change);
   --color-habit-emerald: var(--habit-emerald);
@@ -94,48 +94,45 @@
  * Token names are shadcn's and the earlier design's: only the values changed.
  */
 :root {
-  --background: oklch(0.985 0.004 85);
-  --foreground: oklch(0.22 0.01 85);
+  /* REDESIGN STEP 1: variant A ("Коралл") is the default; B and C override below */
+  --brand-sans: var(--font-golos);
+  --brand-heading: var(--font-golos);
+  --brand-data: var(--font-golos);
+  --brand-wordmark: var(--font-golos);
+  --heading-tracking: -0.02em;
+  --background: oklch(0.985 0.002 60);
+  --foreground: oklch(0.21 0.004 60);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.01 85);
+  --card-foreground: oklch(0.21 0.004 60);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.01 85);
-  /* moss: paper text on it 5.5:1, as text on paper 5.5:1 */
-  --primary: oklch(0.5 0.1 148);
-  --primary-foreground: oklch(0.985 0.004 85);
-  --secondary: oklch(0.955 0.005 85);
-  --secondary-foreground: oklch(0.22 0.01 85);
-  --muted: oklch(0.955 0.005 85);
-  /* ≥ 5.2:1 on paper, card and muted */
-  --muted-foreground: oklch(0.5 0.012 85);
-  --accent: oklch(0.95 0.008 85);
-  --accent-foreground: oklch(0.22 0.01 85);
-  /* destructive actions only — a missed day is never red */
-  --destructive: oklch(0.505 0.19 27);
-  /* hairlines between rows (decorative); form fields get --input, 3.4:1 */
-  --border: oklch(0.9 0.006 85);
-  --input: oklch(0.64 0.01 85);
-  --ring: oklch(0.5 0.1 148);
-  /* states */
-  --done: oklch(0.5 0.1 148);
-  --done-soft: oklch(0.95 0.03 148);
-  /* the streak count is ink, not a third accent (the flame is retired) */
-  --streak: oklch(0.3 0.012 85);
-  /* Lab: a "change" night (clay); "as usual" is neutral */
-  --change: oklch(0.52 0.12 38);
+  --popover-foreground: oklch(0.21 0.004 60);
+  --primary: oklch(0.56 0.19 29);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0.003 60);
+  --secondary-foreground: oklch(0.21 0.004 60);
+  --muted: oklch(0.96 0.003 60);
+  --muted-foreground: oklch(0.5 0.005 60);
+  --accent: oklch(0.955 0.003 60);
+  --accent-foreground: oklch(0.21 0.004 60);
+  --border: oklch(0.91 0.003 60);
+  --input: oklch(0.64 0.005 60);
+  --ring: oklch(0.56 0.19 29);
+  --done: oklch(0.56 0.19 29);
+  --done-soft: oklch(0.955 0.025 29);
+  --streak: oklch(0.3 0.005 60);
+  --change: oklch(0.56 0.19 29);
+  --missed: oklch(0.88 0.003 60);
+  --heat-0: oklch(0.935 0.003 60);
+  --heat-1: oklch(0.88 0.05 29);
+  --heat-2: oklch(0.78 0.1 29);
+  --heat-3: oklch(0.67 0.15 29);
+  --heat-4: oklch(0.56 0.19 29);
+  /* shared by every variant */
+  --destructive: oklch(0.5 0.19 25);
   --freeze: oklch(0.5 0.085 240);
   --pause: oklch(0.6 0.11 70);
-  --missed: oklch(0.86 0.006 85);
-  /* text-safe (≥ 4.9:1 on card and muted) */
   --warning: oklch(0.52 0.11 65);
   --info: oklch(0.48 0.085 240);
-  /* heat ramp, one hue: none → full. The light steps are under 3:1, so the
-     count is always given in text too (tooltips, labels) */
-  --heat-0: oklch(0.93 0.006 85);
-  --heat-1: oklch(0.86 0.05 148);
-  --heat-2: oklch(0.75 0.08 148);
-  --heat-3: oklch(0.62 0.1 148);
-  --heat-4: oklch(0.5 0.1 148);
   --chart-1: var(--heat-4);
   --chart-2: var(--freeze);
   --chart-3: var(--change);
@@ -155,50 +152,49 @@
   --habit-slate: oklch(0.6 0.012 85);
   --habit-slate-ink: oklch(0.47 0.012 85);
   --radius: 0.75rem;
-  --sidebar: oklch(0.975 0.004 85);
-  --sidebar-foreground: oklch(0.22 0.01 85);
-  --sidebar-primary: oklch(0.5 0.1 148);
-  --sidebar-primary-foreground: oklch(0.985 0.004 85);
-  --sidebar-accent: oklch(0.95 0.008 85);
-  --sidebar-accent-foreground: oklch(0.22 0.01 85);
-  --sidebar-border: oklch(0.9 0.006 85);
-  --sidebar-ring: oklch(0.5 0.1 148);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 .dark {
-  /* warm near-black paper, not pure black; a lighter moss that doesn't vibrate */
-  --background: oklch(0.17 0.006 85);
-  --foreground: oklch(0.955 0.006 85);
-  --card: oklch(0.21 0.007 85);
-  --card-foreground: oklch(0.955 0.006 85);
-  --popover: oklch(0.21 0.007 85);
-  --popover-foreground: oklch(0.955 0.006 85);
-  --primary: oklch(0.76 0.11 148);
-  --primary-foreground: oklch(0.17 0.02 148);
-  --secondary: oklch(0.255 0.008 85);
-  --secondary-foreground: oklch(0.955 0.006 85);
-  --muted: oklch(0.255 0.008 85);
-  --muted-foreground: oklch(0.72 0.012 85);
-  --accent: oklch(0.27 0.01 85);
-  --accent-foreground: oklch(0.955 0.006 85);
-  --destructive: oklch(0.7 0.17 25);
+  --background: oklch(0.165 0.003 60);
+  --foreground: oklch(0.955 0.003 60);
+  --card: oklch(0.2 0.003 60);
+  --card-foreground: oklch(0.955 0.003 60);
+  --popover: oklch(0.2 0.003 60);
+  --popover-foreground: oklch(0.955 0.003 60);
+  --primary: oklch(0.72 0.15 33);
+  --primary-foreground: oklch(0.17 0.03 30);
+  --secondary: oklch(0.245 0.003 60);
+  --secondary-foreground: oklch(0.955 0.003 60);
+  --muted: oklch(0.245 0.003 60);
+  --muted-foreground: oklch(0.72 0.005 60);
+  --accent: oklch(0.26 0.004 60);
+  --accent-foreground: oklch(0.955 0.003 60);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 34%);
-  --ring: oklch(0.76 0.11 148);
-  --done: oklch(0.76 0.11 148);
-  --done-soft: oklch(0.29 0.04 148);
-  --streak: oklch(0.9 0.008 85);
-  --change: oklch(0.74 0.1 42);
+  --ring: oklch(0.72 0.15 33);
+  --done: oklch(0.72 0.15 33);
+  --done-soft: oklch(0.28 0.05 30);
+  --streak: oklch(0.9 0.004 60);
+  --change: oklch(0.72 0.15 33);
+  --missed: oklch(0.31 0.003 60);
+  --heat-0: oklch(0.245 0.003 60);
+  --heat-1: oklch(0.34 0.06 30);
+  --heat-2: oklch(0.46 0.1 30);
+  --heat-3: oklch(0.59 0.13 31);
+  --heat-4: oklch(0.72 0.15 33);
+  --destructive: oklch(0.7 0.17 25);
   --freeze: oklch(0.76 0.08 235);
   --pause: oklch(0.8 0.11 78);
-  --missed: oklch(0.32 0.008 85);
   --warning: oklch(0.8 0.11 78);
   --info: oklch(0.76 0.08 235);
-  --heat-0: oklch(0.25 0.008 85);
-  --heat-1: oklch(0.35 0.05 148);
-  --heat-2: oklch(0.47 0.08 148);
-  --heat-3: oklch(0.61 0.1 148);
-  --heat-4: oklch(0.76 0.11 148);
   --chart-1: var(--heat-4);
   --chart-2: var(--freeze);
   --chart-3: var(--change);
@@ -216,14 +212,153 @@
   --habit-amber-ink: oklch(0.8 0.11 72);
   --habit-slate: oklch(0.74 0.012 85);
   --habit-slate-ink: oklch(0.8 0.012 85);
-  --sidebar: oklch(0.21 0.007 85);
-  --sidebar-foreground: oklch(0.955 0.006 85);
-  --sidebar-primary: oklch(0.76 0.11 148);
-  --sidebar-primary-foreground: oklch(0.17 0.02 148);
-  --sidebar-accent: oklch(0.27 0.01 85);
-  --sidebar-accent-foreground: oklch(0.955 0.006 85);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.76 0.11 148);
+}
+
+/*
+ * REDESIGN STEP 1 (temporary): brand variants B and C. Light rules use :not(.dark)
+ * so they don't outweigh the dark ones. Removed once a variant is chosen.
+ */
+/* B, "Кобальт": cool graphite, cobalt, IBM Plex Sans + Plex Mono for figures */
+:root[data-brand="b"] {
+  --brand-sans: var(--font-plex-sans);
+  --brand-heading: var(--font-plex-sans);
+  --brand-data: var(--font-plex-mono);
+  --brand-wordmark: var(--font-plex-mono);
+  --heading-tracking: -0.015em;
+}
+:root[data-brand="b"]:not(.dark) {
+  --background: oklch(0.985 0.003 255);
+  --foreground: oklch(0.2 0.012 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.012 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.012 260);
+  --primary: oklch(0.5 0.17 257);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0.005 255);
+  --secondary-foreground: oklch(0.2 0.012 260);
+  --muted: oklch(0.96 0.005 255);
+  --muted-foreground: oklch(0.5 0.014 258);
+  --accent: oklch(0.955 0.006 255);
+  --accent-foreground: oklch(0.2 0.012 260);
+  --border: oklch(0.91 0.006 255);
+  --input: oklch(0.64 0.012 255);
+  --ring: oklch(0.5 0.17 257);
+  --done: oklch(0.5 0.17 257);
+  --done-soft: oklch(0.955 0.02 257);
+  --streak: oklch(0.3 0.012 260);
+  --change: oklch(0.5 0.17 257);
+  --missed: oklch(0.88 0.006 255);
+  --heat-0: oklch(0.935 0.005 255);
+  --heat-1: oklch(0.88 0.04 257);
+  --heat-2: oklch(0.77 0.09 257);
+  --heat-3: oklch(0.64 0.14 257);
+  --heat-4: oklch(0.5 0.17 257);
+}
+:root[data-brand="b"].dark {
+  --background: oklch(0.16 0.008 260);
+  --foreground: oklch(0.95 0.005 255);
+  --card: oklch(0.195 0.009 260);
+  --card-foreground: oklch(0.95 0.005 255);
+  --popover: oklch(0.195 0.009 260);
+  --popover-foreground: oklch(0.95 0.005 255);
+  --primary: oklch(0.73 0.12 252);
+  --primary-foreground: oklch(0.17 0.03 260);
+  --secondary: oklch(0.24 0.01 260);
+  --secondary-foreground: oklch(0.95 0.005 255);
+  --muted: oklch(0.24 0.01 260);
+  --muted-foreground: oklch(0.72 0.014 258);
+  --accent: oklch(0.255 0.011 260);
+  --accent-foreground: oklch(0.95 0.005 255);
+  --ring: oklch(0.73 0.12 252);
+  --done: oklch(0.73 0.12 252);
+  --done-soft: oklch(0.27 0.05 257);
+  --streak: oklch(0.9 0.008 255);
+  --change: oklch(0.73 0.12 252);
+  --missed: oklch(0.31 0.01 260);
+  --heat-0: oklch(0.24 0.01 260);
+  --heat-1: oklch(0.33 0.05 257);
+  --heat-2: oklch(0.45 0.09 256);
+  --heat-3: oklch(0.59 0.11 254);
+  --heat-4: oklch(0.73 0.12 252);
+}
+/* C, "Графит": near-colourless ink, one signal teal for data; Wix Madefor Text + Display */
+:root[data-brand="c"] {
+  --brand-sans: var(--font-wix-text);
+  --brand-heading: var(--font-wix-display);
+  --brand-data: var(--font-wix-text);
+  --brand-wordmark: var(--font-wix-display);
+  --heading-tracking: -0.02em;
+}
+:root[data-brand="c"]:not(.dark) {
+  --background: oklch(0.985 0.002 200);
+  --foreground: oklch(0.2 0.004 200);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.004 200);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.004 200);
+  --primary: oklch(0.24 0.005 200);
+  --primary-foreground: oklch(0.985 0.002 200);
+  --secondary: oklch(0.96 0.003 200);
+  --secondary-foreground: oklch(0.2 0.004 200);
+  --muted: oklch(0.96 0.003 200);
+  --muted-foreground: oklch(0.5 0.006 200);
+  --accent: oklch(0.955 0.003 200);
+  --accent-foreground: oklch(0.2 0.004 200);
+  --border: oklch(0.91 0.003 200);
+  --input: oklch(0.64 0.006 200);
+  --ring: oklch(0.52 0.1 192);
+  --done: oklch(0.52 0.1 192);
+  --done-soft: oklch(0.955 0.02 192);
+  --streak: oklch(0.3 0.005 200);
+  --change: oklch(0.52 0.1 192);
+  --missed: oklch(0.88 0.003 200);
+  --heat-0: oklch(0.935 0.003 200);
+  --heat-1: oklch(0.88 0.035 192);
+  --heat-2: oklch(0.77 0.07 192);
+  --heat-3: oklch(0.64 0.09 192);
+  --heat-4: oklch(0.52 0.1 192);
+}
+:root[data-brand="c"].dark {
+  --background: oklch(0.155 0.003 200);
+  --foreground: oklch(0.955 0.003 200);
+  --card: oklch(0.19 0.004 200);
+  --card-foreground: oklch(0.955 0.003 200);
+  --popover: oklch(0.19 0.004 200);
+  --popover-foreground: oklch(0.955 0.003 200);
+  --primary: oklch(0.93 0.003 200);
+  --primary-foreground: oklch(0.17 0.004 200);
+  --secondary: oklch(0.235 0.004 200);
+  --secondary-foreground: oklch(0.955 0.003 200);
+  --muted: oklch(0.235 0.004 200);
+  --muted-foreground: oklch(0.72 0.006 200);
+  --accent: oklch(0.25 0.005 200);
+  --accent-foreground: oklch(0.955 0.003 200);
+  --ring: oklch(0.77 0.1 190);
+  --done: oklch(0.77 0.1 190);
+  --done-soft: oklch(0.27 0.04 192);
+  --streak: oklch(0.9 0.004 200);
+  --change: oklch(0.77 0.1 190);
+  --missed: oklch(0.3 0.004 200);
+  --heat-0: oklch(0.235 0.004 200);
+  --heat-1: oklch(0.33 0.045 192);
+  --heat-2: oklch(0.46 0.07 191);
+  --heat-3: oklch(0.61 0.09 190);
+  --heat-4: oklch(0.77 0.1 190);
+}
+/* show only the current variant's logo (components/logo.tsx) */
+.brand-a {
+  display: inline-flex;
+}
+.brand-b,
+.brand-c,
+:root[data-brand="b"] .brand-a,
+:root[data-brand="c"] .brand-a {
+  display: none;
+}
+:root[data-brand="b"] .brand-b,
+:root[data-brand="c"] .brand-c {
+  display: inline-flex;
 }
 
 @layer base {
@@ -242,7 +377,7 @@
   [data-slot="card-title"],
   [data-slot="dialog-title"] {
     font-family: var(--font-heading);
-    letter-spacing: -0.015em;
+    letter-spacing: var(--heading-tracking);
   }
 }
 /* ───────────── Motion ─────────────

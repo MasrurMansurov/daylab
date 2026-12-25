@@ -1,6 +1,6 @@
 "use client"
 
-import { ChartNoAxesColumnIcon, CircleCheckBigIcon, CircleUserRoundIcon, UsersIcon, type LucideIcon } from "lucide-react"
+import { ChartNoAxesColumnIcon, CircleCheckBigIcon, CircleUserRoundIcon, FlaskConicalIcon, type LucideIcon } from "lucide-react"
 import { usePathname } from "next/navigation"
 
 import { Link } from "@/components/link"
@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
 const ICONS: Record<Section, LucideIcon> = {
   today: CircleCheckBigIcon,
   progress: ChartNoAxesColumnIcon,
-  friends: UsersIcon,
+  lab: FlaskConicalIcon,
   me: CircleUserRoundIcon,
 }
 
@@ -26,7 +26,7 @@ const ICONS: Record<Section, LucideIcon> = {
 export function AppNav() {
   const { t } = useI18n()
   const current = sectionOf(splitLocale(usePathname()).path)
-  const labels: Record<Section, string> = { today: t.nav.dashboard, progress: t.nav.progress, friends: t.nav.friends, me: t.nav.me }
+  const labels: Record<Section, string> = { today: t.nav.dashboard, lab: t.nav.lab, progress: t.nav.progress, me: t.nav.me }
 
   return (
     <nav

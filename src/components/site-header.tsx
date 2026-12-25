@@ -4,7 +4,6 @@ import { AppNav } from "@/components/app-nav"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { Link } from "@/components/link"
 import { Logo } from "@/components/logo"
-import { ThemeToggle } from "@/components/theme-toggle"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { UserMenu } from "@/components/user-menu"
@@ -34,7 +33,6 @@ export function SiteHeader({ app = false }: { app?: boolean }) {
           <Suspense fallback={<div className="h-8 w-12" />}>
             <LanguageSwitcher />
           </Suspense>
-          <ThemeToggle />
           {/* reads the session → streams in behind its own boundary */}
           <Suspense fallback={<Skeleton className="size-8 rounded-full" />}>
             <UserArea app={app} />

@@ -48,6 +48,7 @@ export const en = {
     friends: "Friends",
     leaderboard: "Leaderboard",
     progress: "Progress",
+    lab: "Experiments",
     main: "Main",
     me: "Profile",
     following: "Following",
