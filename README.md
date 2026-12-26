@@ -278,11 +278,14 @@ npm test                 # unit tests
 # end-to-end, against a local Supabase only (needs Docker): schema from supabase/migrations,
 # rebuilt before every run; the tester and demo accounts are made afresh (e2e/global-setup.ts)
 npx supabase@3.6.0 start
+npm run db:reset:local   # right after the first start, see below
 npm run e2e              # builds against the local database and runs Playwright on :3200
                          # ("Confirm email" on, emails read from the local Mailpit;
                          #  npm run e2e -- --confirm-email=off runs it the old way)
 npm run typecheck && npm run lint && npm run build
 ```
+
+**A local database must not call production.** The migrations schedule two `pg_cron` jobs (`send-reminders`, `cleanup-proofs`) that call this project's production Edge Function by its URL. On a local database they would do that every minute (production rejects them, but they shouldn't go out at all). `npm run db:reset:local` rebuilds the local database from `supabase/migrations`, takes those two jobs off the local schedule and checks that no local job calls an outside address. It stops if the database isn't local. `npm run e2e` does the same reset before every run. The first `supabase start` applies the migrations with the schedule, so run `npm run db:reset:local` right after it.
 
 ## Getting started
 
@@ -301,7 +304,7 @@ npm run dev
    ```bash
    supabase functions deploy send-reminders --no-verify-jwt
    ```
-   If you fork, change the project URL in `20261124000600_schedule_reminders.sql` and `SITE_URL` in the function.
+   If you fork, change the project URL in `20261124000600_schedule_reminders.sql` and `20261125000300_cleanup_proofs_cron.sql` (both call the function by its URL), and `SITE_URL` in the function.
 3. **"Try without signing up"** (optional) — enable Supabase → Authentication → Sign In / Providers → *Allow anonymous sign-ins*. Without it the button shows a friendly "unavailable" message.
 4. **Google sign-in** (optional) — create an OAuth client (*Web application*) in Google Cloud with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`, then enable Google in Supabase → Authentication → Sign In / Providers. The button appears on the login page automatically — no env var or redeploy. Add your site's `/auth/callback` to Supabase → URL Configuration → Redirect URLs.
 
