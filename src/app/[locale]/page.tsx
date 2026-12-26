@@ -1,5 +1,6 @@
 import { BRAND_NAME } from "@/lib/brand"
 import type { Metadata } from "next"
+import { Suspense } from "react"
 
 import { JsonLd } from "@/components/json-ld"
 import { Closing } from "@/components/landing/closing"
@@ -7,8 +8,10 @@ import { HeroLab } from "@/components/landing/hero-lab"
 import { TodayDemo } from "@/components/landing/today-demo"
 import { Link } from "@/components/link"
 import { ChevronRightIcon } from "lucide-react"
-import { ROLLING_PROTOCOLS } from "@/lib/lab"
+import { PHONE_NIGHT, ROLLING_PROTOCOLS } from "@/lib/lab"
 import { labCopy } from "@/lib/lab-copy"
+import { getToday } from "@/lib/data"
+import type { Dictionary } from "@/i18n"
 import { StartButton } from "@/components/start-button"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
@@ -101,20 +104,13 @@ export default async function Home() {
                 </Link>
               </div>
               <ul className="grid divide-y overflow-hidden rounded-xl border bg-card">
-                {ROLLING_PROTOCOLS.map((p) => {
-                  const c = labCopy(t, p)
-                  return (
-                    <li key={p.slug}>
-                      <Link href={`/lab/${p.slug}`} className="group flex min-h-12 items-center justify-between gap-4 px-4 py-2.5 transition-colors hover:bg-muted/50">
-                        <span className="min-w-0 text-pretty">
-                          <span className="font-medium">{upperFirst(c.nightB)}</span>
-                          <span className="text-sm text-muted-foreground"> · {t.lab.outcomeName[p.outcome]}</span>
-                        </span>
-                        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
-                      </Link>
-                    </li>
-                  )
-                })}
+                {/* below the first screen, so streaming it in moves nothing in view */}
+                <Suspense fallback={null}>
+                  <JanuaryRow t={t} />
+                </Suspense>
+                {ROLLING_PROTOCOLS.map((p) => (
+                  <TestRow key={p.slug} href={`/lab/${p.slug}`} name={upperFirst(labCopy(t, p).nightB)} note={t.lab.outcomeName[p.outcome]} />
+                ))}
               </ul>
             </div>
           </div>
@@ -160,4 +156,28 @@ export default async function Home() {
       <SiteFooter />
     </>
   )
+}
+
+function TestRow({ href, name, note }: { href: string; name: string; note: string }) {
+  return (
+    <li>
+      <Link href={href} className="group flex min-h-12 items-center justify-between gap-4 px-4 py-2.5 transition-colors hover:bg-muted/50">
+        <span className="min-w-0 text-pretty">
+          <span className="font-medium">{name}</span>
+          <span className="text-sm text-muted-foreground"> · {note}</span>
+        </span>
+        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
+      </Link>
+    </li>
+  )
+}
+
+/**
+ * The January pilot while one can still join, by the same "today" and the same rule as its
+ * page (lab/[slug] and actions/lab.ts): after the last day to join the row is gone by itself.
+ */
+async function JanuaryRow({ t }: { t: Dictionary }) {
+  const { today } = await getToday()
+  if (today > PHONE_NIGHT.joinUntil) return null
+  return <TestRow href={`/lab/${PHONE_NIGHT.slug}`} name={t.home.january.name} note={t.home.january.until} />
 }

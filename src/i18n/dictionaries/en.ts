@@ -80,6 +80,8 @@ export const en = {
     ],
     testTitle: "What you can test",
     allExperiments: "All experiments",
+    /** the January pilot, first in the list until joining closes (lab.ts PHONE_NIGHT.joinUntil) */
+    january: { name: "January: the phone sleeps outside the bedroom", until: "join by 10 January" },
     trackerTitle: "Between experiments, a tracker that forgives",
     trackerLead: "One tap to check in, the week in view. Miss a day and a freeze keeps the streak: two a month for every daily habit. On a hard day the mini version counts.",
   },
@@ -1107,7 +1109,8 @@ export const en = {
     finished: "Finished",
     board: "Board",
     boardSoon: "The board fills up from 1 January. Until then it lists who's in.",
-    boardEmpty: "Nobody here yet. Share the link: that's how people find it.",
+    boardStarts: "The board fills up from 1 January.",
+    boardFirst: "Places appear with the first check-ins.",
     member: "A member",
     you: "You",
     days: (n: number) => `${n} ${p(n, "day", "days")}`,

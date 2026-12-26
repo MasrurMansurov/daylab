@@ -72,7 +72,9 @@ async function OpenChallenge({ slug }: { slug: string }) {
       <header className="grid gap-3">
         <h1 className="text-3xl leading-tight font-semibold text-balance sm:text-4xl">{c.title}</h1>
         <p className="text-sm text-muted-foreground tabular-nums">
-          {c.dates} · {status} · {c.members(board.members)}
+          {c.dates} · {status}
+          {/* a count only once someone is in: "nobody has joined" turns people away */}
+          {board.members > 0 && <> · {c.members(board.members)}</>}
         </p>
         <p className="max-w-prose text-pretty">{typo(locale, c.lead)}</p>
       </header>
@@ -90,15 +92,17 @@ async function OpenChallenge({ slug }: { slug: string }) {
         <Entry view={view} slug={slug} t={t} locale={locale} />
       </section>
 
-      <section aria-labelledby="board" className="grid gap-3">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 id="board" className="text-lg font-semibold">
-            {c.board}
-          </h2>
-          <CopyLinkButton url={url} />
-        </div>
-        <Board board={board} labels={c} locale={locale} />
-      </section>
+      {(board.board.length > 0 || board.phase !== "finished") && (
+        <section aria-labelledby="board" className="grid gap-3">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 id="board" className="text-lg font-semibold">
+              {c.board}
+            </h2>
+            <CopyLinkButton url={url} />
+          </div>
+          <Board board={board} labels={c} locale={locale} />
+        </section>
+      )}
 
       <p className="text-sm">
         <Link href={`/lab/${PHONE_NIGHT.slug}`} className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
@@ -185,7 +189,10 @@ function MonthStrip({ board, today, done, color, name }: { board: OpenBoard; tod
 }
 
 function Board({ board, labels: c, locale }: { board: OpenBoard; labels: T["t"]["openChallenge"]; locale: T["locale"] }) {
-  if (board.board.length === 0) return <p className="text-sm text-muted-foreground">{typo(locale, c.boardEmpty)}</p>
+  // an empty board says when it fills up, never that nobody is here
+  if (board.board.length === 0) {
+    return <p className="text-sm text-muted-foreground">{typo(locale, board.phase === "upcoming" ? c.boardStarts : c.boardFirst)}</p>
+  }
   const upcoming = board.phase === "upcoming"
   return (
     <div className="grid gap-2">

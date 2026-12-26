@@ -1,19 +1,10 @@
 import { NightCell } from "@/components/lab/night-cell"
 import { ResultDots } from "@/components/lab/result-dots"
 import { intlLocale, type Dictionary, type Locale } from "@/i18n"
-import { analyze, assignment, ROLLING_PROTOCOLS, seasonFor, type Pair } from "@/lib/lab"
+import { ROLLING_PROTOCOLS } from "@/lib/lab"
 import { labCopy } from "@/lib/lab-copy"
 
-/**
- * The example is the evening walk and morning mood — never the January experiment (phone
- * and energy): a result shown before it starts could sway how its people rate their mornings.
- * A fixed season and seed; the example mornings (1–5) give a modest, honest difference.
- */
-const EXAMPLE = seasonFor(ROLLING_PROTOCOLS.find((p) => p.slug === "evening-walk")!, "2026-03-02")
-const USUAL = [3, 3, 4, 3, 2, 3, 4, 3, 3, 4, 3, 3, 3, 4]
-const CHANGED = [4, 3, 4, 4, 3, 4, 4, 3, 4, 4, 3, 4, 4, 4]
-const SEED = "daylab-example"
-const TONIGHT = 20 // nights done so far in the "during" picture
+import { EXAMPLE, EXAMPLE_TONIGHT as TONIGHT, exampleExperiment } from "./hero-example"
 
 /**
  * The landing's product view: one experiment told in two moments. During it, the real
@@ -24,16 +15,7 @@ const TONIGHT = 20 // nights done so far in the "during" picture
 export function HeroLab({ t, locale }: { t: Dictionary; locale: Locale }) {
   const h = t.home
   const c = labCopy(t, ROLLING_PROTOCOLS.find((p) => p.slug === EXAMPLE.slug)!)
-  const nights = assignment(EXAMPLE, SEED)
-  let a = 0
-  let b = 0
-  const data: Pair[] = nights.map((condition, i) => ({
-    night: i + 1,
-    block: Math.floor(i / EXAMPLE.blockDays),
-    condition,
-    value: condition === "A" ? USUAL[a++ % USUAL.length] : CHANGED[b++ % CHANGED.length],
-  }))
-  const r = analyze(EXAMPLE, SEED, data, { rounds: 400 })
+  const { nights, data, result: r } = exampleExperiment()
   const signed = new Intl.NumberFormat(intlLocale[locale], { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" })
   const f = (v: number) => signed.format(v).replace("-", "−")
   const cols = Math.ceil(nights.length / 2)

@@ -27,6 +27,23 @@ test("signed out: the page explains the rule and asks for an account", async ({ 
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/c\/january-2027$/)
 })
 
+test("never says nobody has joined: no count at zero, an empty board says when it fills up, RU and EN", async ({ page }) => {
+  for (const [path, nobody, starts] of [
+    [URL, /nobody/i, "The board fills up from 1 January."],
+    ["/ru/c/january-2027", /никто не присоединился|пока никого/i, "Счёт начнётся 1 января."],
+  ] as const) {
+    await page.goto(path)
+    await expect(page.getByRole("heading", { level: 1 }), path).toBeVisible()
+    await expect(page.getByText(nobody), path).toHaveCount(0)
+    const board = page.locator("section[aria-labelledby=board]")
+    if (TODAY < "2027-01-01" && (await board.locator("ol li").count()) === 0) {
+      await expect(board.getByText(starts), path).toBeVisible()
+      // the header line has the dates and the countdown, and no count at zero
+      await expect(page.getByRole("main").locator("header p").first(), path).not.toContainText(/·\s*$/)
+    }
+  }
+})
+
 test("Russian: the same page, written natively", async ({ page }) => {
   await page.goto("/ru/c/january-2027")
   await expect(page.getByRole("heading", { level: 1, name: "Январь: не пропускай дважды" })).toBeVisible()

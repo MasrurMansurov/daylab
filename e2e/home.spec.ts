@@ -41,6 +41,28 @@ test("the landing page shows no unfilled placeholder, RU and EN", async ({ page 
   }
 })
 
+test("what you can test: January's experiment comes first while one can join, then it's gone", async ({ page }) => {
+  // the server decides by the visitor's day: UTC before the time-zone cookie is set, then Dushanbe (playwright.config.ts)
+  const days = ["UTC", "Asia/Dushanbe"].map((timeZone) => new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date()))
+  const open = days.every((d) => d <= "2027-01-10")
+  test.skip(!open && days.some((d) => d <= "2027-01-10"), "the last day to join is ending in one of the two time zones")
+
+  for (const [path, name] of [
+    ["/en", "January: the phone sleeps outside the bedroom · join by 10 January"],
+    ["/ru", "Январь: телефон ночует вне спальни · запись до 10 января"],
+  ] as const) {
+    await page.goto(path)
+    const list = page.getByRole("list").filter({ has: page.locator('a[href$="/lab/screens-off"]') })
+    if (open) {
+      await expect(list.getByRole("link").first(), path).toHaveAccessibleName(name)
+      await expect(list.getByRole("link").first(), path).toHaveAttribute("href", `${path}/lab/phone-night`)
+    } else {
+      await expect(list.locator('a[href$="/lab/phone-night"]'), path).toHaveCount(0)
+    }
+    await expect(list.getByRole("link"), path).toHaveCount(open ? 6 : 5)
+  }
+})
+
 test("private pages ask to sign in", async ({ page }) => {
   for (const path of ["/en/me", "/en/wrapped"]) {
     await page.goto(path)
