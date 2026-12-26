@@ -31,9 +31,9 @@ export function Wordmark({ height = 16, className }: { height?: number; classNam
 }
 
 /** Mark + wordmark. */
-export function Logo({ href = "/" }: { href?: string }) {
+export function Logo({ href = "/", prefetch }: { href?: string; prefetch?: boolean }) {
   return (
-    <Link href={href} className="flex items-center gap-2 rounded-md" aria-label={BRAND_NAME}>
+    <Link href={href} prefetch={prefetch} className="flex items-center gap-2 rounded-md" aria-label={BRAND_NAME}>
       <LogoMark size={24} />
       <Wordmark height={16} className="translate-y-[1px]" />
     </Link>

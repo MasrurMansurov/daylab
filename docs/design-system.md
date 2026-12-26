@@ -75,7 +75,9 @@ Coral is the brand, and it must never read as an error.
 
 ## Space, radius, elevation
 
-- A 4 px grid. Page gutter 16 (phone) / 40 (desktop content). Cards pad 16 (phone) / 20–24.
+- A 4 px grid. One content grid on every page, `shell-container` (`globals.css`): up to 72 rem,
+  gutter 16 (phone) / 32 (tablet) / 40 (desktop). Text pages narrow their children (`*:max-w-2xl`),
+  never the container, so every page starts at the same left edge. Cards pad 16 (phone) / 20–24.
 - Lists are one surface with hairline dividers (`divide-y`), not a stack of cards.
 - Radius: controls 8–10, check-in square 12, cards 12 (`rounded-xl`), hero card 16. Nested radii
   add up (inner = outer − padding).
@@ -84,26 +86,53 @@ Coral is the brand, and it must never read as an error.
 
 ## Layout
 
-- **Phone:** a slim top bar (logo, language) and a bottom tab bar: Today · Experiments · Progress ·
-  Profile. One `<nav>`.
-- **Desktop (≥ 768 px):** a sidebar on the left (logo, the four sections, language and account at the
-  bottom), a wide content area up to 72 rem. Screens use the width: Today puts the experiment and the
-  morning rating side by side and shows each habit's week inline; Experiments has a main column and a
-  "Next" column.
-- `src/components/app-shell.tsx` is the frame; public pages keep `SiteHeader` / `SiteFooter`.
+One frame for the whole site, and no top bar anywhere: a sidebar on wide screens, a tab bar on
+phones. It lives in `app/[locale]/(shell)/layout.tsx`, so it stays put between pages.
+
+| Width | Frame |
+|---|---|
+| ≥ 1024 px | the sidebar, 248 px; folds to 64 px icons with tooltips (remembered on the device) |
+| 768–1023 px | the 64 px icon sidebar, always |
+| < 768 px | a bottom tab bar (four tabs); public pages put the logo at the top of the page, not fixed |
+
+- **The menu follows who you are, not the page.** Signed in: Today · Experiments · Progress · Profile
+  on every page, the public ones included (`/lab`, `/c/…`, `/templates`, `/u/…`, `/privacy`). A
+  visitor: Home · Experiments · Demo · Templates (on phones the fourth tab is Sign in, Templates is in
+  the footer). A demo guest gets the app menu inside the app and the visitor's on public pages, with
+  "Back to my habits" (on phones the "My habits" tab) instead of Sign in. `lib/nav.ts` `navFor`.
+- **The bottom of the sidebar:** signed in, Settings · language · the account (its menu holds only the
+  name, the public page and Sign out, nothing the sidebar already has); a visitor, language · Sign in.
+  Then the fold button (≥ 1024 px). On phones the language is in Settings (signed in) or the footer.
+- **The current item** is the section a page belongs to, nested pages included: a habit → Today,
+  `/lab/…` → Experiments, friends, archive, settings, wrapped, leaderboard → Profile. Pages outside the
+  sections (`/c/…`, `/u/…`, `/privacy`; `/demo`, `/templates` for an account) mark none.
+- **Back** on a nested page is one link, `components/shell/back-link.tsx`: the first thing in the page
+  above the title, to the parent in the address (`backOf`).
+- **No menu** on `/login`, `/confirm`, `/reset`, `/start`: only the logo.
+- **Static:** the menu streams in behind a placeholder of the same size, so a signed-in person never
+  sees the visitor's menu; the folded state is set on `<html data-sidebar>` by an inline script before
+  the first paint (`components/shell/sidebar-state.ts`). Variants: `wide:` (≥ 1024 px and not
+  folded), `collapsed:`, `keyboard:` (the phone keyboard is open: the tab bar steps aside).
+- **Content width:** pages that lay out in columns use container queries (`@container`, `@4xl:`), not
+  the viewport, since the sidebar takes 64–248 px of it. Today puts each habit's week inline;
+  Experiments has a main column and a "Next" column.
+- The tab bar clears the iPhone home indicator and the notch in landscape (`viewport-fit=cover`,
+  `env(safe-area-inset-*)`); the content column keeps room for it, so it never covers the footer or a
+  button. Printing hides the frame.
 
 ## Components
 
 | Component | File | Notes |
 |---|---|---|
 | Logo, mark, wordmark | `components/logo.tsx` | the only place the mark is drawn in JSX |
-| App frame | `components/app-shell.tsx`, `app-nav.tsx` | sidebar ↔ tab bar, one nav |
-| Habit row | `app/[locale]/(app)/dashboard/habit-card.tsx` | check-in (44 px square, 48 px target), name + dot, one streak line, the week, "…" menu |
-| Experiment on Today | `components/lab/experiment-today.tsx` | experiment + morning rating in one card; folds to two lines once the morning is rated |
+| Frame | `components/shell/site-shell.tsx`, `shell-nav.tsx`, `shell-bottom.tsx` | sidebar ↔ tab bar, one nav for every role |
+| Back | `components/shell/back-link.tsx` | one place, one look, to the parent in the address |
+| Habit row | `app/[locale]/(shell)/(app)/dashboard/habit-card.tsx` | check-in (44 px square, 48 px target), name + dot, one streak line, the week, "…" menu |
+| Experiment on Today | `components/lab/experiment-today.tsx` | during the season: experiment + morning rating in one card, folds to two lines once the morning is rated; before it and after the result: one row above the usual rating card |
 | Night cell | `components/lab/night-cell.tsx` | SVG: grey "as usual", coral diagonal "changed", outline "tonight", faint "not rated yet" |
 | Result dots | `components/lab/result-dots.tsx` | every morning a dot on a 1–5 scale, a bar for each mean; HTML, readable at any width |
-| Morning rating | `app/[locale]/(app)/dashboard/feeling-card.tsx` | the questions and the 1–5 scale are fixed (the pilot) |
-| Habit page "Today" | `app/[locale]/(app)/habits/[id]/habit-today.tsx` | check-in, mini version, steps, repair, "how automatic", autopilot |
+| Morning rating | `app/[locale]/(shell)/(app)/dashboard/feeling-card.tsx` | the questions and the 1–5 scale are fixed (the pilot) |
+| Habit page "Today" | `app/[locale]/(shell)/(app)/habits/[id]/habit-today.tsx` | check-in, mini version, steps, repair, "how automatic", autopilot |
 | Notice | `components/notice.tsx` | info / warning / success; never coral |
 | Buttons | `components/ui/button.tsx` | default (coral, one per screen), outline, ghost, destructive (tint) |
 
@@ -120,7 +149,12 @@ button scales down a touch. No loops, bounces, parallax or catch-all transitions
 - Touch targets ≥ 44 px on touch screens (`globals.css`); the check-in is 48 px.
 - State is never colour alone: done days carry a check, changed nights a diagonal, frozen days a sign.
 - `lang` on `<html>`, a skip link to `#main`, labelled regions (`aria-label` on the experiment card
-  and the nav).
+  and the nav). One "Main" navigation per page; the current item has `aria-current="page"`. Folded,
+  the sidebar keeps every name for screen readers and shows it as a tooltip on hover and keyboard
+  focus; the fold button says what it does and has `aria-expanded`.
+- `e2e/app-screens-nav.spec.ts` checks the menu on every screen, for an account, a guest and a
+  visitor, at 320 / 390 / 768 / 1024 / 1440 px and folded: in view, not covered, the right item
+  marked, no visitor menu flashing for an account, no layout shift.
 
 ## Link previews, share card, emails
 

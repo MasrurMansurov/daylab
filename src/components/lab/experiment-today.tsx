@@ -3,7 +3,7 @@
 import { ClockIcon } from "lucide-react"
 import { useState } from "react"
 
-import { FeelingCard } from "@/app/[locale]/(app)/dashboard/feeling-card"
+import { FeelingCard } from "@/app/[locale]/(shell)/(app)/dashboard/feeling-card"
 import { NightTap } from "@/components/lab/lab-client"
 import { LabLine } from "@/components/lab/lab-line"
 import { NightCell } from "@/components/lab/night-cell"
@@ -60,6 +60,24 @@ export function ExperimentToday({
         </Link>
         {line.lastNightB && line.lastNightB.followed === null && <NightTap slug={line.slug} night={line.lastNightB.day} value={null} />}
       </section>
+    )
+  }
+
+  // before the season and once the result is in, the experiment has nothing for tonight: one quiet
+  // row and the usual mood card under it (a half-empty two-column card read as broken on desktop)
+  if (line.kind === "upcoming" || line.kind === "result") {
+    return (
+      <div className="grid gap-3">
+        <LabLine line={line} />
+        {morning.open ? (
+          <FeelingCard today={feeling} />
+        ) : (
+          <p className="flex items-start gap-2 rounded-xl border bg-card px-4 py-3 text-sm text-pretty text-muted-foreground">
+            <ClockIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+            {t.feeling.morningAfter(morning.time)}
+          </p>
+        )}
+      </div>
     )
   }
 

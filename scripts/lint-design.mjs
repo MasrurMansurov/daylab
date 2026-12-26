@@ -27,8 +27,8 @@ const ROOT = new URL("..", import.meta.url).pathname
 /** Files allowed to use raw colors, each with the reason. */
 const COLOR_ALLOW = {
   // print sheets: fixed ink on paper, independent of the theme
-  "src/app/[locale]/habit-tracker-printable/printable-tracker.tsx": "print sheet",
-  "src/app/[locale]/year-in-pixels/year-in-pixels.tsx": "print sheet",
+  "src/app/[locale]/(shell)/(site)/habit-tracker-printable/printable-tracker.tsx": "print sheet",
+  "src/app/[locale]/(shell)/(site)/year-in-pixels/year-in-pixels.tsx": "print sheet",
 }
 /** Image routes (OG, share cards) style with inline CSS for the renderer, not the UI. */
 const SKIP_DIRS = ["src/app/api", "node_modules"]

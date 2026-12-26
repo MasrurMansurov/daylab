@@ -17,6 +17,9 @@ export function VisualViewportVars() {
     const update = () => {
       root.style.setProperty("--vvh", `${vv.height}px`)
       root.style.setProperty("--vvt", `${vv.offsetTop}px`)
+      // a keyboard takes more than a third of the screen: the phone's tab bar steps aside (keyboard: variant)
+      if (window.innerHeight - vv.height > window.innerHeight / 3) root.dataset.keyboard = ""
+      else delete root.dataset.keyboard
     }
     update()
     vv.addEventListener("resize", update)

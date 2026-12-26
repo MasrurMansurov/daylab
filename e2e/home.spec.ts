@@ -109,6 +109,7 @@ test("the closing button leads to the first habit; a guest on the site gets a wa
   for (const link of await page.getByRole("main").getByRole("link", { name: "Back to my habits" }).all()) {
     await expect(link).toHaveAttribute("href", "/en/dashboard")
   }
-  await page.getByRole("banner").getByRole("link", { name: "Back to my habits" }).click()
+  // the sidebar's way back (the tab bar's "My habits" on phones)
+  await page.locator("#sidebar").getByRole("link", { name: /^(My habits|Back to my habits)$/ }).filter({ visible: true }).click()
   await expect(page).toHaveURL(/\/dashboard$/)
 })

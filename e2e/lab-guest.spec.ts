@@ -101,9 +101,9 @@ test("guest → the challenge's page → save progress → (confirm the email) �
   await page.getByRole("button", { name: "Drink a glass of water" }).click()
   await page.getByRole("button", { name: "Skip" }).click()
   await expect(page).toHaveURL(/\/en\/dashboard$/, { timeout: 20_000 })
-  // the header's way back is quiet for a guest too: one green button per page
+  // the sidebar's way back (a tab on phones) is quiet for a guest too: one green button per page
   await page.goto("/en/c/january-2027")
-  const back = page.getByRole("banner").getByRole("link", { name: /^(My habits|Back to my habits)$/ })
+  const back = page.locator("#sidebar").getByRole("link", { name: /^(My habits|Back to my habits)$/ }).filter({ visible: true })
   await expect(back.first()).toBeVisible()
   expect(await back.first().getAttribute("class")).not.toMatch(/\bbg-primary\b/)
 

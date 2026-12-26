@@ -4,6 +4,38 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * The site's shell (components/shell): a sidebar from 1024px, a narrow icon rail from 768px,
+ * a tab bar on phones. The collapsed state is set on <html> before the first paint
+ * (SIDEBAR_SCRIPT in the root layout), so nothing jumps.
+ *   wide:      1024px and up, sidebar not collapsed (labels shown, tooltips off)
+ *   collapsed: the person folded the sidebar to icons
+ *   keyboard:  a phone's on-screen keyboard is open (components/visual-viewport.tsx)
+ */
+@custom-variant collapsed (&:where(html[data-sidebar="collapsed"] *));
+@custom-variant keyboard (&:where(html[data-keyboard] *));
+@custom-variant wide {
+  @media (width >= 64rem) {
+    &:where(html:not([data-sidebar="collapsed"]) *) {
+      @slot;
+    }
+  }
+}
+
+/* One grid for every page: the same width and gutters, so the content's left edge never moves. */
+@utility shell-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 72rem;
+  padding-inline: 1rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -253,16 +285,6 @@
     0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
     60% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--rot)); opacity: 1; }
     100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 6px)) scale(0.6) rotate(var(--rot)); opacity: 0; }
-  }
-}
-
-/* room for the phone tab bar (shown only to signed-in people, below md) */
-body:has([data-tabbar]) {
-  padding-bottom: calc(4rem + env(safe-area-inset-bottom));
-}
-@media (min-width: 48rem) {
-  body:has([data-tabbar]) {
-    padding-bottom: 0;
   }
 }
 

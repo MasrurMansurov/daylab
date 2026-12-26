@@ -71,14 +71,14 @@ test.describe("on a 320px phone", () => {
     expect(problems).toEqual([])
   })
 
-  // a guest on the site gets "My habits" instead of "Sign in" — still within 320px
-  test("a demo guest's header fits on public pages", async ({ page }) => {
+  // a guest on the site gets "My habits" instead of "Sign in" in the tab bar — still within 320px
+  test("a demo guest's tab bar fits on public pages", async ({ page }) => {
     await page.goto("/ru/demo")
     await page.getByRole("button", { name: "Попробовать без регистрации" }).first().click()
     await expect(page).toHaveURL(/\/dashboard$/, { timeout: 20_000 })
     for (const path of ["/ru", "/en"]) {
       await page.goto(path)
-      await expect(page.getByRole("banner").getByRole("link", { name: /^(Привычки|My habits)$/ })).toBeVisible()
+      await expect(page.getByRole("navigation", { name: /^(Основное меню|Main)$/ }).getByRole("link", { name: /^(Мои привычки|My habits)$/ })).toBeVisible()
       expect(await layoutProblems(page), path).toEqual([])
     }
   })

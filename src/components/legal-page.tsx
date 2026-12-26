@@ -1,7 +1,5 @@
 import type { Metadata } from "next"
 
-import { SiteFooter } from "@/components/site-footer"
-import { SiteHeader } from "@/components/site-header"
 import { LEGAL, LEGAL_UPDATED, CONTACT_URL, type LegalKind } from "@/content/legal"
 import { formatDay } from "@/i18n"
 import { getT } from "@/i18n/server"
@@ -20,9 +18,8 @@ export async function LegalPage({ kind }: { kind: LegalKind }) {
   const doc = LEGAL[kind][locale]
   return (
     <>
-      <SiteHeader />
       <main id="main" className="flex-1">
-        <article className="mx-auto grid max-w-2xl gap-8 px-4 py-14">
+        <article className="shell-container grid gap-8 py-14 *:max-w-2xl">
           <header className="grid gap-3">
             <h1 className="text-[26px] leading-tight font-semibold tracking-tight sm:text-3xl">{doc.title}</h1>
             <p className="text-sm text-muted-foreground">
@@ -55,7 +52,6 @@ export async function LegalPage({ kind }: { kind: LegalKind }) {
           </p>
         </article>
       </main>
-      <SiteFooter />
     </>
   )
 }

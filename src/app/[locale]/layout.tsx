@@ -6,6 +6,7 @@ import type { Metadata, Viewport } from "next"
 import { Golos_Text } from "next/font/google"
 import { notFound } from "next/navigation"
 
+import { SIDEBAR_SCRIPT } from "@/components/shell/sidebar-state"
 import { EARLY_TAP_SCRIPT } from "@/lib/early-tap-script"
 import { STORAGE_RENAME_SCRIPT } from "@/lib/storage-rename-script"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -53,6 +54,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
+  // the installed app on an iPhone: the page reaches the edges, the shell keeps clear of the
+  // notch and the home indicator with env(safe-area-inset-*)
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: BRAND_COLORS.paper },
     { media: "(prefers-color-scheme: dark)", color: BRAND_COLORS.paperDark },
@@ -74,6 +78,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
         <script dangerouslySetInnerHTML={{ __html: STORAGE_RENAME_SCRIPT }} />
         {/* a tap before the page comes alive is remembered, not lost (see early-tap.tsx) */}
         <script dangerouslySetInnerHTML={{ __html: EARLY_TAP_SCRIPT }} />
+        {/* a folded sidebar is folded at the first paint (components/shell/sidebar-state.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_SCRIPT }} />
         {/* WCAG 2.4.1: the first Tab jumps past the header straight to the page */}
         <a
           href="#main"

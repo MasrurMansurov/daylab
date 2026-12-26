@@ -63,6 +63,15 @@ export const ru: Dictionary = {
     accountMenu: "Меню аккаунта",
     toggleTheme: "Сменить тему",
     language: "Язык",
+    home: "Главная",
+    demo: "Демо",
+    templates: "Шаблоны",
+    signIn: "Войти",
+    backToHabits: "К моим привычкам",
+    backToHabitsShort: "Мои привычки",
+    back: "Назад",
+    collapse: "Свернуть панель",
+    expand: "Развернуть панель",
   },
   home: {
     title: "Помогает ли привычка именно вам?",
@@ -351,6 +360,7 @@ export const ru: Dictionary = {
     byWeekdaySub: "Когда вы обычно это делаете",
   },
   settings: {
+    language: { title: "Язык", text: "Язык приложения и уведомлений." },
     theme: {
       title: "Тема",
       text: "По умолчанию — как на устройстве. Выбор хранится на этом устройстве.",

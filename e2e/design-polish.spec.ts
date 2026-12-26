@@ -13,8 +13,8 @@ test("landing: one main and one second action; sign-in is a quiet link", async (
   await expect(hero.getByText("or look at an example with two months of data")).toHaveCount(0)
   // the example stays reachable, once, under the live demo
   await expect(page.getByRole("link", { name: /Open the full demo/ })).toHaveCount(1)
-  // the header's sign-in isn't a second green button
-  const signIn = page.getByRole("banner").getByRole("link", { name: "Sign in" })
+  // the sidebar's sign-in (the tab bar's on phones) isn't a second green button
+  const signIn = page.locator("#sidebar").getByRole("link", { name: "Sign in" }).filter({ visible: true })
   await expect(signIn).toBeVisible()
   expect(await signIn.getAttribute("class")).not.toMatch(/\bbg-primary\b/)
 })
