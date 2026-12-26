@@ -15,7 +15,10 @@ test("a habit with an if-then plan shows when to do it", async ({ page }) => {
   await page.getByRole("button", { name: "Create habit" }).click()
 
   const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: name }) })
-  await expect(card.getByText("When: after brushing my teeth")).toBeVisible()
+  // the plan shows on the habit's page now (Today's row keeps to check-in, name, streak and week)
+  await card.getByRole("link", { name }).click()
+  await expect(page.getByText("When: after brushing my teeth")).toBeVisible()
+  await page.goto("/dashboard")
 
   // clean up
   await card.getByRole("button", { name: "Habit actions" }).click()

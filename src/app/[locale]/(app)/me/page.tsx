@@ -26,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function MePage() {
   const { t } = await getT()
   return (
-    <div className="mx-auto grid max-w-2xl gap-8">
-      <h1 className="sr-only">{t.me.title}</h1>
+    <div className="grid w-full gap-8">
+      <h1 className="text-[28px] leading-tight font-semibold tracking-tight md:text-[32px]">{t.me.title}</h1>
       <Suspense fallback={<Skeleton className="h-64 rounded-xl" />}>
         <Hub />
       </Suspense>
@@ -87,7 +87,8 @@ async function Hub() {
   const name = profile?.display_name || profile?.username || ""
 
   return (
-    <>
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
+      <div className="grid gap-8">
       {!user.isGuest && profile && (
         <div className="flex items-center gap-3">
           {profile.avatar_url ? (
@@ -136,14 +137,19 @@ async function Hub() {
         </section>
       )}
 
+      </div>
+      <div className="grid gap-8 lg:row-span-2">
       {stats && (
-        <section aria-labelledby="me-achievements" className="grid gap-2">
-          <h2 id="me-achievements" className="px-1 text-sm text-muted-foreground">
-            {t.achievements.title}
+        <section id="me-achievements" aria-labelledby="me-achievements-title" className="grid scroll-mt-24 gap-2">
+          <h2 id="me-achievements-title" className="flex items-baseline justify-between gap-3 px-1 text-sm text-muted-foreground">
+            <span>{t.achievements.title}</span>
+            <span className="tabular-nums">{t.achievements.subtitle(evaluateAchievements(stats).filter((a) => a.earned).length, evaluateAchievements(stats).length)}</span>
           </h2>
           <Achievements achievements={evaluateAchievements(stats)} locale={locale} />
         </section>
       )}
+      </div>
+      <div className="grid gap-8">
 
       <section aria-labelledby="me-tools" className="grid gap-2">
         <h2 id="me-tools" className="px-1 text-sm text-muted-foreground">
@@ -172,6 +178,7 @@ async function Hub() {
           </a>
         </p>
       </div>
-    </>
+      </div>
+    </div>
   )
 }

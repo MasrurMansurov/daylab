@@ -45,7 +45,8 @@ test("join with a new daily habit, appear on the board as 'You', see it on Today
   test.slow()
   const page = await signedIn(browser, TESTER)
 
-  // Today announces it (from a month before the start)
+  // Profile announces it under "Together" (from a month before the start; it was on Today before the redesign)
+  await page.goto("/en/me")
   const line = page.locator('a[href$="/c/january-2027"]')
   await expect(line).toContainText("Open challenge for January")
 
@@ -62,9 +63,10 @@ test("join with a new daily habit, appear on the board as 'You', see it on Today
     // the habit's name is mine to see only — never on the board
     await expect(board.getByText("E2E January habit")).toHaveCount(0)
 
-    await page.goto("/en/dashboard")
+    await page.goto("/en/me")
     // before 1 January "starts in N days", during it "N days so far"
     await expect(line).toContainText("January challenge:")
+    await page.goto("/en/dashboard")
     await expect(page.getByText("E2E January habit")).toBeVisible() // a normal habit on Today
 
     await page.goto(URL)

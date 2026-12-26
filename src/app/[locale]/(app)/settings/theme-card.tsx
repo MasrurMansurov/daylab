@@ -32,7 +32,7 @@ export function ThemeCard() {
         <CardDescription>{t.settings.theme.text}</CardDescription>
       </CardHeader>
       <CardContent>
-        <div role="radiogroup" aria-label={t.settings.theme.title} className="grid grid-cols-3 gap-1 rounded-lg border bg-muted/40 p-1">
+        <div role="radiogroup" aria-label={t.settings.theme.title} className="grid grid-cols-1 gap-1 rounded-lg border bg-muted/40 p-1 min-[420px]:grid-cols-3">
           {options.map(({ value, label, Icon }) => (
             <button
               key={value}

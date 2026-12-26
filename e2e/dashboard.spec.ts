@@ -32,8 +32,9 @@ test.beforeEach(async ({ page }) => {
 
 test("dashboard shows habits and stats", async ({ page }) => {
   await expect(page.locator("section h3")).toHaveCount(4)
-  await expect(page.getByText("30-day rate")).toBeVisible()
+  // the summary numbers moved from Today to Progress (redesign: Today keeps to checking in)
   await page.goto("/progress")
+  await expect(page.getByText("30-day rate")).toBeVisible()
   await expect(page.getByText("Activity", { exact: true })).toBeVisible()
 })
 
@@ -132,7 +133,9 @@ test("archive, undo, archive again and restore from the archive page", async ({ 
   await cardOf(name).getByRole("button", { name: "Habit actions" }).click()
   await page.getByRole("menuitem", { name: "Archive" }).click()
   await expect(cardOf(name)).toHaveCount(0)
-  await page.getByRole("link", { name: /archived habit/ }).click()
+  // the archive is reached from Profile now (its link left Today in the redesign)
+  await page.goto("/me")
+  await page.getByRole("link", { name: /^Archive/ }).click()
   await expect(page).toHaveURL(/\/archive$/)
 
   // an archived habit can still be checked off on its own page
@@ -186,11 +189,12 @@ test("upload and remove a profile photo", async ({ page }) => {
     page.getByLabel("Upload profile photo").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG })
   )
   await expect(page.getByText("Avatar updated")).toBeVisible()
-  await expect(page.locator("header [data-slot=avatar] img")).toHaveAttribute("src", /\/storage\/v1\/object\/public\/avatars\//)
+  // the account (with its avatar) sits at the bottom of the sidebar now, not in a header
+  await expect(page.locator("aside [data-slot=avatar] img")).toHaveAttribute("src", /\/storage\/v1\/object\/public\/avatars\//)
 
   await clickAction(page, page.getByRole("button", { name: "Remove" }))
   await expect(page.getByText("Avatar removed")).toBeVisible()
-  await expect(page.locator("header [data-slot=avatar] img")).toHaveCount(0)
+  await expect(page.locator("aside [data-slot=avatar] img")).toHaveCount(0)
 })
 
 test("rejects non-image files before uploading", async ({ page }) => {
@@ -214,7 +218,9 @@ test("add a note to today's check-in and see it on the habit page", async ({ pag
 
   const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: "No sugar" }) })
   const note = `E2E note ${Date.now()}`
-  await card.getByRole("button", { name: /^(Add a note|Edit note)$/ }).click()
+  // the note is in the habit's "…" menu now (the row keeps to check-in, name, streak and week)
+  await card.getByRole("button", { name: "Habit actions" }).click()
+  await page.getByRole("menuitem", { name: /^(Add a note|Edit note)$/ }).click()
   const dialog = page.getByRole("dialog")
   await dialog.getByRole("textbox").fill(note)
   await clickAction(page, dialog.getByRole("button", { name: "Save", exact: true }))

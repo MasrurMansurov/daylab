@@ -23,14 +23,14 @@ test("signed in: the site and the logo open Today; ?home still shows the landing
 
   // "About Daylab" opens the landing page on purpose
   await page.goto("/en?home")
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("The habit tracker that forgives")
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Does this habit actually work for you?")
 })
 
 test("signed out: the landing page as usual", async ({ page }) => {
   const res = await page.goto("/en")
   expect(res!.status()).toBe(200)
   await expect(page).toHaveURL(/\/en$/)
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("The habit tracker that forgives")
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Does this habit actually work for you?")
 })
 
 test("private pages ask to sign in", async ({ page }) => {
@@ -67,7 +67,7 @@ test("the closing button leads to the first habit; a guest on the site gets a wa
 
   // a demo guest is not redirected away from the landing page — and sees it as a visitor
   await page.goto("/en")
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("The habit tracker that forgives")
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Does this habit actually work for you?")
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Today" })).toHaveCount(0)
   // the main button now leads back too (decided in the browser: the landing stays one cached page)
   // (the hero's and the closing one)

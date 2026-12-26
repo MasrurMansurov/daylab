@@ -101,7 +101,7 @@ test("a guest with check-ins and an unsent offline check-in keeps all of it", as
   await cell(guest, queuedId).click()
   const queue = await guest.evaluate(() => Object.entries(localStorage).filter(([k]) => k.startsWith("daylab:offline:")))
   expect(queue.length).toBe(1)
-  await guest.evaluate(() => localStorage.setItem("daylab:character", "off"))
+  await guest.evaluate(() => localStorage.setItem("daylab:reminder-sound", "off"))
   await first.setOffline(false)
 
   // what the old address would hold: the session cookie, the queue and a setting in its storage
@@ -110,7 +110,7 @@ test("a guest with check-ins and an unsent offline check-in keeps all of it", as
     ({ entries }) => {
       if (location.host === "old.localhost:3200" && !sessionStorage.getItem("seeded")) {
         for (const [k, v] of entries) localStorage.setItem(k, v)
-        localStorage.setItem("daylab:character", "off")
+        localStorage.setItem("daylab:reminder-sound", "off")
         sessionStorage.setItem("seeded", "1")
       }
     },
@@ -124,7 +124,8 @@ test("a guest with check-ins and an unsent offline check-in keeps all of it", as
   await expect(page.getByText(/^With no check-ins, your guest data will be deleted in \d+ days/)).toBeVisible()
   await expect(cell(page, savedId)).toHaveAttribute("aria-pressed", "true")
   await expect(cell(page, queuedId)).toHaveAttribute("aria-pressed", "true")
-  await expect(page.locator("html")).toHaveAttribute("data-character", "off")
+  // (the redesign removed the companion and its switch: the chime is the per-device setting now)
+  expect(await page.evaluate(() => localStorage.getItem("daylab:reminder-sound"))).toBe("off")
   await page.reload()
   await expect(cell(page, queuedId)).toHaveAttribute("aria-pressed", "true") // saved, not just shown
   // the old address let go of the guest session (only one place may use its refresh token)
@@ -186,7 +187,7 @@ test("a code works once, for two minutes; unclaimed ones are cleaned up", async 
   await signIn(await first.newPage(), DEMO)
   const old = await onOldAddress(browser, first)
   const start = async () => {
-    const res = await old.request.post(`${OLD}/api/handoff`, { data: { storage: { "daylab:character": "off" } }, headers: { Origin: OLD } })
+    const res = await old.request.post(`${OLD}/api/handoff`, { data: { storage: { "daylab:reminder-sound": "off" } }, headers: { Origin: OLD } })
     expect(res.status()).toBe(200)
     return ((await res.json()) as { code: string }).code
   }

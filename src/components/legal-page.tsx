@@ -24,7 +24,7 @@ export async function LegalPage({ kind }: { kind: LegalKind }) {
       <main id="main" className="flex-1">
         <article className="mx-auto grid max-w-2xl gap-8 px-4 py-14">
           <header className="grid gap-3">
-            <h1 className="text-3xl font-semibold tracking-tight">{doc.title}</h1>
+            <h1 className="text-[26px] leading-tight font-semibold tracking-tight sm:text-3xl">{doc.title}</h1>
             <p className="text-sm text-muted-foreground">
               {doc.updated}: <time dateTime={LEGAL_UPDATED}>{formatDay(locale, LEGAL_UPDATED as ISODate, { year: "numeric", month: "long", day: "numeric" })}</time>
             </p>

@@ -254,6 +254,7 @@ export const en = {
     confirmEmail: "Check your inbox to confirm your email.",
   },
   dashboard: {
+    invites: (n: number) => (n === 1 ? "An invitation is waiting in Friends" : `${n} invitations are waiting in Friends`),
     newLine: "Daylab helps you check, fairly, whether it actually works for you.",
     doneOf: (done: number, total: number) => `${done} of ${total} done`,
     welcome: (name?: string | null) => `Welcome${name ? `, ${name}` : ""}`,
@@ -376,6 +377,7 @@ export const en = {
     doneToday: "Done today",
   },
   habitPage: {
+    freezesLeft: (left: number, total: number) => `Freezes left this month: ${left} of ${total}`,
     today: "Today",
     doneToday: "Done",
     notYet: "Not checked in yet",

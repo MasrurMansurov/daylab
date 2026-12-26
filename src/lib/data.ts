@@ -30,6 +30,8 @@ export type Habit = Pick<Tables<"habits">, "id" | "name" | "description" | "colo
   remind_at?: string | null
   /** optional steps in order (owner only) */
   steps?: { id: string; title: string }[]
+  /** the day it was created in the owner's time zone (created_at is UTC: just after midnight it's still "yesterday") */
+  created_on?: string
 }
 export type HabitLog = Pick<Tables<"habit_logs">, "habit_id" | "log_date"> & { is_mini?: boolean }
 
@@ -196,6 +198,7 @@ export async function getDashboardData() {
     profile: profileRes.data,
     habits: habitsRes.data.map(({ habit_reminders, habit_steps, ...h }): Habit => ({
       ...h,
+      created_on: localDay(h.created_at, timeZone),
       remind_at: habit_reminders?.remind_at.slice(0, 5) ?? null,
       steps: habit_steps.map(({ id, title }) => ({ id, title })),
     })),
@@ -515,6 +518,29 @@ export async function getPacts(): Promise<Pact[]> {
 }
 
 /** The viewer's active habits, for pickers. */
+/**
+ * My check-ins on the habits I've put into pacts (for the shared streaks on Friends, where pacts
+ * live now): habit id → days, the last ~13 months. Nothing when there are no pacts.
+ */
+export async function getPactCheckins(habitIds: string[]): Promise<Record<string, string[]>> {
+  if (habitIds.length === 0) return {}
+  const user = await requireUser()
+  const [{ today }, supabase] = await Promise.all([getToday(), createClient()])
+  const logs = await fetchAllLogs((from, to) =>
+    supabase
+      .from("habit_logs")
+      .select("habit_id, log_date")
+      .eq("user_id", user.id)
+      .in("habit_id", habitIds)
+      .gte("log_date", addDays(today, -400))
+      .order("log_date")
+      .range(from, to)
+  )
+  const out: Record<string, string[]> = {}
+  for (const l of logs) (out[l.habit_id] ??= []).push(l.log_date)
+  return out
+}
+
 export async function getMyHabitChoices() {
   const user = await requireUser()
   const supabase = await createClient()
@@ -930,6 +956,21 @@ export const getLab = cache(async (slug: string): Promise<LabView | null> => {
     },
   }
 })
+
+/**
+ * Invitations waiting for me (a pact, a challenge): Today shows one quiet line for them, since
+ * pacts and challenges live in Profile → Friends now. Two counts, nothing else.
+ */
+export async function getPendingInvites(): Promise<number> {
+  const user = await requireUser()
+  if (user.isGuest) return 0
+  const supabase = await createClient()
+  const [{ count: pacts }, { count: challenges }] = await Promise.all([
+    supabase.from("pacts").select("id", { count: "exact", head: true }).eq("invitee_id", user.id).eq("status", "pending"),
+    supabase.from("challenge_members").select("challenge_id", { count: "exact", head: true }).eq("user_id", user.id).eq("status", "invited"),
+  ])
+  return (pacts ?? 0) + (challenges ?? 0)
+}
 
 /** My achievement stats (Profile shows the badges now, not Progress). */
 export async function getDashboardStats() {

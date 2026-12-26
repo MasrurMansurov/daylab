@@ -6,9 +6,12 @@ describe("sectionOf", () => {
   it("maps every app page to one section", () => {
     expect(sectionOf("/dashboard")).toBe("today")
     expect(sectionOf("/habits/123")).toBe("today")
+    expect(sectionOf("/experiments")).toBe("lab")
+    expect(sectionOf("/lab/phone-night")).toBe("lab")
     expect(sectionOf("/progress")).toBe("progress")
-    expect(sectionOf("/friends")).toBe("friends")
-    expect(sectionOf("/leaderboard")).toBe("friends")
+    // the redesign: friends (pacts, challenges) and the leaderboard belong to Profile
+    expect(sectionOf("/friends")).toBe("me")
+    expect(sectionOf("/leaderboard")).toBe("me")
     expect(sectionOf("/me")).toBe("me")
     expect(sectionOf("/archive")).toBe("me")
     expect(sectionOf("/settings")).toBe("me")
@@ -20,5 +23,6 @@ describe("sectionOf", () => {
     expect(sectionOf("/u/demo")).toBeNull()
     expect(sectionOf("/dashboards")).toBeNull()
     expect(sectionOf("/meetings")).toBeNull()
+    expect(sectionOf("/experimentsx")).toBeNull()
   })
 })

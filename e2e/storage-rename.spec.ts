@@ -24,15 +24,15 @@ test("an offline check-in saved under the old name is still sent, and settings s
   await page.evaluate(
     ({ OLD, habitId, today }) => {
       localStorage.setItem(`${OLD}offline:demo`, JSON.stringify([{ habitId, date: today, done: true }]))
-      localStorage.setItem(`${OLD}character`, "off")
+      localStorage.setItem(`${OLD}reminder-sound`, "off")
       sessionStorage.setItem(`${OLD}tz-synced`, "Asia/Dushanbe")
     },
     { OLD, habitId, today }
   )
 
   await page.reload()
-  // the setting applied before the first paint (the inline script ran after the move)
-  await expect(page.locator("html")).toHaveAttribute("data-character", "off")
+  // the setting moved to the new name (the companion switch is gone: the chime is the device setting now)
+  expect(await page.evaluate((k) => localStorage.getItem(k), `${NEW}reminder-sound`)).toBe("off")
   // the queued check-in was sent: saved on the server, still there after another reload
   const cell = page.locator(`#${id} button[aria-pressed][aria-label^="Mark"]`).first()
   await expect(cell).toHaveAttribute("aria-pressed", "true")
@@ -43,10 +43,10 @@ test("an offline check-in saved under the old name is still sent, and settings s
   // nothing left under the old name; the rest under the new one
   const keys = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)])
   expect(keys.filter((k) => k.startsWith(OLD))).toEqual([])
-  expect(keys).toContain(`${NEW}character`)
+  expect(keys).toContain(`${NEW}reminder-sound`)
 
   // restore the demo
-  await page.evaluate((k) => localStorage.removeItem(k), `${NEW}character`)
+  await page.evaluate((k) => localStorage.removeItem(k), `${NEW}reminder-sound`)
   await untilLive(cell)
   await cell.click()
   await expect(cell).toHaveAttribute("aria-pressed", "false")

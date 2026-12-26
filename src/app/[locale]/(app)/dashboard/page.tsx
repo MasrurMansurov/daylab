@@ -5,7 +5,7 @@ import { Suspense } from "react"
 
 import { Skeleton } from "@/components/ui/skeleton"
 import { evaluateAchievements } from "@/lib/achievements"
-import { getDashboardData, getRecentCheers, getTodayLab } from "@/lib/data"
+import { getDashboardData, getPendingInvites, getRecentCheers, getTodayLab } from "@/lib/data"
 
 import { DashboardView } from "./dashboard-view"
 
@@ -23,8 +23,8 @@ export default function DashboardPage() {
 
 async function Dashboard() {
   // pacts, challenges and the open challenge live in Profile now: Today doesn't ask for them
-  const [{ user, habits, logs, today, profile, todayNotes, todaySteps, stats, repairs, pauses, strength, feelings, spareRepairs }, cheers, lab] =
-    await Promise.all([getDashboardData(), getRecentCheers(), getTodayLab()])
+  const [{ user, habits, logs, today, profile, todayNotes, todaySteps, stats, repairs, pauses, strength, feelings, spareRepairs }, cheers, lab, invites] =
+    await Promise.all([getDashboardData(), getRecentCheers(), getTodayLab(), getPendingInvites()])
   return (
     <DashboardView
       habits={habits}
@@ -41,6 +41,7 @@ async function Dashboard() {
       cheers={cheers}
       spareRepairs={spareRepairs}
       lab={lab}
+      invites={invites}
       journey={{
         guest: user.isGuest,
         since: (profile?.created_at ?? today).slice(0, 10),

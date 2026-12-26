@@ -37,8 +37,10 @@ test("a weekly challenge with a stake: invite, join, standings", async ({ browse
     await expect(challengesCard(tester).getByText("Steps duel")).toBeVisible()
     await expect(challengesCard(tester).getByText("Loser buys coffee")).toBeVisible()
 
-    // demo is invited on the Today screen and joins with one of their habits
-    await demo.reload()
+    // demo sees the invitation on Today (one line, since the redesign) and joins in Friends with one of their habits
+    await demo.goto("/dashboard")
+    await demo.getByRole("link", { name: /invitations? (is|are) waiting in Friends/ }).click()
+    await expect(demo).toHaveURL(/\/friends$/)
     // demo may have other invites (real people use the demo account) — use the tester's one
     const invite = challengesCard(demo).getByRole("listitem").filter({ hasText: "E2E Tester invited you" })
     await expect(invite).toBeVisible()

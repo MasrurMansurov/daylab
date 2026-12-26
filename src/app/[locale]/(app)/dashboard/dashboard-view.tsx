@@ -10,6 +10,7 @@ import {
   CloudOffIcon,
   TreePalmIcon,
   PlusIcon,
+  UsersIcon,
 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react"
@@ -71,6 +72,8 @@ type Props = {
   cheers?: { highFives: string[]; nudges: string[] }
   /** spare streak repairs from accepted invites */
   spareRepairs?: number
+  /** pact and challenge invitations waiting for me: one quiet line to Profile → Friends */
+  invites?: number
   /** how far along the person is: what Today shows them (lib/journey.ts) */
   journey: Journey
   /** check-ins ever (server): 0 → the next one is the first */
@@ -79,7 +82,7 @@ type Props = {
 
 type Toggle = { habitId: string; date: ISODate; done: boolean; mini?: boolean }
 
-export function DashboardView({ habits: serverHabits, logs, today, profile, todayNotes, todaySteps = {}, achievements, repairs, pauses, strength, feelings, cheers, spareRepairs = 0, lab = null, journey, totalCheckins }: Props) {
+export function DashboardView({ habits: serverHabits, logs, today, profile, todayNotes, todaySteps = {}, achievements, repairs, pauses, strength, feelings, cheers, spareRepairs = 0, lab = null, invites = 0, journey, totalCheckins }: Props) {
   const { locale, t } = useI18n()
   // while an experiment still takes people, its invitation comes right after the first check-in
   const show = disclosure(journey, { labJoinUntil: lab?.line.kind === "invite" ? labProtocol(lab.line.slug)?.joinUntil : null })
@@ -460,6 +463,15 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, toda
       )}
 
       {experimentBlock}
+
+      {/* an invitation from a friend (a pact, a challenge) waits in Profile → Friends: say so here */}
+      {invites > 0 && (
+        <Link href="/friends" className="group flex items-center gap-3 rounded-xl border bg-card px-4 py-3.5 text-sm transition-colors hover:bg-muted/50">
+          <UsersIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <span className="min-w-0 flex-1 font-medium">{t.dashboard.invites(invites)}</span>
+          <ChevronRightIcon className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </Link>
+      )}
 
       {habits.length === 0 ? (
         <>

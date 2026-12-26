@@ -256,6 +256,7 @@ export const ru: Dictionary = {
     confirmEmail: "Проверьте почту, чтобы подтвердить email.",
   },
   dashboard: {
+    invites: (n: number) => `Вас ${n === 1 ? "ждёт приглашение" : `ждут приглашения: ${n}`} — в «Друзьях»`,
     newLine: "Daylab поможет честно проверить, помогает ли она именно вам.",
     doneOf: (done: number, total: number) => `${done} из ${total} отмечено`,
     welcome: (name?: string | null) => `Добро пожаловать${name ? `, ${name}` : ""}`,
@@ -380,6 +381,7 @@ export const ru: Dictionary = {
     doneToday: "Сегодня отмечено",
   },
   habitPage: {
+    freezesLeft: (left: number, total: number) => `Заморозок в этом месяце: ${left} из ${total}`,
     today: "Сегодня",
     doneToday: "Отмечено",
     notYet: "Ещё не отмечено",

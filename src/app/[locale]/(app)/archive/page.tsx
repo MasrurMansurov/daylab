@@ -23,7 +23,7 @@ export default async function ArchivePage() {
         <Button variant="ghost" size="sm" className="w-fit" render={<Link href="/dashboard" />}>
           <ArrowLeftIcon /> {t.common.dashboard}
         </Button>
-        <h1 className="text-2xl font-semibold tracking-tight">{t.archive.title}</h1>
+        <h1 className="text-[28px] leading-tight font-semibold tracking-tight md:text-[32px]">{t.archive.title}</h1>
         <p className="text-sm text-muted-foreground">
           {t.archive.subtitle}
         </p>

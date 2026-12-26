@@ -90,7 +90,7 @@ export function HabitCard({
   const target = habit.target_per_week
   const bridges = useMemo(() => new Set<ISODate>([...(paused ?? []), ...(repaired ?? [])]), [paused, repaired])
   const streak = habitStreak(done, today, target, bridges)
-  const createdOn = habit.created_at.slice(0, 10)
+  const createdOn = habit.created_on ?? habit.created_at.slice(0, 10)
   // the monthly repair first; when it's used, a spare one from an invite can step in
   const withGift = monthlyRepairUsed && spareRepairs > 0
   const repair = target >= 7 && !paused?.has(today) ? repairCandidate(done, today, bridges, monthlyRepairUsed && !withGift) : null
@@ -134,7 +134,7 @@ export function HabitCard({
   const yesterday = addDays(today, -1)
   const keptYesterday = !doneToday && Boolean(streak.frozen?.has(yesterday))
   const line = repair ? (
-    <Link href={`/habits/${habit.id}#repair`} className="text-foreground underline-offset-4 hover:underline">
+    <Link href={`/habits/${habit.id}#repair`} className="inline-flex min-h-6 items-center text-foreground underline-offset-4 hover:underline">
       {t.repair.offer(repair.streak)}
     </Link>
   ) : keptYesterday ? (
@@ -209,7 +209,14 @@ export function HabitCard({
           {todayNote && <StickyNoteIcon className="mt-[0.5lh] size-3.5 shrink-0 -translate-y-1/2 text-muted-foreground" aria-label={t.notes.edit} />}
         </h3>
         <p className="mt-0.5 text-sm text-pretty text-muted-foreground tabular-nums">
-          {miniToday ? t.habit.miniDoneHint : line}
+          {miniToday ? (
+            // the mini version counts for the streak: say both
+            <>
+              <span className="text-foreground">{t.habit.streak(streak.current, streak.unit)}</span> · {t.habit.miniDoneHint}
+            </>
+          ) : (
+            line
+          )}
         </p>
       </div>
 

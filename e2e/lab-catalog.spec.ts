@@ -39,7 +39,8 @@ test("a rolling experiment starts tonight; meanwhile the January one says: one a
 
     // Today shows tonight's condition of this experiment
     await page.goto("/en/dashboard")
-    await expect(page.locator('a[href$="/lab/three-lines"]').first()).toContainText("Night 1 of 28")
+    await expect(page.getByRole("region", { name: "Experiments" })).toContainText("Night 1 of 28")
+    await expect(page.locator('a[href$="/lab/three-lines"]').first()).toBeVisible()
 
     // the January experiment can't overlap it
     await page.goto("/en/lab/phone-night")

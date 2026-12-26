@@ -1,5 +1,7 @@
 import {
   ArrowLeftIcon,
+  BellIcon,
+  SnowflakeIcon,
   GraduationCapIcon,
   LockIcon,
   RotateCcwIcon,
@@ -23,7 +25,7 @@ import { getHabitDetail } from "@/lib/data"
 import { formatDay, type Dictionary, type Locale } from "@/i18n"
 import { addDays, weekdayMon0, type ISODate } from "@/lib/dates"
 import { habitColor } from "@/lib/habit-colors"
-import { bridgesFor, completionRate, habitStreak } from "@/lib/streaks"
+import { bridgesFor, completionRate, FREEZES_PER_MONTH, habitStreak } from "@/lib/streaks"
 import { graduation, habitStrength } from "@/lib/strength"
 import { cn } from "@/lib/utils"
 
@@ -101,7 +103,7 @@ async function HabitDetail({ params, searchParams }: Props) {
         <div className="grid gap-1">
           <div className="flex items-center gap-2">
             <span className={cn("size-3 rounded-full", color.dot)} />
-            <h1 className="text-2xl font-semibold tracking-tight">{habit.name}</h1>
+            <h1 className="text-[28px] leading-tight font-semibold tracking-tight md:text-[32px]">{habit.name}</h1>
             {habit.archived_at && <Badge variant="secondary">{t.habitPage.archivedBadge}</Badge>}
             {habit.is_private && (
               <Badge variant="outline" className="gap-1">
@@ -116,6 +118,17 @@ async function HabitDetail({ params, searchParams }: Props) {
           {habit.cue && (
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground" title={t.habit.planTitle}>
               <ClockArrowUpIcon className="size-4" aria-hidden /> {t.habit.when(habit.cue)}
+            </p>
+          )}
+          {habit.remind_at && (
+            <p className="flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
+              <BellIcon className="size-4" aria-hidden /> {t.habitForm.remindAt}: {habit.remind_at}
+            </p>
+          )}
+          {/* moved here from Today's card: the month's freezes (daily habits) */}
+          {streak.freezesUsed !== undefined && (
+            <p className="flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
+              <SnowflakeIcon className="size-4" aria-hidden /> <span title={t.habit.freezesHint(FREEZES_PER_MONTH - streak.freezesUsed)}>{t.habitPage.freezesLeft(FREEZES_PER_MONTH - streak.freezesUsed, FREEZES_PER_MONTH)}</span>
             </p>
           )}
           {habit.description && <p className="text-sm">{habit.description}</p>}

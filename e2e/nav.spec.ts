@@ -8,31 +8,38 @@ async function signIn(page: Page) {
   await expect(page).toHaveURL(/\/dashboard$/)
 }
 
-test("one main navigation: three sections on desktop, four tabs on phones", async ({ page, isMobile }) => {
+test("one main navigation: four sections — the sidebar on desktop, the tab bar on phones", async ({ page, isMobile }) => {
   await signIn(page)
 
-  // exactly one "Main" landmark in the page — header row or tab bar, never both
+  // exactly one "Main" landmark in the page — the sidebar or the tab bar, never both
   await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(1)
   const nav = page.getByRole("navigation", { name: "Main" })
   await expect(nav.getByRole("link", { name: "Today" })).toHaveAttribute("aria-current", "page")
-  await expect(nav.getByRole("link", { name: "Leaderboard" })).toHaveCount(0) // it lives under Friends now
-  await expect(nav.getByRole("link", { name: "Profile" })).toBeVisible({ visible: isMobile })
+  // the redesign: Today · Experiments · Progress · Profile everywhere; no Friends or Leaderboard item
+  await expect(nav.getByRole("link")).toHaveCount(4)
+  await expect(nav.getByRole("link", { name: "Leaderboard" })).toHaveCount(0)
+  await expect(nav.getByRole("link", { name: "Friends" })).toHaveCount(0)
+  await expect(nav.getByRole("link", { name: "Profile" })).toBeVisible()
+
+  await nav.getByRole("link", { name: "Experiments" }).click()
+  await expect(page).toHaveURL(/\/experiments$/)
+  await expect(page.getByRole("heading", { level: 1, name: "Experiments" })).toBeVisible()
+  await expect(nav.getByRole("link", { name: "Experiments" })).toHaveAttribute("aria-current", "page")
 
   await nav.getByRole("link", { name: "Progress" }).click()
   await expect(page).toHaveURL(/\/progress$/)
   await expect(page.getByRole("heading", { level: 1, name: "Progress" })).toBeVisible()
   await expect(nav.getByRole("link", { name: "Progress" })).toHaveAttribute("aria-current", "page")
 
-  // Friends has two views; the leaderboard keeps Friends highlighted
-  await nav.getByRole("link", { name: "Friends" }).click()
+  // friends (with pacts and challenges) live in Profile; the leaderboard only by its address
+  await page.goto("/me")
+  await page.getByRole("link", { name: /^Friends/ }).click()
   await expect(page).toHaveURL(/\/friends$/)
-  const views = page.getByRole("navigation", { name: "Friends" })
-  await expect(views.getByRole("link", { name: "Following" })).toHaveAttribute("aria-current", "page")
-  await views.getByRole("link", { name: "Leaderboard" }).click()
-  await expect(page).toHaveURL(/\/leaderboard$/)
+  await expect(nav.getByRole("link", { name: "Profile" })).toHaveAttribute("aria-current", "page")
+  await page.goto("/leaderboard")
   await expect(page.getByRole("heading", { level: 1, name: "Leaderboard" })).toBeVisible()
-  await expect(nav.getByRole("link", { name: "Friends" })).toHaveAttribute("aria-current", "page")
 
+  await page.goto("/progress")
   if (isMobile) {
     // the tab bar never covers the end of the page
     const padding = await page.evaluate(() => parseFloat(getComputedStyle(document.body).paddingBottom))
@@ -45,7 +52,7 @@ test("one main navigation: three sections on desktop, four tabs on phones", asyn
     await expect(page).toHaveURL(/\/settings$/)
     await expect(nav.getByRole("link", { name: "Profile" })).toHaveAttribute("aria-current", "page")
   } else {
-    // desktop: the personal things are in the avatar menu
+    // desktop: the personal things are in the account menu at the bottom of the sidebar
     await page.getByRole("button", { name: /Account menu/ }).click()
     await expect(page.getByRole("menuitem", { name: "Archive" })).toBeVisible()
     await expect(page.getByRole("menuitem", { name: "Settings" })).toBeVisible()

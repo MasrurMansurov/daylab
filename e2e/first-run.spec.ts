@@ -101,7 +101,10 @@ test("a cue and one's own habit; reduced motion keeps the moment, without confet
   await page.getByRole("button", { name: "Add the habit" }).click()
   await expect(page).toHaveURL(/\/en\/dashboard$/, { timeout: 20_000 })
   const floss = card(page, "Floss one tooth")
-  await expect(floss).toContainText("When: after brushing my teeth")
+  // the plan is on the habit's page now (Today's row keeps to check-in, name, streak and week)
+  await floss.getByRole("link", { name: "Floss one tooth" }).click()
+  await expect(page.getByText("When: after brushing my teeth")).toBeVisible()
+  await page.goBack()
 
   await floss.getByRole("button", { name: 'Mark "Floss one tooth" as done today' }).click()
   const first = page.getByRole("status").filter({ hasText: "Your first check-in" })
