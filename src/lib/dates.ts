@@ -87,6 +87,23 @@ export function logicalToday(timeZone: string, dayStart: DayStart = { h: 0 }, no
   return next > dayStart.since ? next : dayStart.since
 }
 
+/**
+ * The day a moment fell on for this person — their time zone and day-start hour, the same rule as
+ * "today". Timestamps are stored in UTC: a habit created at 00:30 in Kuala Lumpur is still the day
+ * before in UTC, so cutting the date out of the ISO string made that day look missed.
+ */
+export function dayOf(at: string | Date, timeZone: string, dayStart: DayStart = { h: 0 }): ISODate {
+  return logicalToday(timeZone, dayStart, typeof at === "string" ? new Date(at) : at)
+}
+
+/**
+ * The day a habit was created, in its owner's days (`created_on`, set by the owner's data
+ * functions). The UTC date is only a fallback where the owner's time zone isn't known.
+ */
+export function createdOnOf(habit: { created_at: string; created_on?: string }): ISODate {
+  return (habit.created_on ?? habit.created_at.slice(0, 10)) as ISODate
+}
+
 /** The setting after changing the hour to `h` while `today` is the person's current day. */
 export function changeDayStart(current: DayStart, h: number, today: ISODate): DayStart {
   const effectiveNow = current.since !== undefined && today < current.since ? (current.ph ?? current.h) : current.h

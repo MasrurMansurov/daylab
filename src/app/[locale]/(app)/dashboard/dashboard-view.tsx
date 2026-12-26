@@ -42,7 +42,7 @@ import { Link } from "@/components/link"
 import { Notice } from "@/components/notice"
 import { formatDay, localizePath } from "@/i18n"
 import { useI18n } from "@/i18n/client"
-import type { ISODate } from "@/lib/dates"
+import { createdOnOf, type ISODate } from "@/lib/dates"
 import { clientToday } from "@/lib/day-start-client"
 import { newlyEarned, type Achievement } from "@/lib/achievements"
 import { bridgesFor, daysBetween, isDueToday } from "@/lib/streaks"
@@ -225,7 +225,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, toda
         name: h.name,
         color: h.color,
         miniLabel: h.mini_label,
-        createdOn: h.created_at.slice(0, 10) as ISODate,
+        createdOn: createdOnOf(h),
         targetPerWeek: h.target_per_week,
         graduated: h.graduated_at !== null,
       })),
@@ -360,7 +360,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, toda
           id: h.id,
           name: h.name,
           target: h.target_per_week,
-          createdOn: h.created_at.slice(0, 10) as ISODate,
+          createdOn: createdOnOf(h),
           done: byHabit.get(h.id)!,
         })),
         today
@@ -374,7 +374,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, toda
           id: h.id,
           name: h.name,
           target: h.target_per_week,
-          createdOn: h.created_at.slice(0, 10) as ISODate,
+          createdOn: createdOnOf(h),
           done: byHabit.get(h.id)!,
           hasPlan: Boolean(h.cue),
         })),

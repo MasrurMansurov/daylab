@@ -23,7 +23,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton"
 import { getHabitDetail } from "@/lib/data"
 import { formatDay, type Dictionary, type Locale } from "@/i18n"
-import { addDays, weekdayMon0, type ISODate } from "@/lib/dates"
+import { addDays, createdOnOf, weekdayMon0, type ISODate } from "@/lib/dates"
 import { habitColor } from "@/lib/habit-colors"
 import { bridgesFor, completionRate, FREEZES_PER_MONTH, habitStreak } from "@/lib/streaks"
 import { graduation, habitStrength } from "@/lib/strength"
@@ -70,7 +70,7 @@ async function HabitDetail({ params, searchParams }: Props) {
   const { habit, logs, today, notes, repairs, pauses, strength, feelings, spareRepairs, stepsDone } = data
   const color = habitColor(habit.color)
   const target = habit.target_per_week
-  const createdOn = habit.created_at.slice(0, 10)
+  const createdOn = createdOnOf(habit)
   const done = new Set<ISODate>(logs.map((l) => l.log_date))
   const bridges = bridgesFor(habit.id, repairs, pauses)
   // comeback bonus: returns after a missed day in the last year
