@@ -33,6 +33,14 @@ test("signed out: the landing page as usual", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Does this habit actually work for you?")
 })
 
+test("the landing page shows no unfilled placeholder, RU and EN", async ({ page }) => {
+  for (const path of ["/en", "/ru"]) {
+    await page.goto(path)
+    await expect(page.locator("body"), path).toContainText(/Daylab/)
+    await expect(page.locator("body"), path).not.toContainText("${")
+  }
+})
+
 test("private pages ask to sign in", async ({ page }) => {
   for (const path of ["/en/me", "/en/wrapped"]) {
     await page.goto(path)

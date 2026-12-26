@@ -125,7 +125,7 @@ export const en = {
       title: `Who builds ${BRAND_NAME}`,
       note: [
         `I'm Masrur, and I make ${BRAND_NAME}.`,
-        "I wanted to know not just how many days in a row I keep a habit, but whether it actually helps me. That's why ${BRAND_NAME} has experiments: a coin picks the nights, the result stays sealed until the last morning, and if there's no difference, you'll see exactly that.",
+        `I wanted to know not just how many days in a row I keep a habit, but whether it actually helps me. That's why ${BRAND_NAME} has experiments: a coin picks the nights, the result stays sealed until the last morning, and if there's no difference, you'll see exactly that.`,
         "If something breaks or you have an idea, open an issue on GitHub.",
       ],
       signature: "Masrur Mansurov",
