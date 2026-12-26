@@ -20,8 +20,10 @@ async function signedIn(browser: Browser, user: { email: string; password: strin
 test("signed out: the page explains the rule and asks for an account", async ({ page }) => {
   await page.goto(URL)
   await expect(page.getByRole("heading", { level: 1, name: "January: never miss twice" })).toBeVisible()
-  await expect(page.getByText("1–31 January 2027")).toBeVisible()
-  await expect(page.getByText("Vacation days and repaired days are not misses.")).toBeVisible()
+  // in main: while the page streams, a hidden copy of the same block sits outside it for a moment
+  const main = page.getByRole("main")
+  await expect(main.getByText("1–31 January 2027")).toBeVisible()
+  await expect(main.getByText("Vacation days and repaired days are not misses.")).toBeVisible()
   await expect(page.getByRole("link", { name: "Create an account to join" })).toHaveAttribute("href", /\/login\?signup=1/)
   // indexable, with hreflang
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/c\/january-2027$/)
