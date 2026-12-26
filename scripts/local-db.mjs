@@ -78,12 +78,34 @@ function localQuery(env, sql) {
  * production off its schedule and checks that no local job calls an outside address.
  */
 export function resetLocalDatabase(env) {
-  const reset = supabase(env, "db", "reset", "--local", "--no-seed")
+  // The reset can fail after the migrations ran, the schedule included (a container that doesn't come
+  // back up after "Restarting containers..."). The jobs then come off the schedule all the same.
+  let output
+  let failure = null
+  try {
+    output = supabase(env, "db", "reset", "--local", "--no-seed")
+  } catch (e) {
+    output = `${e.stdout ?? ""}\n${e.stderr ?? ""}`
+    failure = e
+  }
   // the CLI ends with one JSON line: {"message":"Reset local database.","target":{"kind":"local",...}}
-  const last = reset.trim().split("\n").reverse().find((l) => l.startsWith("{"))
-  const target = (last ? JSON.parse(last) : {}).target
-  if (target?.kind !== "local" || !LOCAL_HOSTS.has(target?.host)) stop(`the database reset did not report a local target:\n${reset}`)
+  // (on an error too: {"target":{...},"_tag":"Error","error":{...}})
+  const last = output.trim().split("\n").reverse().find((l) => l.startsWith("{"))
+  let target
+  try {
+    target = JSON.parse(last ?? "{}").target
+  } catch {
+    target = undefined
+  }
+  if (target?.kind !== "local" || !LOCAL_HOSTS.has(target?.host)) stop(`the database reset did not report a local target:\n${output}`)
 
+  unscheduleProductionJobs(env)
+  if (failure) stop(`the database reset failed (the jobs that call production are off the local schedule all the same):\n${output}`)
+  return target
+}
+
+/** Takes the jobs that call production off the local schedule; stops if a local job still calls outside. */
+function unscheduleProductionJobs(env) {
   // before changing anything: the address a query goes to is the local database as well
   localQuery(env, "select 1 as local")
   const names = JOBS_CALLING_PRODUCTION.map((j) => `'${j}'`).join(", ")
@@ -96,5 +118,4 @@ export function resetLocalDatabase(env) {
         "Add them to JOBS_CALLING_PRODUCTION in scripts/local-db.mjs."
     )
   }
-  return target
 }
