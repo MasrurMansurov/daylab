@@ -18,3 +18,14 @@ test("printable tracker: your habits on the sheet, and the PDF isn't blank", asy
   const pdf = await page.pdf({ landscape: true, format: "A4", printBackground: true })
   expect(pdf.byteLength).toBeGreaterThan(20_000)
 })
+
+// the frame stays off paper: no sidebar, no tab bar, no footer — and no empty sidebar column either
+test("printing the tracker: only the sheet, from the page's left edge", async ({ page }) => {
+  await page.goto("/en/habit-tracker-printable")
+  await expect(page.locator("[data-print-sheet]")).toBeVisible()
+  await page.emulateMedia({ media: "print" })
+  await expect(page.locator("#sidebar")).toBeHidden()
+  await expect(page.locator("nav[data-tabbar]")).toBeHidden()
+  await expect(page.locator("footer")).toBeHidden()
+  expect(await page.locator("[data-print-sheet]").evaluate((el) => el.getBoundingClientRect().left)).toBeLessThan(80)
+})

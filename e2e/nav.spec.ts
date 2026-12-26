@@ -41,9 +41,16 @@ test("one main navigation: four sections — the sidebar on desktop, the tab bar
 
   await page.goto("/progress")
   if (isMobile) {
-    // the tab bar never covers the end of the page
-    const padding = await page.evaluate(() => parseFloat(getComputedStyle(document.body).paddingBottom))
-    expect(padding).toBeGreaterThanOrEqual(64)
+    // the tab bar never covers the end of the page (scrolled again while the page streams in)
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          window.scrollTo(0, document.documentElement.scrollHeight)
+          const bar = document.querySelector("nav[data-tabbar]")!.getBoundingClientRect().top
+          return document.getElementById("main")!.getBoundingClientRect().bottom <= bar + 1
+        })
+      )
+      .toBe(true)
     // Profile: archive, settings, tools and sign-out in one place
     await nav.getByRole("link", { name: "Profile" }).click()
     await expect(page).toHaveURL(/\/me$/)
@@ -52,13 +59,19 @@ test("one main navigation: four sections — the sidebar on desktop, the tab bar
     await expect(page).toHaveURL(/\/settings$/)
     await expect(nav.getByRole("link", { name: "Profile" })).toHaveAttribute("aria-current", "page")
   } else {
-    // desktop: the personal things are in the account menu at the bottom of the sidebar
-    await page.getByRole("button", { name: /Account menu/ }).click()
-    await expect(page.getByRole("menuitem", { name: "Archive" })).toBeVisible()
-    await expect(page.getByRole("menuitem", { name: "Settings" })).toBeVisible()
-    await expect(page.getByRole("menuitem", { name: "Today" })).toHaveCount(0)
-    await page.getByRole("menuitem", { name: "Profile" }).click()
+    // desktop: Settings is a row at the bottom of the sidebar, and on /settings it is the marked one (not Profile)
+    const settings = page.locator("#sidebar").getByRole("link", { name: "Settings" })
+    await settings.click()
+    await expect(page).toHaveURL(/\/settings$/)
+    await expect(settings).toHaveAttribute("aria-current", "page")
+    await expect(nav.getByRole("link", { name: "Profile" })).not.toHaveAttribute("aria-current", "page")
+    // one way back, above the title, to the parent
+    await page.getByRole("main").getByRole("link", { name: "Back: Profile" }).click()
     await expect(page).toHaveURL(/\/me$/)
+    // the account menu holds only what the sidebar doesn't: who is signed in, and signing out
+    await page.getByRole("button", { name: /Account menu/ }).click()
+    await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible()
+    for (const twice of ["Profile", "Settings", "Archive", "Today"]) await expect(page.getByRole("menuitem", { name: twice })).toHaveCount(0)
   }
 })
 
@@ -82,3 +95,14 @@ for (const js of [false, true]) {
     await ctx.close()
   })
 }
+
+// inside the app there is no footer row any more: its links (the free tools and the fine print) are in Profile
+test("the app has no footer: its links are in Profile", async ({ page }) => {
+  await signIn(page)
+  await expect(page.locator("footer")).toHaveCount(0)
+  await page.goto("/me")
+  const main = page.getByRole("main")
+  for (const name of ["Habit templates", "Printable tracker", "Year in pixels", "Privacy", "Terms", "GitHub"]) {
+    await expect(main.getByRole("link", { name, exact: true }), name).toBeVisible()
+  }
+})

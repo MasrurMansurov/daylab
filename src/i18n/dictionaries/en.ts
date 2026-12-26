@@ -61,6 +61,18 @@ export const en = {
     accountMenu: "Account menu",
     toggleTheme: "Toggle theme",
     language: "Language",
+    // the visitor's menu (lib/nav.ts SITE_SECTIONS) and the shell
+    home: "Home",
+    demo: "Demo",
+    templates: "Templates",
+    signIn: "Sign in",
+    backToHabits: "Back to my habits",
+    backToHabitsShort: "My habits",
+    back: "Back",
+    collapse: "Collapse the sidebar",
+    /** the fold button's visible label in the open sidebar (its name stays the longer phrase) */
+    collapseShort: "Collapse",
+    expand: "Expand the sidebar",
   },
   home: {
     title: "Does this habit actually work for you?",
@@ -348,6 +360,7 @@ export const en = {
     byWeekdaySub: "When you usually do it",
   },
   settings: {
+    language: { title: "Language", text: "The language of the app and of its notifications." },
     theme: {
       title: "Theme",
       text: "By default it follows the device. The choice is kept on this device.",
@@ -361,7 +374,7 @@ export const en = {
     character: "The little cell",
     characterHint: "It keeps you company on an empty Today, a finished day and in experiments. It never reacts to a missed day. Saved on this device.",
     photo: "Photo",
-    photoSub: "Shown in the header and on your public page.",
+    photoSub: "Shown in the menu and on your public page.",
     upload: "Upload photo",
     change: "Change photo",
     remove: "Remove",

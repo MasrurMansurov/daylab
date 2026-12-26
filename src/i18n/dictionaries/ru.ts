@@ -63,6 +63,17 @@ export const ru: Dictionary = {
     accountMenu: "Меню аккаунта",
     toggleTheme: "Сменить тему",
     language: "Язык",
+    home: "Главная",
+    demo: "Демо",
+    templates: "Шаблоны",
+    signIn: "Войти",
+    backToHabits: "К моим привычкам",
+    backToHabitsShort: "Мои привычки",
+    back: "Назад",
+    collapse: "Свернуть панель",
+    /** the fold button's visible label in the open sidebar (its name stays the longer phrase) */
+    collapseShort: "Свернуть",
+    expand: "Развернуть панель",
   },
   home: {
     title: "Помогает ли привычка именно вам?",
@@ -351,6 +362,7 @@ export const ru: Dictionary = {
     byWeekdaySub: "Когда вы обычно это делаете",
   },
   settings: {
+    language: { title: "Язык", text: "Язык приложения и уведомлений." },
     theme: {
       title: "Тема",
       text: "По умолчанию — как на устройстве. Выбор хранится на этом устройстве.",
@@ -364,7 +376,7 @@ export const ru: Dictionary = {
     character: "Клеточка",
     characterHint: "Составляет компанию на пустом экране «Сегодня», в закрытый день и в опытах. На пропуски не реагирует. Настройка хранится на этом устройстве.",
     photo: "Фото",
-    photoSub: "Показывается в шапке и на публичной странице.",
+    photoSub: "Показывается в меню и на публичной странице.",
     upload: "Загрузить фото",
     change: "Сменить фото",
     remove: "Удалить",

@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 
 import { HomeScreenNote } from "@/components/home-screen-note"
 import { Link } from "@/components/link"
-import { SiteHeader } from "@/components/site-header"
+import { Logo } from "@/components/logo"
 import { StarterPicker } from "@/components/starter-picker"
 import { TryDemoButton } from "@/components/try-demo-button"
 import { Card } from "@/components/ui/card"
@@ -21,9 +21,12 @@ export default async function StartPage() {
   const { t } = await getT()
   return (
     <>
-      <SiteHeader />
+      {/* no menu here: one question, and only the logo (as on /login) */}
+      <header className="mx-auto flex h-14 w-full max-w-3xl items-center px-4">
+        <Logo />
+      </header>
       <main id="main" className="flex-1">
-        <div className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-10 sm:py-14">
+        <div className="mx-auto grid w-full max-w-3xl gap-6 px-4 pt-4 pb-10 sm:pb-14">
           <HomeScreenNote className="max-w-none" />
           <div className="grid gap-2">
             <h1 className="text-2xl font-semibold tracking-tight text-balance">{t.start.title}</h1>
