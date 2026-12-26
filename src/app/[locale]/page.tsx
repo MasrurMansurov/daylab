@@ -50,6 +50,8 @@ function landingJsonLd(locale: string, description: string) {
   }
 }
 
+const upperFirst = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1)
+
 export default async function Home() {
   const { locale, t } = await getT()
   return (
@@ -57,7 +59,7 @@ export default async function Home() {
       <JsonLd data={landingJsonLd(locale, t.meta.description)} />
       <SiteHeader />
       <main id="main" className="flex-1">
-        <section className="mx-auto grid max-w-6xl gap-10 px-4 pt-10 pb-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:items-center md:gap-16 md:px-8 md:pt-24 md:pb-28">
+        <section className="mx-auto grid max-w-6xl gap-10 px-4 pt-8 pb-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:items-center md:gap-16 md:px-8 md:pt-24 md:pb-28">
           <div className="grid content-center gap-6">
             {/* no entrance animation on the hero text: it is the LCP element and must paint immediately */}
             <h1 className="text-[2rem] leading-[1.1] font-semibold tracking-[-0.025em] text-balance sm:text-[3.25rem]">{typo(locale, t.home.title)}</h1>
@@ -74,61 +76,58 @@ export default async function Home() {
           <HeroLab t={t} locale={locale} />
         </section>
 
+        {/* how an experiment works, in three sentences, and what can be tested — one section */}
         <section aria-labelledby="how-title" className="border-t">
-          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:gap-10 md:px-8 md:py-20">
-            <h2 id="how-title" className="max-w-2xl text-2xl font-semibold tracking-[-0.02em] text-balance sm:text-3xl">
-              {typo(locale, t.home.howTitle)}
-            </h2>
-            {/* a real sequence: the numbers are the order of an experiment */}
-            <ol className="grid gap-6 md:grid-cols-3 md:gap-10">
-              {t.home.how.map((step, i) => (
-                <li key={step.title} className="grid content-start gap-2">
-                  <span className="text-sm text-muted-foreground tabular-nums">{i + 1}</span>
-                  <h3 className="text-lg font-semibold tracking-tight text-balance">{typo(locale, step.title)}</h3>
-                  <p className="leading-relaxed text-pretty text-muted-foreground">{typo(locale, step.text)}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section aria-labelledby="test-title" className="border-t">
-          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-12 md:px-8 md:py-20">
-            <div className="flex flex-wrap items-baseline justify-between gap-4">
-              <h2 id="test-title" className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
-                {t.home.testTitle}
+          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-16 md:px-8 md:py-20">
+            <div className="grid content-start gap-5">
+              <h2 id="how-title" className="text-2xl font-semibold tracking-[-0.02em] text-balance sm:text-3xl">
+                {typo(locale, t.home.howTitle)}
               </h2>
-              <Link href="/lab" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-                {t.home.allExperiments}
-              </Link>
-            </div>
-            <ul className="grid divide-y overflow-hidden rounded-xl border bg-card md:grid-cols-2 md:divide-y-0">
-              {ROLLING_PROTOCOLS.map((p, i) => {
-                const c = labCopy(t, p)
-                return (
-                  <li key={p.slug} className={i > 0 ? "md:border-t" : undefined}>
-                    <Link href={`/lab/${p.slug}`} className="group grid h-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-5 py-4 transition-colors hover:bg-muted/50">
-                      <span className="font-medium text-pretty">{c.title}</span>
-                      <ChevronRightIcon className="row-span-2 size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
-                      <span className="text-sm text-muted-foreground">
-                        {t.experiments.nights(p.seasonDays)} · {t.lab.outcomeName[p.outcome]}
-                      </span>
-                    </Link>
+              {/* a real sequence: the numbers are the order of an experiment */}
+              <ol className="grid gap-3">
+                {t.home.how.map((step, i) => (
+                  <li key={step} className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-2 leading-relaxed text-pretty">
+                    <span className="text-muted-foreground tabular-nums">{i + 1}</span>
+                    <span>{typo(locale, step)}</span>
                   </li>
-                )
-              })}
-            </ul>
+                ))}
+              </ol>
+            </div>
+            <div className="grid content-start gap-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-4">
+                <h3 className="font-semibold">{t.home.testTitle}</h3>
+                <Link href="/lab" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                  {t.home.allExperiments}
+                </Link>
+              </div>
+              <ul className="grid divide-y overflow-hidden rounded-xl border bg-card">
+                {ROLLING_PROTOCOLS.map((p) => {
+                  const c = labCopy(t, p)
+                  return (
+                    <li key={p.slug}>
+                      <Link href={`/lab/${p.slug}`} className="group flex min-h-12 items-center justify-between gap-4 px-4 py-2.5 transition-colors hover:bg-muted/50">
+                        <span className="min-w-0 text-pretty">
+                          <span className="font-medium">{upperFirst(c.nightB)}</span>
+                          <span className="text-sm text-muted-foreground"> · {t.lab.outcomeName[p.outcome]}</span>
+                        </span>
+                        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
           </div>
         </section>
 
         <section aria-labelledby="tracker-title" className="border-t">
-          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-16 md:px-8 md:py-20">
+          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-16 md:px-8 md:py-20">
             <div className="grid content-center gap-4">
               <h2 id="tracker-title" className="text-2xl font-semibold tracking-[-0.02em] text-balance sm:text-3xl">
                 {typo(locale, t.home.trackerTitle)}
               </h2>
               {/* the one place the freeze is explained */}
-              <p className="text-lg leading-relaxed text-pretty text-muted-foreground">{typo(locale, t.home.trackerLead)}</p>
+              <p className="leading-relaxed text-pretty text-muted-foreground md:text-lg">{typo(locale, t.home.trackerLead)}</p>
             </div>
             {/* the product itself, live: tap to check off (the server renders the same first frame) */}
             <TodayDemo />
@@ -136,7 +135,7 @@ export default async function Home() {
         </section>
 
         <section aria-labelledby="faq-title" className="border-t">
-          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-12 md:px-8 md:py-20">
+          <div className="mx-auto grid max-w-6xl gap-5 px-4 py-8 md:px-8 md:py-20">
             <h2 id="faq-title" className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
               {typo(locale, t.landing.faqTitle)}
             </h2>

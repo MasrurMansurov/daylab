@@ -26,7 +26,7 @@ const textLink = "inline-flex min-h-11 items-center gap-2 text-sm text-muted-for
 export function Closing({ locale }: { locale: Locale }) {
   const c = getDictionary(locale).landing.closing
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:gap-10 md:px-8 md:py-20">
+    <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 md:gap-10 md:px-8 md:py-20">
       <div className="grid gap-4">
         <h2 id="closing-title" className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
           {typo(locale, c.title)}
@@ -50,8 +50,9 @@ export function Closing({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div className="grid gap-3 border-t pt-8">
-        <p className="text-lg font-semibold">{typo(locale, c.ctaLine)}</p>
+      {/* one action: the hero said what it is, this is where to start */}
+      <div className="grid gap-3 border-t pt-6 md:pt-8">
+        <p className="text-lg font-semibold max-md:sr-only">{typo(locale, c.ctaLine)}</p>
         <div>
           <StartButton className="w-full sm:w-auto" />
         </div>
