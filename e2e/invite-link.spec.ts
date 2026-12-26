@@ -32,7 +32,8 @@ test("invite link: a new person signs up through it and gets the pact", async ({
   const page = await visitorCtx.newPage()
   await page.goto(new URL(link).pathname)
   await expect(page.getByRole("heading", { name: "Demo User invites you to Daylab" })).toBeVisible()
-  await expect(page.getByText("Read 10 pages", { exact: true })).toBeVisible()
+  // in main: while the page streams, a hidden copy of the same block sits outside it for a moment
+  await expect(page.getByRole("main").getByText("Read 10 pages", { exact: true })).toBeVisible()
   // the link preview image renders
   const og = await page.request.get(`${new URL(link).pathname}/opengraph-image`)
   expect(og.status()).toBe(200)
