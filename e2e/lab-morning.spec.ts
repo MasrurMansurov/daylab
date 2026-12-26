@@ -78,6 +78,24 @@ test("before 05:00 in a running season: last night everywhere, no scales, and wh
   }
 })
 
+test("the season's first day from midnight: night 1 (not 'starts tomorrow'), the morning still after 5:00", async ({ browser }) => {
+  const t = en
+  const c = labCopy(t, PHONE_NIGHT)
+  // as at 00:30 on 1 January: the night under way (yesterday's) isn't the experiment's
+  const p = await person(browser, { timeZone: NIGHT, startOffset: 0 })
+  try {
+    await p.page.goto("/en/dashboard")
+    const main = p.page.getByRole("main")
+    await expect(main).toContainText(t.lab.night(1, 31))
+    await expect(main).toContainText(any(c.tonight[p.nights[0]]))
+    await expect(main).not.toContainText(t.lab.dashIn(c.short, 1))
+    await expect(main).toContainText(t.feeling.morningAfter("5:00"))
+    await expect(main.getByRole("radiogroup", { name: t.feeling.energy })).toHaveCount(0)
+  } finally {
+    await p.cleanup()
+  }
+})
+
 test("from 05:00: the night of the day and the scales back; the rating is saved for today", async ({ browser }) => {
   const t = en
   const c = labCopy(t, PHONE_NIGHT)

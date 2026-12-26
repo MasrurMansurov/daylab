@@ -37,12 +37,16 @@ export function seasonRunning(season: Pick<Season, "start" | "end">, today: ISOD
 
 /**
  * The date one person's experiment screens use: the experiment's date while their season runs,
- * the ordinary date otherwise. Someone who joined after midnight has no night under way yet
- * (last night wasn't theirs): their first night is tonight, so they get the ordinary date.
+ * the ordinary date otherwise. When the experiment's date falls before the person's first night
+ * (the season's start, or the day they joined if later), last night wasn't theirs and nothing is
+ * under way yet: the ordinary date, so tonight is shown as their first night — at 00:30 on
+ * 1 January "Night 1 of 31", likewise after joining at 00:30 and on a 28-night season's first day.
+ * The morning still waits until 05:00 (seasonRunning, morningOpen).
  */
 export function experimentDay(me: { season: Pick<Season, "start" | "end">; joinedOn: ISODate }, today: ISODate, labDay: ISODate): ISODate {
   if (!seasonRunning(me.season, today, labDay)) return today
-  return labDay < me.joinedOn ? today : labDay
+  const firstNight = me.joinedOn > me.season.start ? me.joinedOn : me.season.start
+  return labDay < firstNight ? today : labDay
 }
 
 /** "5:00" (or the person's later day start) as the morning note shows it. */

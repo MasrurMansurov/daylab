@@ -60,8 +60,10 @@ describe("which date the experiment's screens use", () => {
     expect(day("2027-02-02", "2027-02-01")).toBe("2027-02-02") // 00:30 on 2 Feb: over
   })
 
-  it("1 January, 00:30: still the night of 31 December — the experiment starts tonight", () => {
-    expect(day("2027-01-01", "2026-12-31")).toBe("2026-12-31")
+  it("1 January, 00:30: the night under way (31 Dec) isn't the experiment's — tonight is night 1", () => {
+    expect(day("2027-01-01", "2026-12-31")).toBe("2027-01-01")
+    // the morning still waits until 05:00: the season runs
+    expect(seasonRunning(season, "2027-01-01", "2026-12-31")).toBe(true)
   })
 
   it("31 January – 1 February: night 31 until 05:00 on 1 Feb, then the last morning by the ordinary date", () => {
@@ -76,11 +78,16 @@ describe("which date the experiment's screens use", () => {
   it("joined at 00:30: last night wasn't theirs, so tonight is their first night", () => {
     const joined = { season, joinedOn: "2027-01-05" as ISODate }
     expect(day("2027-01-05", "2027-01-04", joined)).toBe("2027-01-05")
-    // a 28-night season starts on the join day
+  })
+
+  it("a 28-night season: night 1 from midnight of its first day, then the night under way until 05:00", () => {
+    // joined on 15 Jan (in the evening or at 00:30): the season starts on the join day
     const rolling = { season: { start: "2027-01-15" as ISODate, end: "2027-02-11" as ISODate }, joinedOn: "2027-01-15" as ISODate }
-    expect(day("2027-01-15", "2027-01-14", rolling)).toBe("2027-01-15")
-    // ...and the morning still waits: the season runs
-    expect(seasonRunning(rolling.season, "2027-01-15", "2027-01-14")).toBe(true)
+    expect(day("2027-01-15", "2027-01-14", rolling)).toBe("2027-01-15") // 00:30 on 15 Jan: night 1 tonight
+    expect(seasonRunning(rolling.season, "2027-01-15", "2027-01-14")).toBe(true) // ...and no rating before 05:00
+    expect(day("2027-01-16", "2027-01-15", rolling)).toBe("2027-01-15") // 00:30 on 16 Jan: still night 1
+    expect(day("2027-01-16", "2027-01-16", rolling)).toBe("2027-01-16") // 05:00 on 16 Jan: night 2
+    expect(day("2027-02-12", "2027-02-11", rolling)).toBe("2027-02-11") // 00:30 after the last night: still night 28
   })
 })
 
@@ -103,9 +110,10 @@ describe("on the screens: the coin and the reveal are untouched, only the date m
     expect(shown("2027-01-03", "2027-01-03")).toMatchObject({ kind: "night", night: 3, tonight: "B" })
   })
 
-  it("1 January before 05:00: 'starts tomorrow', not night 1", () => {
-    expect(shown("2027-01-01", "2026-12-31")).toEqual({ kind: "upcoming", slug: "phone-night", daysTo: 1 })
+  it("1 January from midnight: night 1 (not 'starts tomorrow'); 2 January at 00:30: still night 1", () => {
+    expect(shown("2027-01-01", "2026-12-31")).toMatchObject({ kind: "night", night: 1, tonight: nights[0], rateMorning: false })
     expect(shown("2027-01-01", "2027-01-01")).toMatchObject({ kind: "night", night: 1 })
+    expect(shown("2027-01-02", "2027-01-01")).toMatchObject({ kind: "night", night: 1 })
   })
 
   it("1 February: no reveal before 05:00, whatever is rated; 2 February: open without a rating, as before", () => {
