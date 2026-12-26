@@ -60,7 +60,7 @@ for (const timeZone of ["Asia/Kuala_Lumpur", "Asia/Dushanbe"]) {
       expect(data).toHaveLength(1)
 
       await page.reload()
-      const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: "Read 1 page" }) })
+      const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: "Read 1 page" }) })
       // all six days before today come before the habit — yesterday too (it used to be five)
       await expect(card.getByRole("button", { name: /before this habit started$/ })).toHaveCount(6)
 

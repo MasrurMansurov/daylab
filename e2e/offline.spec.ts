@@ -33,7 +33,7 @@ test("check-ins made offline are queued and synced when back online", async ({ p
   } finally {
     await context.setOffline(false)
     await page.goto("/dashboard")
-    const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: "Walk 20 minutes" }) })
+    const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: "Walk 20 minutes" }) })
     await card.getByRole("button", { name: "Habit actions" }).click()
     await page.getByRole("menuitem", { name: "Delete" }).click()
     await page.getByRole("button", { name: "Delete", exact: true }).click()

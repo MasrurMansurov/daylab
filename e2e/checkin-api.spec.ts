@@ -13,7 +13,7 @@ test("one-tap check-in endpoint (used by notification buttons)", async ({ page, 
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
   await addHabit(page, "Meditate 10 minutes")
-  const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: "Meditate 10 minutes" }) })
+  const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: "Meditate 10 minutes" }) })
   await expect(card).toBeVisible()
   const habitId = (await card.getAttribute("id"))!.replace("habit-", "")
 

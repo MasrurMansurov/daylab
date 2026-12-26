@@ -32,7 +32,7 @@ export function Achievements({ achievements, locale, earnedOnly, className }: Pr
               size={56}
             />
             <div className="min-w-0 flex-1">
-              <div className={cn("truncate text-sm font-medium", !a.earned && "text-muted-foreground")}>{item.name}</div>
+              <div className={cn("text-sm font-medium [overflow-wrap:anywhere]", !a.earned && "text-muted-foreground")}>{item.name}</div>
               <div className="text-xs text-muted-foreground">{item.description}</div>
               {!a.earned && (
                 <div className="mt-1.5 flex items-center gap-2">

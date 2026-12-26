@@ -9,7 +9,7 @@ test("a private habit stays off the public profile", async ({ page, browser }) =
   await expect(page).toHaveURL(/\/dashboard$/)
 
   const name = `E2E private ${Date.now()}`
-  const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: name }) })
+  const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: name }) })
   const visitor = await browser.newPage() // signed out
   const publicHas = async (visible: boolean) => {
     await expect(async () => {

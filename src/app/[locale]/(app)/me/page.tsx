@@ -1,4 +1,4 @@
-import { ArchiveIcon, ChevronRightIcon, ExternalLinkIcon, SettingsIcon, SparklesIcon, type LucideIcon } from "lucide-react"
+import { ArchiveIcon, ChevronRightIcon, ExternalLinkIcon, FlagIcon, SettingsIcon, SparklesIcon, UsersIcon, type LucideIcon } from "lucide-react"
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
@@ -6,7 +6,10 @@ import { Link } from "@/components/link"
 import { SignOutButton } from "@/components/sign-out-button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getT } from "@/i18n/server"
-import { getArchivedCount, getToday, requireUser } from "@/lib/data"
+import { Achievements } from "@/components/achievements"
+import { evaluateAchievements } from "@/lib/achievements"
+import { getArchivedCount, getChallenges, getDashboardStats, getOpenChallengeLine, getPacts, getToday, requireUser } from "@/lib/data"
+import { isAnnounced, OPEN_CHALLENGE } from "@/lib/open-challenge"
 import { initials } from "@/lib/initials"
 import { REPO_URL } from "@/lib/seo"
 import { createClient } from "@/lib/supabase/server"
@@ -23,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function MePage() {
   const { t } = await getT()
   return (
-    <div className="mx-auto grid max-w-2xl gap-8">
-      <h1 className="sr-only">{t.me.title}</h1>
+    <div className="grid w-full gap-8">
+      <h1 className="text-[28px] leading-tight font-semibold tracking-tight md:text-[32px]">{t.me.title}</h1>
       <Suspense fallback={<Skeleton className="h-64 rounded-xl" />}>
         <Hub />
       </Suspense>
@@ -66,18 +69,26 @@ function Row({ href, icon: Icon, label, hint, external }: { href: string; icon?:
 async function Hub() {
   const user = await requireUser()
   const supabase = await createClient()
-  const [{ t }, { today }, archived, { data: profile }, { count: highFives }, { count: spareRepairs }] = await Promise.all([
+  const [{ t, locale }, { today }, archived, { data: profile }, { count: highFives }, { count: spareRepairs }, pacts, challenges, openLine, stats] = await Promise.all([
     getT(),
     getToday(),
     getArchivedCount(user.id),
     supabase.from("profiles").select("username, display_name, is_public, avatar_url").eq("id", user.id).single(),
     supabase.from("cheers").select("id", { count: "exact", head: true }).eq("to_id", user.id).eq("kind", "high_five"),
     supabase.from("streak_gifts").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("used_at", null),
+    // moved here from Today: shared streaks, challenges and January's open challenge
+    getPacts(),
+    getChallenges(),
+    getOpenChallengeLine(OPEN_CHALLENGE),
+    getDashboardStats(),
   ])
+  const c = t.openChallenge
+  const openText = openLine && isAnnounced(openLine, today) ? (!openLine.joined ? c.dashJoin : openLine.phase === "upcoming" ? c.dashIn(openLine.daysTo) : c.dashActive(openLine.days)) : null
   const name = profile?.display_name || profile?.username || ""
 
   return (
-    <>
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
+      <div className="grid gap-8">
       {!user.isGuest && profile && (
         <div className="flex items-center gap-3">
           {profile.avatar_url ? (
@@ -89,8 +100,8 @@ async function Hub() {
             </span>
           )}
           <div className="min-w-0">
-            <p className="truncate text-lg font-semibold">{name}</p>
-            <p className="truncate text-sm text-muted-foreground">
+            <p className="[overflow-wrap:anywhere] text-lg font-semibold">{name}</p>
+            <p className="[overflow-wrap:anywhere] text-sm text-muted-foreground">
               @{profile.username}
               {user.email && ` · ${user.email}`}
             </p>
@@ -113,6 +124,32 @@ async function Hub() {
         <Row href="/settings" icon={SettingsIcon} label={t.nav.settings} hint={t.me.settingsHint} />
         {isWrappedSeason(today) && <Row href="/wrapped" icon={SparklesIcon} label={t.me.yearInReview} />}
       </ul>
+
+      {!user.isGuest && (
+        <section aria-labelledby="me-together" className="grid gap-2">
+          <h2 id="me-together" className="px-1 text-sm text-muted-foreground">
+            {t.me.together}
+          </h2>
+          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+            <Row href="/friends" icon={UsersIcon} label={t.nav.friends} hint={t.me.togetherHint(pacts.length, challenges.length)} />
+            {openText && <Row href={`/c/${OPEN_CHALLENGE}`} icon={FlagIcon} label={c.title} hint={openText} />}
+          </ul>
+        </section>
+      )}
+
+      </div>
+      <div className="grid gap-8 lg:row-span-2">
+      {stats && (
+        <section id="me-achievements" aria-labelledby="me-achievements-title" className="grid scroll-mt-24 gap-2">
+          <h2 id="me-achievements-title" className="flex items-baseline justify-between gap-3 px-1 text-sm text-muted-foreground">
+            <span>{t.achievements.title}</span>
+            <span className="tabular-nums">{t.achievements.subtitle(evaluateAchievements(stats).filter((a) => a.earned).length, evaluateAchievements(stats).length)}</span>
+          </h2>
+          <Achievements achievements={evaluateAchievements(stats)} locale={locale} className="lg:grid-cols-2" />
+        </section>
+      )}
+      </div>
+      <div className="grid gap-8">
 
       <section aria-labelledby="me-tools" className="grid gap-2">
         <h2 id="me-tools" className="px-1 text-sm text-muted-foreground">
@@ -141,6 +178,7 @@ async function Hub() {
           </a>
         </p>
       </div>
-    </>
+      </div>
+    </div>
   )
 }

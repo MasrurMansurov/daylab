@@ -1,10 +1,10 @@
-import { DayCharacter } from "@/components/day-character"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Suspense, type CSSProperties } from "react"
 
 import { DecisionButtons, JoinExperimentButton, LeaveExperimentButton, NightTap, RevealSeen } from "@/components/lab/lab-client"
 import { GuestSaveHere } from "@/components/guest-save-here"
+import { NightCell } from "@/components/lab/night-cell"
 import { Link } from "@/components/link"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
@@ -19,7 +19,7 @@ import { labCopy, type LabCopy } from "@/lib/lab-copy"
 import { OPEN_CHALLENGE } from "@/lib/open-challenge"
 import { indexableMetadata } from "@/lib/seo"
 import { typo } from "@/lib/typography"
-import { cn } from "@/lib/utils"
+
 
 type Props = { params: Promise<{ locale: string; slug: string }> }
 type T = Awaited<ReturnType<typeof getT>>
@@ -70,6 +70,13 @@ export default async function LabPage({ params }: Props) {
           <p className="max-w-prose text-pretty">{typo(locale, c.lead)}</p>
         </header>
 
+        {/* posts and letters lead here: joining (or my nights) sits on the first screen of a phone */}
+        <section aria-label={l.join} className="-mt-4 grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
+          <Suspense fallback={<Skeleton className="h-24 rounded-lg" />}>
+            <Participation p={p} c={c} t={t} locale={locale} />
+          </Suspense>
+        </section>
+
         <section aria-labelledby="how" className="grid gap-3">
           <h2 id="how" className="text-lg font-semibold">
             {l.howTitle}
@@ -108,12 +115,6 @@ export default async function LabPage({ params }: Props) {
           <p className="max-w-prose text-sm text-muted-foreground">{typo(locale, l.honest)}</p>
         </section>
 
-        <section aria-label={l.join} className="grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
-          <Suspense fallback={<Skeleton className="h-24 rounded-lg" />}>
-            <Participation p={p} c={c} t={t} locale={locale} />
-          </Suspense>
-        </section>
-
         <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
           <Link href="/lab" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
             {l.seeAll}
@@ -130,24 +131,11 @@ export default async function LabPage({ params }: Props) {
   )
 }
 
+/** How many joined — said only once someone has ("nobody yet" puts people off). */
 async function Members({ slug, t }: { slug: string; t: T["t"] }) {
   const view = await getLab(slug)
-  return <> · {t.lab.members(view?.members ?? 0)}</>
-}
-
-/** "As usual" is a plain neutral cell; the change is the same cell hatched in clay — texture first (it reads without color), clay second. Neither outcome looks "right". */
-function NightCell({ condition, className, faint }: { condition: "A" | "B"; className?: string; faint?: boolean }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "inline-block shrink-0 rounded-[3px]",
-        condition === "A" ? "bg-muted-foreground/45" : "cell-hatch bg-change/15 text-change",
-        faint && "opacity-35",
-        className
-      )}
-    />
-  )
+  const n = view?.members ?? 0
+  return n > 0 ? <> · {t.lab.members(n)}</> : null
 }
 
 async function Participation({ p, c, t, locale }: { p: AnyProtocol; c: LabCopy; t: T["t"]; locale: Locale }) {
@@ -231,7 +219,6 @@ function MySeason({ protocol, c, p, view, me, t, locale }: { protocol: AnyProtoc
   return (
     <div className="grid gap-4">
       <div className="flex items-start gap-3">
-      <DayCharacter pose="lab" size={40} className="mt-0.5" />
       <div className="grid gap-1">
         <p className="font-medium">
           {today < p.start ? l.joined : tonight ? `${l.night(tonight.night, tonight.total)} · ${c.tonight[tonight.condition]}` : l.seasonOver}
@@ -336,8 +323,6 @@ function Result({ protocol, c, p, me, data, t, locale }: { protocol: AnyProtocol
     <section aria-labelledby="result" className="grid gap-2 border-t pt-4">
       <RevealSeen slug={p.slug} />
       <h2 id="result" className="flex items-center gap-2 font-medium">
-        {/* the same pose whatever the outcome */}
-        <DayCharacter pose="lab" size={28} />
         {l.resultTitle}
       </h2>
       {r.level === "notEnough" ? (

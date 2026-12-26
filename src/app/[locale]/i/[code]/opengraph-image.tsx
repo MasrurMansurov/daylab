@@ -21,7 +21,7 @@ export default async function Image({ params }: { params: Promise<{ code: string
   const { data } = isInviteCode(code) ? await createPublicClient().rpc("invite_preview", { p_code: code }) : { data: null }
   const invite = data?.[0]
   const name = invite?.inviter_name ?? BRAND_NAME
-  const habitHex = invite?.habit_color && invite.habit_color in HABIT_COLORS ? HABIT_COLORS[invite.habit_color as HabitColor].hex : "#7fc489"
+  const habitHex = invite?.habit_color && invite.habit_color in HABIT_COLORS ? HABIT_COLORS[invite.habit_color as HabitColor].hex : "#f37d65"
 
   return new ImageResponse(
     (
@@ -33,27 +33,26 @@ export default async function Image({ params }: { params: Promise<{ code: string
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#110f0c",
-          color: "#f2f0ec",
+          background: "#0f0e0d",
+          color: "#f2f0ee",
           fontFamily: OG_TEXT,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 32, color: "#a8a49c" }}>
-          <img src={LOGO} width={48} height={48} alt="" />
-          {BRAND_NAME}
+        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 32, color: "#a7a4a1" }}>
+          <img src={LOGO} width={168} height={48} alt="" />
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-          <div style={{ fontSize: 68, fontWeight: 700, letterSpacing: -2, lineHeight: 1.1 }}>{t.invite.title(name)}</div>
+          <div style={{ fontSize: 68, fontWeight: 600, letterSpacing: -2, lineHeight: 1.1 }}>{t.invite.title(name)}</div>
           {invite?.habit_name ? (
             <div style={{ display: "flex", alignItems: "center", gap: 20, fontSize: 40 }}>
               <div style={{ width: 22, height: 22, borderRadius: 11, background: habitHex }} />
               {invite.habit_name}
               {invite.habit_checkins_30 !== null && (
-                <span style={{ color: "#a8a49c", fontSize: 30, marginLeft: 12 }}>· {t.invite.recent(invite.habit_checkins_30)}</span>
+                <span style={{ color: "#a7a4a1", fontSize: 30, marginLeft: 12 }}>· {t.invite.recent(invite.habit_checkins_30)}</span>
               )}
             </div>
           ) : (
-            <div style={{ fontSize: 34, color: "#a8a49c" }}>{t.invite.noHabit}</div>
+            <div style={{ fontSize: 34, color: "#a7a4a1" }}>{t.invite.noHabit}</div>
           )}
         </div>
       </div>

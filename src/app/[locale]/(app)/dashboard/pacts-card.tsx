@@ -52,7 +52,7 @@ export function PactsCard({ pacts, byHabit, today, habits }: Props) {
                   <AvatarFallback>{initials(pact.partner.name)}</AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate font-medium">{pact.partner.name}</div>
+                  <div className="[overflow-wrap:anywhere] font-medium">{pact.partner.name}</div>
                   <div className="truncate text-xs text-muted-foreground">@{pact.partner.username}</div>
                 </div>
                 {pact.status === "active" && (
@@ -132,7 +132,7 @@ function ActivePact({ pact, mine, today }: { pact: Pact; mine: Set<ISODate> | un
               <CircleIcon className="size-4 text-muted-foreground/50" />
             )}
             <span className="font-medium">{r.who}</span>
-            <span className="min-w-0 truncate text-muted-foreground">· {r.habit}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere] text-muted-foreground">· {r.habit}</span>
             <span className={cn("ml-auto shrink-0 text-xs", r.done ? "text-primary" : "text-muted-foreground")}>
               {r.done ? t.pacts.doneToday : t.pacts.notYet}
             </span>

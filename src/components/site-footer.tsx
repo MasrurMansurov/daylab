@@ -65,9 +65,6 @@ export async function SiteFooter({ variant = "full" }: { variant?: "full" | "com
               {t.demoPage.link}
             </Link>
             {tools}
-            <Link href="/leaderboard" className={link}>
-              {t.nav.leaderboard}
-            </Link>
           </div>
           <div className="flex flex-wrap gap-x-5 gap-y-2">{fine}</div>
         </nav>

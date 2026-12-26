@@ -76,7 +76,7 @@ export function SortableHabits({ habits, onReorder, renderHabit }: Props) {
       }}
     >
       <SortableContext items={habits.map((h) => h.id)} strategy={verticalListSortingStrategy}>
-        <section className="grid grid-cols-1 gap-3">
+        <section className="grid grid-cols-1 divide-y overflow-hidden rounded-xl border bg-card">
           {habits.map((h, i) => (
             <SortableItem key={h.id} habit={h} index={i} renderHabit={renderHabit} />
           ))}

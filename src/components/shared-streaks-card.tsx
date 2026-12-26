@@ -39,10 +39,10 @@ export function SharedStreaksCard({ rows, locale }: { rows: Row[]; locale: Local
                 <AvatarFallback>{initials(r.person.name)}</AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">
-                <Link href={`/u/${r.person.username}`} className="block truncate font-medium hover:underline">
+                <Link href={`/u/${r.person.username}`} className="block [overflow-wrap:anywhere] font-medium hover:underline">
                   {r.person.name}
                 </Link>
-                <p className="truncate text-xs text-muted-foreground">{r.streak > 0 ? status(r) : t.start}</p>
+                <p className="[overflow-wrap:anywhere] text-xs text-muted-foreground">{r.streak > 0 ? status(r) : t.start}</p>
               </div>
               {r.streak > 0 && (
                 <span className="flex shrink-0 items-center gap-1 text-sm" aria-label={t.days(r.streak)}>

@@ -3,10 +3,9 @@ import { SpeedInsights } from "@vercel/speed-insights/next"
 
 import { ServiceWorkerRegister } from "@/components/sw-register"
 import type { Metadata, Viewport } from "next"
-import { Martian_Mono, Onest, Unbounded } from "next/font/google"
+import { Golos_Text } from "next/font/google"
 import { notFound } from "next/navigation"
 
-import { CharacterPref } from "@/components/character-pref"
 import { EARLY_TAP_SCRIPT } from "@/lib/early-tap-script"
 import { STORAGE_RENAME_SCRIPT } from "@/lib/storage-rename-script"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -25,12 +24,8 @@ import { BRAND_COLORS, BRAND_NAME } from "@/lib/brand"
 import { SITE_URL } from "@/lib/seo"
 import "../globals.css"
 
-// Onest for all text (drawn for Latin and Cyrillic, tabular figures)
-const onest = Onest({ variable: "--font-sans", subsets: ["latin", "cyrillic"] })
-// Martian Mono for numbers, dates and Lab data: fixed-width digits, a quiet "lab notebook" voice
-const martian = Martian_Mono({ variable: "--font-martian", subsets: ["latin", "cyrillic"] })
-// Unbounded draws only the "daylab" wordmark (one weight, Latin)
-const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], weight: ["600"] })
+// Golos Text for all text: drawn by Paratype with Cyrillic at its core, tabular figures
+const golos = Golos_Text({ variable: "--font-golos", subsets: ["latin", "cyrillic"] })
 
 /** Prerender every page once per language. */
 export function generateStaticParams() {
@@ -72,18 +67,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${onest.variable} ${martian.variable} ${unbounded.variable} h-full antialiased`}
+      className={`${golos.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
         {/* storage saved under the product's old name moves to "daylab:" before anything reads it */}
         <script dangerouslySetInnerHTML={{ __html: STORAGE_RENAME_SCRIPT }} />
-        {/* the companion switched off on this device (Settings): hide it before the first paint */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem("daylab:character")==="off")document.documentElement.dataset.character="off"}catch(e){}`,
-          }}
-        />
-        <CharacterPref />
         {/* a tap before the page comes alive is remembered, not lost (see early-tap.tsx) */}
         <script dangerouslySetInnerHTML={{ __html: EARLY_TAP_SCRIPT }} />
         {/* WCAG 2.4.1: the first Tab jumps past the header straight to the page */}

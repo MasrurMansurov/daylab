@@ -46,8 +46,10 @@ test("two friends start a pact, see each other's check-ins, then end it", async 
     await expect(tester.getByText("Invite sent")).toBeVisible()
     await expect(tester.getByText("In a pact")).toBeVisible()
 
-    // demo accepts with one of their habits
-    await demo.reload()
+    // demo sees the invitation on Today (one line, since the redesign) and accepts in Friends, where pacts live now
+    await demo.goto("/dashboard")
+    await demo.getByRole("link", { name: /invitations? (is|are) waiting in Friends/ }).click()
+    await expect(demo).toHaveURL(/\/friends$/)
     const card = pactsCard(demo)
     await expect(card.getByText(/invites you to a pact — they commit to “Drink 8 glasses of water”/)).toBeVisible()
     await card.getByRole("radio", { name: "Read 10 pages" }).click()
@@ -68,7 +70,7 @@ test("two friends start a pact, see each other's check-ins, then end it", async 
     await expect(partnerRow.getByText("done today")).toBeVisible()
 
     // tester shares a proof; demo sees it only after checking in today themselves
-    await tester.reload()
+    await tester.goto("/friends")
     await pactsCard(tester).getByRole("button", { name: "Add proof" }).click()
     await tester.getByLabel("Take or choose a photo").setInputFiles({ name: "glass.png", mimeType: "image/png", buffer: PNG })
     await expect(tester.getByRole("dialog").locator("img")).toBeVisible() // compressed preview
@@ -76,26 +78,30 @@ test("two friends start a pact, see each other's check-ins, then end it", async 
     await clickAction(tester, tester.getByRole("button", { name: "Share with partner" }))
     await expect(tester.getByText("Proof shared")).toBeVisible()
 
-    await demo.reload()
-    await expect(pactsCard(demo)).toBeVisible() // isVisible() below doesn't wait for the streamed page
+    // demo checks in on Today if not yet; the proof is on Friends
+    await demo.goto("/dashboard")
+    await expect(demo.locator("section h3").first()).toBeVisible() // isVisible() below doesn't wait for the streamed page
     const demoCheckIn = demo.getByRole("button", { name: 'Mark "Read 10 pages" as done today' })
     if (await demoCheckIn.isVisible()) {
+      await demo.goto("/friends")
       await expect(pactsCard(demo).getByText("Check in to see their proof")).toBeVisible()
       await expect(pactsCard(demo).getByText("8 glasses by 6 pm")).toHaveCount(0)
+      await demo.goto("/dashboard")
       await clickAction(demo, demoCheckIn)
-      await demo.reload()
     }
+    await demo.goto("/friends")
     await expect(pactsCard(demo).getByText("8 glasses by 6 pm")).toBeVisible()
     const photo = pactsCard(demo).getByRole("button", { name: "Open photo" }).locator("img")
     await expect(photo).toBeVisible()
     await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0) // signed URL loads
   } finally {
     // clean up so the tester account is back to "no habits, follows nobody"
-    await tester.goto("/dashboard")
+    await tester.goto("/friends")
     const card = pactsCard(tester)
     const end = card.getByRole("button", { name: "End pact" })
     const cancel = card.getByRole("button", { name: "Cancel invite" })
-    await expect(tester.locator("section h3").first()).toBeVisible()
+    await expect(tester.getByRole("heading", { level: 1, name: "Friends" })).toBeVisible()
+    await tester.waitForLoadState("networkidle") // the pacts stream in after the heading
     if (await end.isVisible()) {
       await end.click()
       await clickAction(tester, tester.getByRole("dialog").getByRole("button", { name: "End pact" }))
@@ -103,8 +109,9 @@ test("two friends start a pact, see each other's check-ins, then end it", async 
       await clickAction(tester, cancel)
     }
     await expect(card).toHaveCount(0, { timeout: 15_000 })
+    await tester.goto("/dashboard")
 
-    const habit = tester.locator("[data-slot=card]", { has: tester.locator("h3", { hasText: "Drink 8 glasses of water" }) })
+    const habit = tester.locator("[data-habit-row]", { has: tester.locator("h3", { hasText: "Drink 8 glasses of water" }) })
     await habit.getByRole("button", { name: "Habit actions" }).click()
     await tester.getByRole("menuitem", { name: "Delete" }).click()
     await tester.getByRole("button", { name: "Delete", exact: true }).click()

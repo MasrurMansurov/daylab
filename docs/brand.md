@@ -6,85 +6,18 @@ Browser storage, the service worker's cache and the export format carry the name
 `daylab-v1`, `daylab.checkins/v0`); `src/lib/storage-rename-script.ts` moved what people had saved under the previous name.
 
 ## Brand
-- Name: **Daylab**, with a small companion (the open cell with eyes, `src/components/day-character.tsx`). Domains daylab.day and getdaylab.com were free on 2026-12-04 (Vercel registrar).
-- Tagline: "Habits, honestly." / «Честно о привычках.»
-- Symbol: 2×2 cell grid, three filled, one outlined, single color. Flame retired.
-- Type: Onest (UI) + Martian Mono (numbers, dates, Lab data); Unbounded only in the wordmark.
-- Color: warm near-neutral paper/ink (hue 85), accent "moss" oklch(0.50 0.10 148) light / oklch(0.76 0.11 148) dark; clay oklch(0.50 0.12 38) only for Lab "change" nights.
+The full system (colour, type, the coral rules, components, motion) is in **docs/design-system.md**.
 
+- Name: **Daylab**, domain getdaylab.com. No character (the companion of the 2026 rebrand is gone).
+- Mark "Лакмус": a rounded square, outlined, its lower-right half filled along the diagonal; coral.
+- Wordmark: "daylab" in IBM Plex Mono Medium as outlines. Type: Golos Text for everything.
+- Colour: near-grey neutrals; coral oklch(0.56 0.19 29) light / oklch(0.72 0.15 33) dark for the brand,
+  check-ins and experiment data; crimson only for errors and deleting.
 
 ## Contrast table
-WCAG 2.x ratios computed from the OKLCH tokens in `src/app/globals.css` (every color inside sRGB). Text needs 4.5:1; focus ring, input border and meaningful icons/cells 3:1.
-
-| Theme | Kind | Pair | Ratio | Result |
-|---|---|---|---|---|
-| light | text | foreground on background | 16.58 | AA |
-| light | text | foreground on card | 17.31 | AA |
-| light | text | muted-foreground on background | 5.75 | AA |
-| light | text | muted-foreground on card | 6.00 | AA |
-| light | text | muted-foreground on muted | 5.26 | AA |
-| light | text | primary-foreground on primary | 5.49 | AA |
-| light | text | primary on background | 5.49 | AA |
-| light | text | primary on card | 5.73 | AA |
-| light | text | destructive on card | 6.48 | AA |
-| light | text | change on card | 5.81 | AA |
-| light | text | info on card | 6.45 | AA |
-| light | text | warning on card | 5.67 | AA |
-| light | text | done on done-soft | 5.00 | AA |
-| light | text | foreground on done-soft | 15.12 | AA |
-| light | text | streak on card | 13.64 | AA |
-| light | text | warning on muted | 4.97 | AA |
-| light | text | info on muted | 5.66 | AA |
-| light | ui | input on card | 3.36 | ok |
-| light | ui | ring on background | 5.49 | ok |
-| light | ui | ring on card | 5.73 | ok |
-| light | ui | done on card | 5.73 | ok |
-| light | ui | heat-4 on card | 5.73 | ok |
-| light | ui | heat-3 on card | 3.49 | ok |
-| light | ui | heat-2 on card | 2.16 | <3 |
-| light | ui | heat-1 on card | 1.50 | <3 |
-| light | ui | missed on card | 1.53 | <3 |
-| light | ui | border on card | 1.35 | <3 |
-| light | ui | change on card | 5.81 | ok |
-| light | ui | pause on card | 4.04 | ok |
-| light | ui | freeze on card | 5.92 | ok |
-| dark | text | foreground on background | 16.77 | AA |
-| dark | text | foreground on card | 15.54 | AA |
-| dark | text | muted-foreground on background | 7.71 | AA |
-| dark | text | muted-foreground on card | 7.14 | AA |
-| dark | text | muted-foreground on muted | 6.36 | AA |
-| dark | text | primary-foreground on primary | 9.26 | AA |
-| dark | text | primary on background | 9.29 | AA |
-| dark | text | primary on card | 8.61 | AA |
-| dark | text | destructive on card | 6.15 | AA |
-| dark | text | change on card | 7.42 | AA |
-| dark | text | info on card | 8.38 | AA |
-| dark | text | warning on card | 9.38 | AA |
-| dark | text | done on done-soft | 6.76 | AA |
-| dark | text | foreground on done-soft | 12.20 | AA |
-| dark | text | streak on card | 13.15 | AA |
-| dark | text | warning on muted | 8.35 | AA |
-| dark | text | info on muted | 7.46 | AA |
-| dark | ui | input on card | 3.12 | ok |
-| dark | ui | ring on background | 9.29 | ok |
-| dark | ui | ring on card | 8.61 | ok |
-| dark | ui | done on card | 8.61 | ok |
-| dark | ui | heat-4 on card | 8.61 | ok |
-| dark | ui | heat-3 on card | 4.88 | ok |
-| dark | ui | heat-2 on card | 2.69 | <3 |
-| dark | ui | heat-1 on card | 1.60 | <3 |
-| dark | ui | missed on card | 1.40 | <3 |
-| dark | ui | border on card | 1.33 | <3 |
-| dark | ui | change on card | 7.42 | ok |
-| dark | ui | pause on card | 9.38 | ok |
-| dark | ui | freeze on card | 8.38 | ok |
-
-Known exceptions (by design, not text):
-- `border` (hairlines between rows) is decorative; form fields use `input` (≥ 3.1:1).
-- `heat-1`/`heat-2` (the lighter heatmap steps) and `missed` are below 3:1. The count is always also given in text (tooltip/label), so color is never the only carrier (WCAG 1.4.1).
-- Habit colors: dot ≥ 3.8:1 (light) / 7.3:1 (dark), ink text ≥ 6.5:1.
-- The check mark on a filled check-in cell (habit color): white on the light dot ≥ 3.78:1; in dark mode the mark is the paper color (#110f0c) on the dot, ≥ 7.9:1 (white there was 2.2:1 — fixed).
-
+Computed from the OKLCH tokens in `src/app/globals.css` by `node scripts/check-contrast.mjs` (it runs
+inside `npm run lint:design` and fails on any pair below WCAG AA). Text needs 4.5:1; focus ring, input
+border and meaningful cells 3:1.
 
 ## Screens checklist
 - [x] 1 shared components: button, input, card, dialog, dropdown, tabs, toasts, header, bottom nav, footer

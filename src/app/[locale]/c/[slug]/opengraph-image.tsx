@@ -29,19 +29,18 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#110f0c",
-          color: "#f2f0ec",
+          background: "#0f0e0d",
+          color: "#f2f0ee",
           fontFamily: OG_TEXT,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 32, color: "#a8a49c" }}>
-          <img src={LOGO} width={48} height={48} alt="" />
-          {BRAND_NAME}
+        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 32, color: "#a7a4a1" }}>
+          <img src={LOGO} width={168} height={48} alt="" />
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
           <div style={{ fontFamily: OG_HEADING, fontSize: 64, lineHeight: 1.1, letterSpacing: -1 }}>{t.openChallenge.title}</div>
           <CellStrip cells={MONTH} />
-          <div style={{ fontSize: 32, color: "#a8a49c" }}>{t.openChallenge.dates}</div>
+          <div style={{ fontSize: 32, color: "#a7a4a1" }}>{t.openChallenge.dates}</div>
         </div>
       </div>
     ),

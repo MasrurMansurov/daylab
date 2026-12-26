@@ -3,10 +3,12 @@ import type { Metadata } from "next"
 
 import { JsonLd } from "@/components/json-ld"
 import { Closing } from "@/components/landing/closing"
-import { Rules } from "@/components/landing/rules"
-import { Scenes } from "@/components/landing/scenes"
+import { HeroLab } from "@/components/landing/hero-lab"
 import { TodayDemo } from "@/components/landing/today-demo"
 import { Link } from "@/components/link"
+import { ChevronRightIcon } from "lucide-react"
+import { ROLLING_PROTOCOLS } from "@/lib/lab"
+import { labCopy } from "@/lib/lab-copy"
 import { StartButton } from "@/components/start-button"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
@@ -48,6 +50,8 @@ function landingJsonLd(locale: string, description: string) {
   }
 }
 
+const upperFirst = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1)
+
 export default async function Home() {
   const { locale, t } = await getT()
   return (
@@ -55,13 +59,11 @@ export default async function Home() {
       <JsonLd data={landingJsonLd(locale, t.meta.description)} />
       <SiteHeader />
       <main id="main" className="flex-1">
-        <section className="mx-auto grid max-w-5xl gap-12 px-4 py-20 md:grid-cols-[1.1fr_1fr] md:items-center md:py-28">
-          <div className="grid gap-6">
+        <section className="mx-auto grid max-w-6xl gap-10 px-4 pt-8 pb-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:items-center md:gap-16 md:px-8 md:pt-24 md:pb-28">
+          <div className="grid content-center gap-6">
             {/* no entrance animation on the hero text: it is the LCP element and must paint immediately */}
-            <h1 className="text-[1.7rem] leading-[1.15] font-semibold tracking-[-0.02em] text-balance sm:text-[2.75rem]">
-              {typo(locale, t.landing.titleStart)} <span className="text-primary">{typo(locale, t.landing.titleAccent)}</span>.
-            </h1>
-            <p className="max-w-md text-lg leading-relaxed text-pretty text-muted-foreground">{typo(locale, t.landing.subtitle)}</p>
+            <h1 className="text-[2rem] leading-[1.1] font-semibold tracking-[-0.025em] text-balance sm:text-[3.25rem]">{typo(locale, t.home.title)}</h1>
+            <p className="max-w-xl text-lg leading-relaxed text-pretty text-muted-foreground">{typo(locale, t.home.lead)}</p>
             {/* starting is the low-commitment step, so it leads; the account is the second choice */}
             <div className="flex flex-wrap items-center gap-3">
               <StartButton />
@@ -71,55 +73,73 @@ export default async function Home() {
             </div>
             <p className="text-sm text-muted-foreground">{t.landing.badge}</p>
           </div>
-
-          {/* the product itself, live: tap to check off (the server renders the same first frame) */}
-          <TodayDemo />
+          <HeroLab t={t} locale={locale} />
         </section>
 
-        <section id="features" className="border-t">
-          <Scenes locale={locale} />
-        </section>
-
-        <section aria-labelledby="also-title" className="border-t">
-          <div className="mx-auto grid max-w-3xl gap-5 px-4 py-16">
-            <h2 id="also-title" className="text-lg font-semibold">
-              {t.landing.alsoTitle}
-            </h2>
-            <ul className="grid gap-2.5 text-muted-foreground">
-              {t.landing.also.map((line) => (
-                <li key={line} className="flex gap-3 leading-relaxed">
-                  <span aria-hidden className="mt-[0.55em] size-1.5 shrink-0 rounded-[2px] bg-done" />
-                  {typo(locale, line)}
-                </li>
-              ))}
-            </ul>
-            <p className="text-sm text-muted-foreground">
-              {t.landing.toolsLabel}{" "}
-              <Link href="/templates" className="text-foreground underline underline-offset-4 hover:text-primary">
-                {t.guides.link}
-              </Link>
-              {" · "}
-              <Link href="/habit-tracker-printable" className="text-foreground underline underline-offset-4 hover:text-primary">
-                {t.printable.link}
-              </Link>
-              {" · "}
-              <Link href="/year-in-pixels" className="text-foreground underline underline-offset-4 hover:text-primary">
-                {t.pixels.link}
-              </Link>
-            </p>
+        {/* how an experiment works, in three sentences, and what can be tested — one section */}
+        <section aria-labelledby="how-title" className="border-t">
+          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-16 md:px-8 md:py-20">
+            <div className="grid content-start gap-5">
+              <h2 id="how-title" className="text-2xl font-semibold tracking-[-0.02em] text-balance sm:text-3xl">
+                {typo(locale, t.home.howTitle)}
+              </h2>
+              {/* a real sequence: the numbers are the order of an experiment */}
+              <ol className="grid gap-3">
+                {t.home.how.map((step, i) => (
+                  <li key={step} className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-2 leading-relaxed text-pretty">
+                    <span className="text-muted-foreground tabular-nums">{i + 1}</span>
+                    <span>{typo(locale, step)}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="grid content-start gap-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-4">
+                <h3 className="font-semibold">{t.home.testTitle}</h3>
+                <Link href="/lab" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                  {t.home.allExperiments}
+                </Link>
+              </div>
+              <ul className="grid divide-y overflow-hidden rounded-xl border bg-card">
+                {ROLLING_PROTOCOLS.map((p) => {
+                  const c = labCopy(t, p)
+                  return (
+                    <li key={p.slug}>
+                      <Link href={`/lab/${p.slug}`} className="group flex min-h-12 items-center justify-between gap-4 px-4 py-2.5 transition-colors hover:bg-muted/50">
+                        <span className="min-w-0 text-pretty">
+                          <span className="font-medium">{upperFirst(c.nightB)}</span>
+                          <span className="text-sm text-muted-foreground"> · {t.lab.outcomeName[p.outcome]}</span>
+                        </span>
+                        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
           </div>
         </section>
 
-        <section aria-labelledby="rules-title" className="border-t">
-          <Rules locale={locale} />
+        <section aria-labelledby="tracker-title" className="border-t">
+          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-16 md:px-8 md:py-20">
+            <div className="grid content-center gap-4">
+              <h2 id="tracker-title" className="text-2xl font-semibold tracking-[-0.02em] text-balance sm:text-3xl">
+                {typo(locale, t.home.trackerTitle)}
+              </h2>
+              {/* the one place the freeze is explained */}
+              <p className="leading-relaxed text-pretty text-muted-foreground md:text-lg">{typo(locale, t.home.trackerLead)}</p>
+            </div>
+            {/* the product itself, live: tap to check off (the server renders the same first frame) */}
+            <TodayDemo />
+          </div>
         </section>
 
         <section aria-labelledby="faq-title" className="border-t">
-          <div className="mx-auto grid max-w-3xl gap-6 px-4 py-20">
+          <div className="mx-auto grid max-w-6xl gap-5 px-4 py-8 md:px-8 md:py-20">
             <h2 id="faq-title" className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
               {typo(locale, t.landing.faqTitle)}
             </h2>
-            <div className="divide-y rounded-xl border">
+            <div className="max-w-3xl divide-y rounded-xl border bg-card">
               {t.landing.faq.map(({ q, a }) => (
                 <details key={q} className="group px-4 py-3 open:pb-4">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">

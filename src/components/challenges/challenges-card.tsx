@@ -112,13 +112,13 @@ function ChallengeItem({
     <li className="grid content-start gap-3 rounded-xl border p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate font-medium">{c.title}</div>
+          <div className="[overflow-wrap:anywhere] font-medium">{c.title}</div>
           <div className="text-xs text-muted-foreground">
             {c.phase === "finished" ? x.finished : c.phase === "upcoming" ? x.startsIn : x.daysLeft(c.daysLeft)}
           </div>
         </div>
         {c.stake && (
-          <span className="max-w-[55%] truncate rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground" title={c.stake}>
+          <span className="max-w-[55%] [overflow-wrap:anywhere] rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground" title={c.stake}>
             {c.stake}
           </span>
         )}
@@ -160,7 +160,7 @@ function ChallengeItem({
                   </Avatar>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className={cn("truncate font-medium", m.isMe && "text-primary")}>
+                      <span className={cn("[overflow-wrap:anywhere] font-medium", m.isMe && "text-primary")}>
                         {m.name}
                         {m.isMe && <span className="font-normal text-muted-foreground"> ({x.you})</span>}
                       </span>
@@ -180,7 +180,7 @@ function ChallengeItem({
                     ) : (
                       <div className="text-xs text-muted-foreground">{x.pending}</div>
                     )}
-                    {m.habit && <div className="truncate text-xs text-muted-foreground">{m.habit.name}</div>}
+                    {m.habit && <div className="[overflow-wrap:anywhere] text-xs text-muted-foreground">{m.habit.name}</div>}
                   </div>
                 </li>
               )

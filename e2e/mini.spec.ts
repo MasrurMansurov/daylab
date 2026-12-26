@@ -9,11 +9,13 @@ test("mini version keeps the streak and can be upgraded to full", async ({ page 
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
   await addHabit(page, "Read 10 pages", { mini: "1 page" })
-  const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: "Read 10 pages" }) })
+  const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: "Read 10 pages" }) })
   await expect(card).toBeVisible()
 
   try {
-    await clickAction(page, card.getByRole("button", { name: 'Mark the mini version of "Read 10 pages" (1 page) as done today' }))
+    // the mini version is in the habit's "…" menu now (redesign: the row keeps to the essentials)
+    await card.getByRole("button", { name: "Habit actions" }).click()
+    await clickAction(page, page.getByRole("menuitem", { name: 'Mark the mini version of "Read 10 pages" (1 page) as done today' }))
     await expect(card.getByText("1 day")).toBeVisible() // counts for the streak
     await expect(card.getByText("Mini version done", { exact: false })).toBeVisible()
     await page.reload()

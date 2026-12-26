@@ -18,11 +18,11 @@ export const BRAND_SLUG = "daylab"
 
 export const BRAND_TAGLINE = { en: "Habits, honestly.", ru: "Честно о привычках." } as const
 
-/** Paper and moss (globals.css), as hex for places that can't read CSS variables: manifest, theme-color, link previews. */
+/** Paper, ink and coral (globals.css), as hex for places that can't read CSS variables: manifest, theme-color, emails. */
 export const BRAND_COLORS = {
-  paper: "#fbfaf7",
-  paperDark: "#110f0c",
-  ink: "#1d1a15",
-  moss: "#367341",
-  mossDark: "#7fc489",
+  paper: "#fbfaf9",
+  paperDark: "#0f0e0d",
+  ink: "#1a1816",
+  coral: "#cc3529",
+  coralDark: "#f37d65",
 } as const

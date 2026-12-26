@@ -1,4 +1,3 @@
-import { BRAND_NAME } from "@/lib/brand"
 import { ImageResponse } from "next/og"
 import type { NextRequest } from "next/server"
 
@@ -11,7 +10,7 @@ import { buildWrapped } from "@/lib/wrapped"
 
 const W = 1080
 const H = 1920
-const SHADES = ["#23211d", "#28422c", "#396741", "#7fc489", "#7fc489"]
+const SHADES = ["#24221f", "#4a2620", "#93463a", "#f37d65", "#f37d65"]
 
 /**
  * Year in review as a 9:16 story image (Instagram / Telegram stories).
@@ -40,14 +39,14 @@ export async function GET(request: NextRequest) {
       const date = `${data.year}-${String(m + 1).padStart(2, "0")}-${String(d + 1).padStart(2, "0")}` as ISODate
       const valid = new Date(`${date}T00:00:00Z`).getUTCMonth() === m
       if (!valid) return null
-      return date > end ? "#1a1815" : SHADES[level(w.perDay.get(date) ?? 0)]
+      return date > end ? "#1a1816" : SHADES[level(w.perDay.get(date) ?? 0)]
     })
   )
 
   const stat = (value: string, label: string) => (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <div style={{ fontSize: 96, fontFamily: OG_HEADING, fontWeight: 700, letterSpacing: -3, lineHeight: 1 }}>{value}</div>
-      <div style={{ fontSize: 34, color: "#a8a49c" }}>{label}</div>
+      <div style={{ fontSize: 96, fontFamily: OG_HEADING, fontWeight: 600, letterSpacing: -3, lineHeight: 1 }}>{value}</div>
+      <div style={{ fontSize: 34, color: "#a7a4a1" }}>{label}</div>
     </div>
   )
 
@@ -61,18 +60,17 @@ export async function GET(request: NextRequest) {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "120px 96px",
-          background: "#110f0c",
-          color: "#f2f0ec",
+          background: "#0f0e0d",
+          color: "#f2f0ee",
           fontFamily: OG_TEXT,
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 40 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 38, color: "#a8a49c" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 38, color: "#a7a4a1" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={LOGO} width={60} height={60} alt="" />
-            {BRAND_NAME}
+            <img src={LOGO} width={210} height={60} alt="" />
           </div>
-          <div style={{ fontSize: 84, fontFamily: OG_HEADING, fontWeight: 700, letterSpacing: -2, lineHeight: 1.05 }}>
+          <div style={{ fontSize: 84, fontFamily: OG_HEADING, fontWeight: 600, letterSpacing: -2, lineHeight: 1.05 }}>
             {w.firstDays !== null ? t.wrapped.introFirst(w.firstDays) : t.wrapped.introYear(data.year)}
           </div>
         </div>
@@ -98,10 +96,10 @@ export async function GET(request: NextRequest) {
           ))}
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 12, padding: "40px 48px", borderRadius: 32, background: "#1a1815" }}>
-          <div style={{ fontSize: 30, color: "#a8a49c" }}>{t.wrapped.identityTitle}</div>
-          <div style={{ fontSize: 64, fontFamily: OG_HEADING, fontWeight: 700, color: "#7fc489" }}>{identity.name}</div>
-          <div style={{ fontSize: 32, color: "#d3d1cd", lineHeight: 1.3 }}>{identity.text}</div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, padding: "40px 48px", borderRadius: 32, background: "#1a1816" }}>
+          <div style={{ fontSize: 30, color: "#a7a4a1" }}>{t.wrapped.identityTitle}</div>
+          <div style={{ fontSize: 64, fontFamily: OG_HEADING, fontWeight: 600, color: "#f37d65" }}>{identity.name}</div>
+          <div style={{ fontSize: 32, color: "#d4d2cf", lineHeight: 1.3 }}>{identity.text}</div>
         </div>
       </div>
     ),

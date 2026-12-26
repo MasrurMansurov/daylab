@@ -37,8 +37,10 @@ test("a weekly challenge with a stake: invite, join, standings", async ({ browse
     await expect(challengesCard(tester).getByText("Steps duel")).toBeVisible()
     await expect(challengesCard(tester).getByText("Loser buys coffee")).toBeVisible()
 
-    // demo is invited on the Today screen and joins with one of their habits
-    await demo.reload()
+    // demo sees the invitation on Today (one line, since the redesign) and joins in Friends with one of their habits
+    await demo.goto("/dashboard")
+    await demo.getByRole("link", { name: /invitations? (is|are) waiting in Friends/ }).click()
+    await expect(demo).toHaveURL(/\/friends$/)
     // demo may have other invites (real people use the demo account) — use the tester's one
     const invite = challengesCard(demo).getByRole("listitem").filter({ hasText: "E2E Tester invited you" })
     await expect(invite).toBeVisible()
@@ -70,7 +72,7 @@ test("a weekly challenge with a stake: invite, join, standings", async ({ browse
       await expect(del).toHaveCount(n - 1)
     }
     await tester.goto("/dashboard")
-    const habit = tester.locator("[data-slot=card]", { has: tester.locator("h3", { hasText: "Walk 20 minutes" }) })
+    const habit = tester.locator("[data-habit-row]", { has: tester.locator("h3", { hasText: "Walk 20 minutes" }) })
     await habit.getByRole("button", { name: "Habit actions" }).click()
     await tester.getByRole("menuitem", { name: "Delete" }).click()
     await tester.getByRole("button", { name: "Delete", exact: true }).click()

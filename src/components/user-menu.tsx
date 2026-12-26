@@ -19,6 +19,8 @@ import {
 import { initials } from "@/lib/initials"
 
 type Props = {
+  /** the sidebar's row (avatar + name) instead of the round avatar button */
+  wide?: boolean
   email: string | null
   username: string
   displayName: string | null
@@ -26,27 +28,32 @@ type Props = {
   avatarUrl: string | null
 }
 
-export function UserMenu({ email, username, displayName, isPublic, avatarUrl }: Props) {
+export function UserMenu({ wide = false, email, username, displayName, isPublic, avatarUrl }: Props) {
   const { t } = useI18n()
   const name = displayName || username
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="ghost" size="icon" className="rounded-full" />
+          wide ? (
+            <Button variant="ghost" className="h-10 w-full justify-start gap-2.5 px-2 font-normal" />
+          ) : (
+            <Button variant="ghost" size="icon" className="rounded-full" />
+          )
         }
       >
         {/* named by its content: "Account menu" + the visible initials (WCAG 2.5.3) */}
         <span className="sr-only">{t.nav.accountMenu} </span>
-        <Avatar className="size-8">
+        <Avatar className={wide ? "size-6" : "size-8"}>
           {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
-          <AvatarFallback>{initials(name)}</AvatarFallback>
+          <AvatarFallback className={wide ? "text-[10px]" : undefined}>{initials(name)}</AvatarFallback>
         </Avatar>
+        {wide && <span className="min-w-0 [overflow-wrap:anywhere] text-sm">{name}</span>}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align={wide ? "start" : "end"} side={wide ? "top" : undefined} className="w-56">
         <DropdownMenuGroup>
           <DropdownMenuLabel>
-            <div className="truncate font-medium text-foreground">{name}</div>
+            <div className="[overflow-wrap:anywhere] font-medium text-foreground">{name}</div>
             {email && <div className="truncate text-xs font-normal">{email}</div>}
           </DropdownMenuLabel>
         </DropdownMenuGroup>

@@ -10,9 +10,10 @@ async function signIn(page: Page, email: string, password: string) {
   await expect(page).toHaveURL(/\/dashboard$/)
 }
 
-test("dashboard shows earned and locked achievements", async ({ page }) => {
+test("Profile shows earned and locked achievements", async ({ page }) => {
   await signIn(page, "demo@daylab.dev", "daylab-demo")
-  await page.goto("/progress")
+  // the achievements moved from Progress to Profile (redesign: not on the main screens)
+  await page.goto("/me")
   await expect(page.getByText("Achievements", { exact: true })).toBeVisible()
   await expect(page.getByText(/\d of 8 earned/)).toBeVisible()
   // comeback bonus: returning after a miss is an achievement of its own
@@ -34,18 +35,18 @@ test("first check-in unlocks 'First step' (told by the first check-in card, not 
   await page.getByRole("button", { name: "New habit", exact: true }).click()
   await page.getByLabel("Name").fill(name)
   await page.getByRole("button", { name: "Create habit" }).click()
-  await expect(page.locator("section h3", { hasText: name })).toBeVisible()
+  await expect(page.locator("[data-habit-row] h3", { hasText: name })).toBeVisible()
 
   await clickAction(page, page.getByRole("button", { name: `Mark "${name}" as done today` }))
   // the first check-in ever has its own card; the achievement is earned without a toast on top
   await expect(page.getByRole("status").filter({ hasText: "Your first check-in" })).toBeVisible()
   await expect(page.getByText("Achievement earned: First step")).toHaveCount(0)
-  await page.goto("/progress")
+  await page.goto("/me")
   await expect(page.getByRole("listitem", { name: /First step: Earned/ })).toBeVisible()
   await page.goto("/dashboard")
 
   // clean up: deleting the habit removes its check-ins too
-  const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: name }) })
+  const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: name }) })
   await card.getByRole("button", { name: "Habit actions" }).click()
   await page.getByRole("menuitem", { name: "Delete" }).click()
   await page.getByRole("button", { name: "Delete", exact: true }).click()

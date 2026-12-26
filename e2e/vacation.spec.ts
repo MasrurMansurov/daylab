@@ -42,7 +42,7 @@ test("vacation mode pauses streaks and can be ended early", async ({ page }) => 
       if (await end.isVisible()) await end.click()
     }
     await page.goto("/dashboard")
-    const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: "Walk 20 minutes" }) })
+    const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: "Walk 20 minutes" }) })
     await card.getByRole("button", { name: "Habit actions" }).click()
     await page.getByRole("menuitem", { name: "Delete" }).click()
     await page.getByRole("button", { name: "Delete", exact: true }).click()

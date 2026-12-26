@@ -9,7 +9,7 @@ async function signIn(page: Page) {
 }
 
 async function deleteHabit(page: Page, name: string) {
-  const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: name }) })
+  const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: name }) })
   await card.getByRole("button", { name: "Habit actions" }).click()
   await page.getByRole("menuitem", { name: "Delete" }).click()
   await page.getByRole("button", { name: "Delete", exact: true }).click()
@@ -30,8 +30,11 @@ test("a habit can have its own reminder time", async ({ page }) => {
   await page.getByRole("button", { name: "Create habit" }).click()
   await expect(page.getByText("Reminder saved, but it won't reach this device")).toBeVisible()
 
-  const card = page.locator("[data-slot=card]", { has: page.locator("h3", { hasText: name }) })
-  await expect(card.getByText("07:37")).toBeVisible()
+  const card = page.locator("[data-habit-row]", { has: page.locator("h3", { hasText: name }) })
+  // the reminder time shows on the habit's page now (Today's row keeps to the essentials)
+  await card.getByRole("link", { name }).click()
+  await expect(page.getByText("Reminder: 07:37")).toBeVisible()
+  await page.goto("/dashboard")
 
   // edit: the time is prefilled, clearing it removes the reminder
   await card.getByRole("button", { name: "Habit actions" }).click()
@@ -40,7 +43,9 @@ test("a habit can have its own reminder time", async ({ page }) => {
   await dialog.getByRole("button", { name: "Clear" }).click()
   await dialog.getByRole("button", { name: "Save" }).click()
   await expect(dialog).toHaveCount(0)
-  await expect(card.getByText("07:37")).toHaveCount(0)
+  await card.getByRole("link", { name }).click()
+  await expect(page.getByText("Reminder: 07:37")).toHaveCount(0)
+  await page.goto("/dashboard")
 
   await deleteHabit(page, name)
 })

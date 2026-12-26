@@ -4,7 +4,6 @@ import { AppNav } from "@/components/app-nav"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { Link } from "@/components/link"
 import { Logo } from "@/components/logo"
-import { ThemeToggle } from "@/components/theme-toggle"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { UserMenu } from "@/components/user-menu"
@@ -34,7 +33,6 @@ export function SiteHeader({ app = false }: { app?: boolean }) {
           <Suspense fallback={<div className="h-8 w-12" />}>
             <LanguageSwitcher />
           </Suspense>
-          <ThemeToggle />
           {/* reads the session → streams in behind its own boundary */}
           <Suspense fallback={<Skeleton className="size-8 rounded-full" />}>
             <UserArea app={app} />
@@ -51,13 +49,13 @@ export function SiteHeader({ app = false }: { app?: boolean }) {
  */
 async function SessionNav({ app }: { app: boolean }) {
   const [user, { t }] = await Promise.all([getCurrentUser(), getT()])
-  if (user && (app || !user.isGuest)) return <AppNav />
+  if (user && (app || !user.isGuest)) return <AppNav header />
   return (
     <nav aria-label={t.nav.main} className="hidden items-center gap-1 md:flex">
       {[
+        { href: "/lab", label: t.nav.lab },
         { href: "/demo", label: t.demoPage.link },
         { href: "/templates", label: t.guides.link },
-        { href: "/leaderboard", label: t.nav.leaderboard },
       ].map(({ href, label }) => (
         <Link key={href} href={href} className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
           {label}

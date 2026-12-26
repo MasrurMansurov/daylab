@@ -28,26 +28,27 @@ test.use({ storageState: async ({}, provide) => provide(session), serviceWorkers
  * Today, loaded and hydrated, with `onLaterChunk` handling the dialog code's requests.
  * (Routing is on from the start, which also turns off the HTTP cache.)
  */
-async function todayWith(page: Page, onLaterChunk: (route: Route) => Promise<void>) {
+async function todayWith(page: Page, onLaterChunk: (route: Route) => Promise<void>, path = "/dashboard", buttonText = "New habit") {
   let armed = false
   await page.route("**/_next/static/chunks/**/*.js", (route) => (armed ? onLaterChunk(route) : route.continue()))
   // by DOMContentLoaded the page has asked for all of its own scripts; the dialog code comes
   // later (on idle, right after hydration), so everything after this point is dialog code
-  await page.goto("/dashboard", { waitUntil: "domcontentloaded" })
+  await page.goto(path, { waitUntil: "domcontentloaded" })
   armed = true
-  await expect(page.locator("[id^=habit-]").first()).toBeVisible()
+  if (path === "/dashboard") await expect(page.locator("[id^=habit-]").first()).toBeVisible()
   // hydrated: React is attached to the button
-  await page.waitForFunction(() => {
-    const b = [...document.querySelectorAll("button")].find((x) => x.textContent?.includes("New habit"))
+  await page.waitForFunction((text) => {
+    const b = [...document.querySelectorAll("button")].find((x) => x.textContent?.includes(text))
     return !!b && Object.keys(b).some((k) => k.startsWith("__reactProps"))
-  })
+  }, buttonText)
 }
 
 const dialog = (page: Page) => page.getByRole("dialog")
 
 const openers = [
   { name: "new habit", open: (p: Page) => p.getByRole("button", { name: "New habit" }).click(), ready: (p: Page) => dialog(p).getByLabel("Name") },
-  { name: "share", open: (p: Page) => p.getByRole("button", { name: "Share" }).click(), ready: (p: Page) => dialog(p).getByRole("heading", { name: "Share your progress" }) },
+  // Share moved from Today to Progress in the redesign
+  { name: "share", path: "/progress", text: "Share", open: (p: Page) => p.getByRole("button", { name: "Share" }).click(), ready: (p: Page) => dialog(p).getByRole("heading", { name: "Share your progress" }) },
   {
     name: "edit habit",
     open: async (p: Page) => {
@@ -62,10 +63,15 @@ for (const o of openers) {
   test(`${o.name}: a tap while the code is on its way opens the dialog at once`, async ({ page }) => {
     let release!: () => void
     const gate = new Promise<void>((r) => (release = r))
-    await todayWith(page, async (route) => {
-      await gate
-      await route.continue()
-    })
+    await todayWith(
+      page,
+      async (route) => {
+        await gate
+        await route.continue()
+      },
+      "path" in o ? o.path : undefined,
+      "text" in o ? o.text : undefined
+    )
     await o.open(page)
     // at once: the placeholder, not silence
     await expect(dialog(page)).toBeVisible({ timeout: 1000 })
@@ -103,7 +109,7 @@ test("new habit: offline, it says there's no connection and retries once back on
 // that window used to vanish. Now it's remembered (src/components/early-tap.tsx).
 const earlyTaps = [
   { name: "new habit", button: (p: Page) => p.getByRole("button", { name: "New habit" }), opened: (p: Page) => dialog(p) },
-  { name: "share", button: (p: Page) => p.getByRole("button", { name: "Share" }), opened: (p: Page) => dialog(p) },
+  { name: "share", path: "/progress", button: (p: Page) => p.getByRole("button", { name: "Share" }), opened: (p: Page) => dialog(p) },
   // on a phone the note lives in this menu
   { name: "habit menu", button: (p: Page) => p.locator("[id^=habit-]").first().getByRole("button", { name: "Habit actions" }), opened: (p: Page) => p.getByRole("menu") },
 ]
@@ -116,7 +122,7 @@ for (const e of earlyTaps) {
     const cdp = await ctx.newCDPSession(page)
     await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 })
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 })
-    await page.goto("/dashboard", { waitUntil: "commit" })
+    await page.goto(("path" in e && e.path) || "/dashboard", { waitUntil: "commit" })
     const button = e.button(page)
     await button.waitFor()
     // the point of the test: React isn't attached yet

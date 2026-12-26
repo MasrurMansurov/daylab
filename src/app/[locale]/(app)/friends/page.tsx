@@ -3,8 +3,8 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 
 import { ChallengesCard } from "@/components/challenges/challenges-card"
+import { PactsBlock } from "./pacts-block"
 import { FollowButton } from "@/components/follow-button"
-import { FriendsTabs } from "@/components/friends-tabs"
 import { HighFiveButton } from "@/components/high-five-button"
 import { IconTile } from "@/components/icon-tile"
 import { PersonMenu } from "@/components/person-menu"
@@ -18,7 +18,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatDay, intlLocale, type Locale } from "@/i18n"
 import { getT } from "@/i18n/server"
-import { getChallenges, getFriendsData, getMyHabitChoices, getPacts, searchPeople, type FeedItem } from "@/lib/data"
+import { getChallenges, getFriendsData, getMyHabitChoices, getPactCheckins, getPacts, searchPeople, type FeedItem } from "@/lib/data"
 import { addDays } from "@/lib/dates"
 import { habitColor } from "@/lib/habit-colors"
 import { cn } from "@/lib/utils"
@@ -31,14 +31,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function FriendsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { t, locale } = await getT()
   return (
-    <div className="mx-auto grid max-w-2xl gap-6">
-      <Suspense fallback={<div className="h-9" />}>
-        <FriendsTabs />
-      </Suspense>
+    <div className="grid w-full max-w-3xl gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t.friends.title}</h1>
-          <p className="text-sm text-muted-foreground">{t.friends.subtitle}</p>
+        <div className="grid gap-1">
+          <h1 className="text-[28px] leading-tight font-semibold tracking-tight md:text-[32px]">{t.friends.title}</h1>
+          <p className="text-muted-foreground">{t.friends.subtitle}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Suspense fallback={null}>
@@ -58,7 +55,9 @@ export default async function FriendsPage({ searchParams }: { searchParams: Prom
               <SearchInput searchParams={searchParams} placeholder={t.search.placeholder} />
             </Suspense>
           </div>
-          <Button type="submit">{t.search.submit}</Button>
+          <Button type="submit" variant="outline">
+            {t.search.submit}
+          </Button>
         </div>
         <p className="text-xs text-muted-foreground">{t.search.hint}</p>
       </form>
@@ -105,8 +104,8 @@ async function SearchResults({ searchParams }: { searchParams: Promise<{ q?: str
                   <AvatarFallback>{initials(p.name)}</AvatarFallback>
                 </Avatar>
                 <Link href={`/u/${p.username}`} className="min-w-0 flex-1 hover:underline">
-                  <div className="truncate font-medium">{p.name}</div>
-                  <div className="truncate text-xs text-muted-foreground">
+                  <div className="[overflow-wrap:anywhere] font-medium">{p.name}</div>
+                  <div className="[overflow-wrap:anywhere] text-xs text-muted-foreground">
                     @{p.username}
                     {p.bio ? ` · ${p.bio}` : ""}
                   </div>
@@ -129,7 +128,14 @@ async function Friends() {
     getMyHabitChoices(),
     getChallenges(),
   ])
-  const challengesCard = <ChallengesCard challenges={challenges} habits={myHabits} people={people} />
+  // pacts live here now (they were on Today): invitations, shared streaks, proofs, ending one
+  const pactCheckins = await getPactCheckins(pacts.flatMap((p) => (p.myHabit ? [p.myHabit.id] : [])))
+  const challengesCard = (
+    <>
+      {pacts.length > 0 && <PactsBlock pacts={pacts} checkins={pactCheckins} today={today} habits={myHabits} />}
+      <ChallengesCard challenges={challenges} habits={myHabits} people={people} />
+    </>
+  )
   const inPact = new Set(pacts.map((p) => p.partner.username))
 
   if (people.length === 0) {
@@ -183,8 +189,8 @@ async function Friends() {
                   <AvatarFallback>{initials(p.name)}</AvatarFallback>
                 </Avatar>
                 <Link href={`/u/${p.username}`} className="min-w-0 flex-1 hover:underline">
-                  <div className="truncate font-medium">{p.name}</div>
-                  <div className="truncate text-xs text-muted-foreground">
+                  <div className="[overflow-wrap:anywhere] font-medium">{p.name}</div>
+                  <div className="[overflow-wrap:anywhere] text-xs text-muted-foreground">
                     {inPact.has(p.username) ? `${t.pacts.inPact} · ` : ""}
                     {p.status ? p.status : `@${p.username}`}
                   </div>
@@ -285,7 +291,7 @@ function FeedDay({
                 </Avatar>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-3">
-                    <Link href={`/u/${person.username}`} className="truncate text-sm font-medium hover:underline">
+                    <Link href={`/u/${person.username}`} className="[overflow-wrap:anywhere] text-sm font-medium hover:underline">
                       {person.name}
                     </Link>
                     {/* newest check-in of the day */}

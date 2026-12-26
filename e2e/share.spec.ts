@@ -10,6 +10,8 @@ test("share card: image for each period and Wordle-style text", async ({ page })
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
   await expect(page).toHaveURL(/\/dashboard$/)
 
+  // Share lives on Progress now (redesign: Today keeps to checking in)
+  await page.goto("/progress")
   await page.getByRole("button", { name: "Share" }).first().click()
   const dialog = page.getByRole("dialog")
   await expect(dialog.getByRole("img", { name: /Daylab progress card: Week/ })).toBeVisible()

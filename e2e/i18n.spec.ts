@@ -7,7 +7,7 @@ test.describe("Russian browser", () => {
     await page.goto("/")
     await expect(page).toHaveURL(/\/ru$/)
     await expect(page.locator("html")).toHaveAttribute("lang", "ru")
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Трекер привычек, который прощает")
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Помогает ли привычка именно вам?")
   })
 
   test("login form validates in Russian", async ({ page }) => {
@@ -31,6 +31,8 @@ test.describe("Russian browser", () => {
     await page.getByLabel("Пароль").fill("daylab-demo")
     await page.getByRole("button", { name: "Войти", exact: true }).last().click()
     await expect(page).toHaveURL(/\/ru\/dashboard$/)
+    // the summary numbers are on Progress now (redesign)
+    await page.goto("/ru/progress")
     await expect(page.getByText("За 30 дней")).toBeVisible()
     // streaks like "15 дней", "3 дня", "1 день"
     await expect(page.getByText(/\d+ (день|дня|дней)/).first()).toBeVisible()

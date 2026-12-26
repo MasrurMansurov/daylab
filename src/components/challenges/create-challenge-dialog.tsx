@@ -154,7 +154,7 @@ export function CreateChallengeDialog({
                           <AvatarFallback className="text-xs">{initials(p.name)}</AvatarFallback>
                         </Avatar>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium">{p.name}</span>
+                          <span className="block [overflow-wrap:anywhere] text-sm font-medium">{p.name}</span>
                           <span className="block truncate text-xs text-muted-foreground">@{p.username}</span>
                         </span>
                         <span

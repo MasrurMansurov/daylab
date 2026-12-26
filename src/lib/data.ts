@@ -9,7 +9,7 @@ import { cache } from "react"
 import type { Pact, PactProof } from "./pacts"
 import type { PauseReason } from "./pause"
 import { buildChallenges, type Challenge } from "./challenges"
-import { anyProtocol, labLine, PHONE_NIGHT, type LabLine, type Season } from "./lab"
+import { anyProtocol, assignment, labLine, PHONE_NIGHT, type Condition, type LabLine, type Season } from "./lab"
 import { parseBoard, timing, type OpenBoard, type OpenLine } from "./open-challenge"
 import { periodRange, type SharePeriod, type ShareHabit } from "./share"
 import type { DayFeeling } from "./insights"
@@ -19,7 +19,7 @@ import { getActionLocale } from "@/i18n/server"
 
 import { RENDER_SESSION_TIMEOUT_MS, sessionGate, sessionState, type SessionState } from "./session-check"
 import { GUEST_DAYS, guestDeletion, localDay, type Journey } from "./journey"
-import { addDays, dayOf, DEFAULT_TIMEZONE, isValidTimezone, logicalToday, parseDayStart, TIMEZONE_COOKIE, type DayStart, type ISODate } from "./dates"
+import { addDays, dayOf, diffDays, DEFAULT_TIMEZONE, isValidTimezone, logicalToday, parseDayStart, TIMEZONE_COOKIE, type DayStart, type ISODate } from "./dates"
 import { createClient, createPublicClient } from "./supabase/server"
 import type { AchievementStats } from "./achievements"
 import type { Tables } from "./supabase/database.types"
@@ -300,17 +300,18 @@ export async function getHabitDetail(id: string) {
   const since = addDays(today, -370)
 
   // one wave: every query is scoped to the user, so nothing leaks if the habit isn't theirs
-  const [{ data: row }, logs, { data: notes }, { repairs, pauses }, { data: strengthRows }, { data: moodRows }] = await Promise.all([
+  const [{ data: row }, logs, { data: notes }, { repairs, pauses }, { data: strengthRows }, { data: moodRows }, { count: spareRepairs }, { data: stepLogRows }] = await Promise.all([
     supabase
       .from("habits")
-      .select("id, name, description, color, position, target_per_week, created_at, mini_label, cue, graduated_at, is_private, archived_at, habit_reminders(remind_at)")
+      .select("id, name, description, color, position, target_per_week, created_at, mini_label, cue, graduated_at, is_private, archived_at, habit_reminders(remind_at), habit_steps(id, title, position)")
       .eq("id", id)
       .eq("user_id", user.id)
+      .order("position", { referencedTable: "habit_steps" })
       .maybeSingle(),
     fetchAllLogs((from, to) =>
       supabase
         .from("habit_logs")
-        .select("habit_id, log_date")
+        .select("habit_id, log_date, is_mini")
         .eq("habit_id", id)
         .eq("user_id", user.id)
         .gte("log_date", since)
@@ -328,10 +329,18 @@ export async function getHabitDetail(id: string) {
       .limit(12),
     // ratings for the "how you felt" comparison (12 weeks + the next-day pairs)
     supabase.from("daily_moods").select("day, mood, energy").eq("user_id", user.id).gte("day", addDays(today, -86)),
+    // what moved here from Today's card: spare repairs (from invites) and today's ticked steps
+    supabase.from("streak_gifts").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("used_at", null),
+    supabase.from("habit_step_logs").select("step_id").eq("user_id", user.id).eq("habit_id", id).eq("log_date", today),
   ])
   if (!row) return null
-  const { habit_reminders, ...rest } = row
-  const habit = { ...rest, created_on: dayOf(rest.created_at, timeZone, dayStart), remind_at: habit_reminders?.remind_at.slice(0, 5) ?? null }
+  const { habit_reminders, habit_steps, ...rest } = row
+  const habit = {
+    ...rest,
+    created_on: dayOf(rest.created_at, timeZone, dayStart),
+    remind_at: habit_reminders?.remind_at.slice(0, 5) ?? null,
+    steps: habit_steps.map(({ id, title }) => ({ id, title })),
+  }
 
   return {
     habit,
@@ -342,6 +351,8 @@ export async function getHabitDetail(id: string) {
     pauses,
     notes: Object.fromEntries((notes ?? []).map((n) => [n.log_date, n.note])),
     feelings: new Map((moodRows ?? []).map((m) => [m.day as ISODate, { mood: m.mood, energy: m.energy }])),
+    spareRepairs: spareRepairs ?? 0,
+    stepsDone: (stepLogRows ?? []).map((r) => r.step_id as string),
   }
 }
 
@@ -512,6 +523,29 @@ export async function getPacts(): Promise<Pact[]> {
 }
 
 /** The viewer's active habits, for pickers. */
+/**
+ * My check-ins on the habits I've put into pacts (for the shared streaks on Friends, where pacts
+ * live now): habit id → days, the last ~13 months. Nothing when there are no pacts.
+ */
+export async function getPactCheckins(habitIds: string[]): Promise<Record<string, string[]>> {
+  if (habitIds.length === 0) return {}
+  const user = await requireUser()
+  const [{ today }, supabase] = await Promise.all([getToday(), createClient()])
+  const logs = await fetchAllLogs((from, to) =>
+    supabase
+      .from("habit_logs")
+      .select("habit_id, log_date")
+      .eq("user_id", user.id)
+      .in("habit_id", habitIds)
+      .gte("log_date", addDays(today, -400))
+      .order("log_date")
+      .range(from, to)
+  )
+  const out: Record<string, string[]> = {}
+  for (const l of logs) (out[l.habit_id] ??= []).push(l.log_date)
+  return out
+}
+
 export async function getMyHabitChoices() {
   const user = await requireUser()
   const supabase = await createClient()
@@ -929,10 +963,85 @@ export const getLab = cache(async (slug: string): Promise<LabView | null> => {
 })
 
 /**
+ * Invitations waiting for me (a pact, a challenge): Today shows one quiet line for them, since
+ * pacts and challenges live in Profile → Friends now. Two counts, nothing else.
+ */
+export async function getPendingInvites(): Promise<number> {
+  const user = await requireUser()
+  if (user.isGuest) return 0
+  const supabase = await createClient()
+  const [{ count: pacts }, { count: challenges }] = await Promise.all([
+    supabase.from("pacts").select("id", { count: "exact", head: true }).eq("invitee_id", user.id).eq("status", "pending"),
+    supabase.from("challenge_members").select("challenge_id", { count: "exact", head: true }).eq("user_id", user.id).eq("status", "invited"),
+  ])
+  return (pacts ?? 0) + (challenges ?? 0)
+}
+
+/** My achievement stats (Profile shows the badges now, not Progress). */
+export async function getDashboardStats() {
+  const user = await requireUser()
+  return achievementStats(await createClient(), user.id)
+}
+
+/** One of my experiments for the Experiments section: the protocol, my run of it and where it stands. */
+export type MyExperiment = { slug: string; me: LabMe; holdsUntil: ISODate }
+
+/**
+ * The Experiments section: the run that holds me now (one at a time: running, about to
+ * start or waiting for its last morning) and the finished ones, newest first. A guest has
+ * none (guests can't join; they see what's on offer).
+ */
+export async function getMyExperiments(): Promise<{ today: ISODate; isGuest: boolean; current: MyExperiment | null; past: MyExperiment[] }> {
+  const user = await requireUser()
+  if (user.isGuest) return { today: (await getToday()).today, isGuest: true, current: null, past: [] }
+  const [{ today }, supabase] = await Promise.all([getToday(), createClient()])
+  const { data: rows } = await supabase
+    .from("experiments")
+    .select(EXPERIMENT_COLUMNS)
+    .eq("user_id", user.id)
+    .order("season_start", { ascending: false })
+    .limit(12)
+  const known = (rows ?? []).filter((e) => anyProtocol(e.protocol))
+  const all = await Promise.all(known.map(async (e) => ({ slug: e.protocol, me: await loadMe(supabase, user.id, e), holdsUntil: holdsUntil(e) })))
+  const current = all.find((x) => x.holdsUntil >= today) ?? null
+  return { today, isGuest: false, current, past: all.filter((x) => x !== current && x.holdsUntil < today) }
+}
+
+/**
  * The experiment line on Today (plain data for the client): my current
  * experiment of any protocol (or its result, for two weeks); without one, the
  * invitation to the January pilot while it takes people.
  */
+/** Tonight's experiment on Today, with my nights so far (the kind of each, and whether its morning is rated) for the little strip. */
+export type TodayLab = { line: LabLine; nights: { condition: Condition; rated: boolean }[]; total: number }
+
+export async function getTodayLab(): Promise<TodayLab | null> {
+  const user = await requireUser()
+  if (user.isGuest) return null
+  const [{ today }, supabase] = await Promise.all([getToday(), createClient()])
+  const { data: rows } = await supabase
+    .from("experiments")
+    .select(EXPERIMENT_COLUMNS)
+    .eq("user_id", user.id)
+    .order("season_start", { ascending: false })
+    .limit(1)
+  const latest = rows?.[0]
+  const protocol = latest ? anyProtocol(latest.protocol) : null
+  if (!(latest && protocol && today <= addDays(holdsUntil(latest), 14))) {
+    const invite = labLine(PHONE_NIGHT, today, null)
+    return invite ? { line: invite, nights: [], total: 0 } : null
+  }
+  const me = await loadMe(supabase, user.id, latest)
+  const line = labLine(protocol, today, me)
+  if (!line) return null
+  const p = me.season
+  const nights = assignment(p, me.seed)
+    .map((condition, i) => ({ day: addDays(p.start, i), condition }))
+    .filter((n) => n.day >= me.joinedOn && n.day < today)
+    .map((n) => ({ condition: n.condition, rated: me.ratings.get(addDays(n.day, p.outcomeLag))?.[p.outcome] != null }))
+  return { line, nights, total: diffDays(p.start, p.end) + 1 }
+}
+
 export async function getLabLine(): Promise<LabLine | null> {
   const user = await requireUser()
   if (user.isGuest) return null

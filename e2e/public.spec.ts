@@ -4,7 +4,7 @@ import { e2eSupabase } from "./local-db"
 
 test("landing page: try the live card, then go to sign-up", async ({ page }) => {
   await page.goto("/")
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("The habit tracker that forgives")
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Does this habit actually work for you?")
   // the hero card works without an account: a check-off grows the streak
   const read = page.getByRole("button", { name: "Check off “Read 10 pages”" })
   await read.click()

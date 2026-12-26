@@ -1,4 +1,4 @@
-import { CharacterCard } from "./character-card"
+import { ThemeCard } from "./theme-card"
 import type { Metadata } from "next"
 
 import { Suspense } from "react"
@@ -25,7 +25,7 @@ export default async function SettingsPage() {
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t.settings.title}</h1>
+        <h1 className="text-[28px] leading-tight font-semibold tracking-tight md:text-[32px]">{t.settings.title}</h1>
         <p className="text-sm text-muted-foreground">{t.settings.subtitle}</p>
       </div>
       <Suspense
@@ -107,7 +107,7 @@ async function Settings() {
             rewards={look.rewards}
             habits={look.habits.map((h) => ({ ...h, streak: t.habit.streak(h.streak.current, h.streak.unit) }))}
           />
-          <CharacterCard />
+          <ThemeCard />
         </section>
 
         <section id="notifications" className="grid scroll-mt-24 gap-4">
