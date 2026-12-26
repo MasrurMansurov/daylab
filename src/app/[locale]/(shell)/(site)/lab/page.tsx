@@ -28,7 +28,7 @@ export default async function LabCatalog() {
   const l = t.lab
   return (
     <>
-      <main id="main" className="shell-container grid flex-1 content-start gap-8 py-10 sm:py-14 *:max-w-2xl">
+      <main id="main" className="shell-container grid flex-1 content-start gap-8 pt-6 pb-10 sm:pb-14 md:pt-10 *:max-w-2xl">
         <header className="grid gap-3">
           <h1 className="text-3xl leading-tight font-semibold text-balance sm:text-4xl">{l.catalogTitle}</h1>
           <p className="max-w-prose text-pretty">{typo(locale, l.catalogLead)}</p>

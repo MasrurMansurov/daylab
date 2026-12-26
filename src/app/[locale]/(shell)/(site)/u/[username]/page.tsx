@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default function PublicProfilePage({ params }: Props) {
   return (
     <>
-      <main id="main" className="shell-container flex-1 py-10 *:max-w-3xl">
+      <main id="main" className="shell-container flex-1 pt-6 pb-10 md:pt-10 *:max-w-3xl">
         <Suspense fallback={<ProfileSkeleton />}>
           <PublicProfile params={params} />
         </Suspense>

@@ -93,3 +93,14 @@ for (const js of [false, true]) {
     await ctx.close()
   })
 }
+
+// inside the app there is no footer row any more: its links (the free tools and the fine print) are in Profile
+test("the app has no footer: its links are in Profile", async ({ page }) => {
+  await signIn(page)
+  await expect(page.locator("footer")).toHaveCount(0)
+  await page.goto("/me")
+  const main = page.getByRole("main")
+  for (const name of ["Habit templates", "Printable tracker", "Year in pixels", "Privacy", "Terms", "GitHub"]) {
+    await expect(main.getByRole("link", { name, exact: true }), name).toBeVisible()
+  }
+})

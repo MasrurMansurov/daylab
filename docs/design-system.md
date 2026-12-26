@@ -77,7 +77,9 @@ Coral is the brand, and it must never read as an error.
 
 - A 4 px grid. One content grid on every page, `shell-container` (`globals.css`): up to 72 rem,
   gutter 16 (phone) / 32 (tablet) / 40 (desktop). Text pages narrow their children (`*:max-w-2xl`),
-  never the container, so every page starts at the same left edge. Cards pad 16 (phone) / 20–24.
+  never the container, so every page starts at the same left edge — and at the same top (`pt-6
+  md:pt-10`; the landing's hero is the one exception), so the title doesn't move between sidebar
+  items. Cards pad 16 (phone) / 20–24.
 - Lists are one surface with hairline dividers (`divide-y`), not a stack of cards.
 - Radius: controls 8–10, check-in square 12, cards 12 (`rounded-xl`), hero card 16. Nested radii
   add up (inner = outer − padding).

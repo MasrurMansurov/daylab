@@ -19,7 +19,7 @@ export default async function TemplatesPage() {
   return (
     <>
       <main id="main" className="@container flex-1">
-        <section className="shell-container grid gap-8 py-14">
+        <section className="shell-container grid gap-8 pt-6 pb-14 md:pt-10">
           <div className="grid max-w-2xl gap-3">
             <h1 className="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">{t.guides.indexTitle}</h1>
             <p className="text-lg leading-relaxed text-muted-foreground">{t.guides.indexLead}</p>

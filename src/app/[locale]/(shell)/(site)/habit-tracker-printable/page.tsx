@@ -30,7 +30,7 @@ export default async function PrintablePage() {
   return (
     <>
       <main id="main" className="flex-1">
-        <section className="shell-container grid gap-8 py-12">
+        <section className="shell-container grid gap-8 pt-6 pb-12 md:pt-10">
           <div className="grid max-w-2xl gap-3 print:hidden">
             <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">{t.printable.title}</h1>
             <p className="text-lg leading-relaxed text-muted-foreground">{t.printable.lead}</p>

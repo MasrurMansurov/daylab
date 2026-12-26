@@ -19,7 +19,7 @@ export async function LegalPage({ kind }: { kind: LegalKind }) {
   return (
     <>
       <main id="main" className="flex-1">
-        <article className="shell-container grid gap-8 py-14 *:max-w-2xl">
+        <article className="shell-container grid gap-8 pt-6 pb-14 md:pt-10 *:max-w-2xl">
           <header className="grid gap-3">
             <h1 className="text-[26px] leading-tight font-semibold tracking-tight sm:text-3xl">{doc.title}</h1>
             <p className="text-sm text-muted-foreground">

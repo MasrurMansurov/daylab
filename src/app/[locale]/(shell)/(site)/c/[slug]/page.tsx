@@ -46,7 +46,7 @@ export default async function OpenChallengePage({ params }: Props) {
   if (!isOpenChallenge(slug)) notFound()
   return (
     <>
-      <main id="main" className="shell-container grid flex-1 content-start gap-10 py-10 sm:py-14 *:max-w-2xl">
+      <main id="main" className="shell-container grid flex-1 content-start gap-10 pt-6 pb-10 sm:pb-14 md:pt-10 *:max-w-2xl">
         <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>
           <OpenChallenge slug={slug} />
         </Suspense>

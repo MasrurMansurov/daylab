@@ -17,7 +17,7 @@ export default async function DemoPage() {
   return (
     <>
       <main id="main" className="flex-1">
-        <section className="shell-container grid gap-6 py-16 *:max-w-2xl">
+        <section className="shell-container grid gap-6 pt-6 pb-16 md:pt-10 *:max-w-2xl">
           <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">{t.demoPage.title}</h1>
           <p className="text-lg leading-relaxed text-muted-foreground">{t.demoPage.lead}</p>
           <ul className="grid gap-3">
