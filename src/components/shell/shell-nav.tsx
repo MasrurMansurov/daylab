@@ -8,7 +8,7 @@ import { Link } from "@/components/link"
 import { RailTip, RailTooltip } from "@/components/shell/rail-tooltip"
 import { splitLocale } from "@/i18n"
 import { useI18n } from "@/i18n/client"
-import { navFor, SECTIONS, SITE_SECTIONS, type Role } from "@/lib/nav"
+import { isSettings, navFor, SECTIONS, signInHref, SITE_SECTIONS, type Role } from "@/lib/nav"
 import { cn } from "@/lib/utils"
 
 type Item = {
@@ -16,7 +16,8 @@ type Item = {
   href: string
   label: string
   icon: LucideIcon
-  current: boolean
+  /** "phone": the current item on phones only (Profile on /settings — wider screens mark Settings' own row) */
+  current: boolean | "phone"
   only?: "phone" | "wide"
   /** a visitor's tab: on phones prefetched on touch, not on sight (see NavLink) */
   onIntent?: boolean
@@ -29,9 +30,10 @@ type Item = {
  * by the coral (that's for check-ins and the experiment).
  */
 export function ShellNav({ role }: { role: Role }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const path = splitLocale(usePathname()).path
   const model = navFor(role, path)
+  const settings = isSettings(path)
   const items: Item[] =
     model.kind === "app"
       ? SECTIONS.map(({ id, href }) => ({
@@ -39,7 +41,7 @@ export function ShellNav({ role }: { role: Role }) {
           href,
           icon: { today: CircleCheckBigIcon, lab: FlaskConicalIcon, progress: ChartNoAxesColumnIcon, me: CircleUserRoundIcon }[id],
           label: { today: t.nav.dashboard, lab: t.nav.lab, progress: t.nav.progress, me: t.nav.me }[id],
-          current: model.current === id,
+          current: model.current === id && (settings && id === "me" ? ("phone" as const) : true),
         }))
       : [
           ...SITE_SECTIONS.map(({ id, href, wide }) => ({
@@ -54,7 +56,7 @@ export function ShellNav({ role }: { role: Role }) {
           // phones: the way in is the fourth tab (the sidebar has it at the bottom)
           model.guest
             ? { key: "habits", href: "/dashboard", icon: CircleCheckBigIcon, label: t.nav.backToHabitsShort, current: false, only: "phone" as const, onIntent: true }
-            : { key: "signin", href: "/login", icon: LogInIcon, label: t.nav.signIn, current: false, only: "phone" as const, onIntent: true },
+            : { key: "signin", href: signInHref(locale, path), icon: LogInIcon, label: t.nav.signIn, current: false, only: "phone" as const, onIntent: true },
         ]
   return (
     <nav data-tabbar aria-label={t.nav.main} className={NAV}>
@@ -82,6 +84,8 @@ function NavLink({ item }: { item: Item }) {
   const [intent, setIntent] = useState(false)
   const lazy = item.onIntent && phone && !intent
   const prefetch = current || lazy ? false : null
+  // the look follows the screen in CSS (no jump); the attribute follows it once the width is known
+  const marked = current === true || (current === "phone" && phone)
   return (
     <RailTip
       label={item.label}
@@ -91,15 +95,19 @@ function NavLink({ item }: { item: Item }) {
           prefetch={prefetch}
           onPointerDown={lazy ? () => setIntent(true) : undefined}
           onFocus={lazy ? () => setIntent(true) : undefined}
-          aria-current={current ? "page" : undefined}
+          aria-current={marked ? "page" : undefined}
           className={cn(
             ROW,
-            current ? "font-semibold text-foreground after:bg-foreground md:bg-accent md:font-medium" : "font-medium text-muted-foreground hover:text-foreground md:hover:bg-accent/60",
+            current === true
+              ? "font-semibold text-foreground after:bg-foreground md:bg-accent md:font-medium"
+              : current === "phone"
+                ? "font-semibold text-foreground after:bg-foreground md:font-medium md:text-muted-foreground md:hover:bg-accent/60 md:hover:text-foreground"
+                : "font-medium text-muted-foreground hover:text-foreground md:hover:bg-accent/60",
           )}
         />
       }
     >
-      <Icon className="size-5 shrink-0 md:size-[18px]" strokeWidth={current ? 2.25 : 1.75} aria-hidden />
+      <Icon className={cn("size-5 shrink-0 md:size-[18px]", current === "phone" && "md:[stroke-width:1.75]")} strokeWidth={current ? 2.25 : 1.75} aria-hidden />
       <span className="md:sr-only wide:not-sr-only">{item.label}</span>
     </RailTip>
   )

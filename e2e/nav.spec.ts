@@ -59,10 +59,12 @@ test("one main navigation: four sections — the sidebar on desktop, the tab bar
     await expect(page).toHaveURL(/\/settings$/)
     await expect(nav.getByRole("link", { name: "Profile" })).toHaveAttribute("aria-current", "page")
   } else {
-    // desktop: Settings is a row at the bottom of the sidebar, under Profile's section
-    await page.locator("#sidebar").getByRole("link", { name: "Settings" }).click()
+    // desktop: Settings is a row at the bottom of the sidebar, and on /settings it is the marked one (not Profile)
+    const settings = page.locator("#sidebar").getByRole("link", { name: "Settings" })
+    await settings.click()
     await expect(page).toHaveURL(/\/settings$/)
-    await expect(nav.getByRole("link", { name: "Profile" })).toHaveAttribute("aria-current", "page")
+    await expect(settings).toHaveAttribute("aria-current", "page")
+    await expect(nav.getByRole("link", { name: "Profile" })).not.toHaveAttribute("aria-current", "page")
     // one way back, above the title, to the parent
     await page.getByRole("main").getByRole("link", { name: "Back: Profile" }).click()
     await expect(page).toHaveURL(/\/me$/)

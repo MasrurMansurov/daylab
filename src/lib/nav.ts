@@ -4,6 +4,8 @@
  * (phones), the account menu and the Profile hub all read from here, so an item has one home and
  * one name everywhere. Pure: role + path in, plain data out (src/lib/nav.test.ts).
  */
+import { joinPage } from "@/lib/auth-links"
+
 export type Section = "today" | "lab" | "progress" | "me"
 export type SiteSection = "home" | "lab" | "demo" | "templates"
 export type Role = "visitor" | "guest" | "account"
@@ -34,13 +36,37 @@ export function isAppPath(path: string): boolean {
   return ["/dashboard", "/habits", "/experiments", "/progress", "/me", "/friends", "/archive", "/settings", "/wrapped"].some((p) => under(path, p))
 }
 
-/** Which app section a (locale-less) path belongs to — a habit is part of Today; friends, archive and settings of Profile. */
+/**
+ * Pages Profile links to (for an account they belong to it): friends, the archive, settings, the
+ * year in review and the leaderboard; the open challenge; the free tools.
+ */
+const PROFILE_PAGES = ["/me", "/friends", "/leaderboard", "/archive", "/settings", "/wrapped", "/c", "/templates", "/habit-tracker-printable", "/year-in-pixels"]
+
+/**
+ * Which app section a (locale-less) path belongs to — a habit is part of Today; /lab/… of
+ * Experiments; what Profile links to, of Profile. Anything else (/u/…, /privacy, /terms, /demo): none.
+ */
 export function sectionOf(path: string): Section | null {
   if (under(path, "/dashboard") || under(path, "/habits")) return "today"
   if (under(path, "/experiments") || under(path, "/lab")) return "lab"
   if (under(path, "/progress")) return "progress"
-  if (under(path, "/me") || under(path, "/friends") || under(path, "/leaderboard") || under(path, "/archive") || under(path, "/settings") || under(path, "/wrapped")) return "me"
+  if (PROFILE_PAGES.some((p) => under(path, p))) return "me"
   return null
+}
+
+/** Settings has a row of its own at the bottom of the sidebar: there it is the current item, and Profile only on phones (no such row). */
+export const isSettings = (path: string) => under(path, "/settings")
+
+/** Who is reading, from the signed-in user (or none). */
+export const roleOf = (user: { isGuest: boolean } | null | undefined): Role => (!user ? "visitor" : user.isGuest ? "guest" : "account")
+
+/**
+ * "Sign in" from the menu: on an experiment's, a challenge's or an invite's page it comes back
+ * to that page afterwards (?next=, like the page's own button); elsewhere to the usual place.
+ */
+export function signInHref(locale: string, path: string): string {
+  const here = joinPage(`/${locale}${path}`)
+  return here ? `/login?next=${encodeURIComponent(here)}` : "/login"
 }
 
 /** Which item of the visitor's menu a path belongs to. */
@@ -65,13 +91,14 @@ export function navFor(role: Role, path: string): NavModel {
 }
 
 /**
- * "Back" on a nested page: always to its parent in the address (one place, one rule — never the
- * browser history, which a shared link doesn't have). Top-level pages have none.
+ * "Back" on a nested page: to its parent (one place, one rule — never the browser history, which a
+ * shared link doesn't have). An experiment's page goes back to the reader's Experiments: the app's
+ * section for an account, the public list for a visitor or a demo guest. Top-level pages have none.
  */
-export function backOf(path: string): { href: string; to: Section | SiteSection } | null {
+export function backOf(path: string, role: Role = "visitor"): { href: string; to: Section | SiteSection } | null {
   if (under(path, "/habits")) return { href: "/dashboard", to: "today" }
   if (["/friends", "/archive", "/settings", "/wrapped", "/leaderboard"].some((p) => under(path, p))) return { href: "/me", to: "me" }
-  if (path.startsWith("/lab/")) return { href: "/lab", to: "lab" }
+  if (path.startsWith("/lab/")) return role === "account" ? { href: "/experiments", to: "lab" } : { href: "/lab", to: "lab" }
   if (path.startsWith("/templates/")) return { href: "/templates", to: "templates" }
   return null
 }

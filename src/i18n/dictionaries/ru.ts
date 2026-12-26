@@ -71,6 +71,8 @@ export const ru: Dictionary = {
     backToHabitsShort: "Мои привычки",
     back: "Назад",
     collapse: "Свернуть панель",
+    /** the fold button's visible label in the open sidebar (its name stays the longer phrase) */
+    collapseShort: "Свернуть",
     expand: "Развернуть панель",
   },
   home: {
@@ -374,7 +376,7 @@ export const ru: Dictionary = {
     character: "Клеточка",
     characterHint: "Составляет компанию на пустом экране «Сегодня», в закрытый день и в опытах. На пропуски не реагирует. Настройка хранится на этом устройстве.",
     photo: "Фото",
-    photoSub: "Показывается в шапке и на публичной странице.",
+    photoSub: "Показывается в меню и на публичной странице.",
     upload: "Загрузить фото",
     change: "Сменить фото",
     remove: "Удалить",

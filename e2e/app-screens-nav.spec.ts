@@ -13,27 +13,32 @@ const APP = ["Today", "Experiments", "Progress", "Profile"]
 const SITE_WIDE = ["Home", "Experiments", "Demo", "Templates"]
 const siteOnPhone = (guest: boolean) => ["Home", "Experiments", "Demo", guest ? "My habits" : "Sign in"]
 
-type Screen = { path: string; current: string | null; app?: boolean }
+type Current = string | null | ((width: number) => string | null)
+type Screen = { path: string; current: Current; app?: boolean }
 const APP_SCREENS: Screen[] = [
   { path: "/en/dashboard", current: "Today", app: true },
   { path: "/en/experiments", current: "Experiments", app: true },
   { path: "/en/progress", current: "Progress", app: true },
   { path: "/en/me", current: "Profile", app: true },
   { path: "/en/friends", current: "Profile", app: true },
-  { path: "/en/settings", current: "Profile", app: true },
+  // Settings has its own row at the bottom of the sidebar (marked there); on phones Profile is marked
+  { path: "/en/settings", current: (w) => (w < 768 ? "Profile" : null), app: true },
   { path: "/en/archive", current: "Profile", app: true },
   { path: "HABIT", current: "Today", app: true },
 ]
 /** public pages: the item an account sees marked, and the one a visitor (or a guest) sees */
 const onPhones = (w: number, item: string | null) => (w < 768 && item === "Templates" ? null : item)
+// for an account the pages Profile links to (the challenge, the free tools) mark Profile (founder, 27 Dec)
 const PUBLIC: { path: string; account: string | null; visitor: string | null }[] = [
   { path: "/en?home", account: null, visitor: "Home" },
   { path: "/en/lab", account: "Experiments", visitor: "Experiments" },
   { path: "/en/lab/phone-night", account: "Experiments", visitor: "Experiments" },
   { path: "/en/demo", account: null, visitor: "Demo" },
-  { path: "/en/templates", account: null, visitor: "Templates" },
-  { path: "/en/templates/drink-water", account: null, visitor: "Templates" },
-  { path: "/en/c/january-2027", account: null, visitor: null },
+  { path: "/en/templates", account: "Profile", visitor: "Templates" },
+  { path: "/en/templates/drink-water", account: "Profile", visitor: "Templates" },
+  { path: "/en/c/january-2027", account: "Profile", visitor: null },
+  { path: "/en/habit-tracker-printable", account: "Profile", visitor: null },
+  { path: "/en/year-in-pixels", account: "Profile", visitor: null },
   { path: "/en/u/demo", account: null, visitor: null },
   { path: "/en/privacy", account: null, visitor: null },
 ]
@@ -96,7 +101,7 @@ async function signIn(page: Page) {
 }
 
 /** Every width, plus the folded sidebar at 1024 and 1440 for the first screens of the list. */
-type Sweep = { path: string; names: (width: number) => string[]; current: string | null | ((width: number) => string | null) }
+type Sweep = { path: string; names: (width: number) => string[]; current: Current }
 const currentAt = (s: Sweep, width: number) => (typeof s.current === "function" ? s.current(width) : s.current)
 
 async function sweep(page: Page, screens: Sweep[], habit?: string) {
@@ -199,8 +204,14 @@ test("a folded sidebar is folded from the first paint, remembered, and the butto
   await page.goto("/en/lab")
   const toggle = page.locator("#sidebar").getByRole("button", { name: "Collapse the sidebar" })
   await expect(toggle).toHaveAttribute("aria-expanded", "true")
+  // open: a row like the others, "Collapse" written next to the icon
+  await expect(toggle).toHaveText("Collapse")
+  await expect(toggle.getByText("Collapse", { exact: true })).toBeVisible()
   await toggle.click()
   await expect(page.locator("#sidebar").getByRole("button", { name: "Expand the sidebar" })).toHaveAttribute("aria-expanded", "false")
+  // folded: the icon alone, its name in the rail's tooltip
+  await page.locator("#sidebar").getByRole("button", { name: "Expand the sidebar" }).hover()
+  await expect(page.locator("[data-slot=tooltip-content]").filter({ hasText: "Expand the sidebar" })).toBeVisible()
   expect(Math.round((await page.locator("#sidebar").boundingBox())!.width)).toBe(64)
   // a new page: the width is right before any script of the app runs
   const widths: number[] = []

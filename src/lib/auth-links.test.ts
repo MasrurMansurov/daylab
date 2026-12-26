@@ -48,9 +48,10 @@ describe("joinPage: where signing up or saving a guest comes back to", () => {
   it("is an experiment's or the challenge's page of ours", () => {
     expect(joinPage("/en/lab/phone-night")).toBe("/en/lab/phone-night")
     expect(joinPage("/ru/c/january-2027")).toBe("/ru/c/january-2027")
+    expect(joinPage("/en/i/ab12cd34")).toBe("/en/i/ab12cd34") // an invite: "Sign in" in the menu comes back to it
   })
   it("is nothing else: another site, another page, a query or a trick", () => {
-    for (const p of [null, undefined, "", "/en/dashboard", "/en/lab", "/de/lab/x", "//evil.example/en/lab/x", "https://evil.example/en/lab/x", "/en/lab/x?y=1", "/en/lab/../settings", "/en/lab/X", "/en/c/x/y"])
+    for (const p of [null, undefined, "", "/en/dashboard", "/en/lab", "/de/lab/x", "//evil.example/en/lab/x", "https://evil.example/en/lab/x", "/en/lab/x?y=1", "/en/lab/../settings", "/en/lab/X", "/en/c/x/y", "/en/i/short", "/en/i/ab12cd345", "/en/i/AB12CD34"])
       expect(joinPage(p)).toBeNull()
   })
 })

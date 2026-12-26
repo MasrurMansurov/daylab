@@ -4,7 +4,7 @@ import { Link } from "@/components/link"
 import { LogoMark, Wordmark } from "@/components/logo"
 import { BRAND_NAME } from "@/lib/brand"
 import { getCurrentUser } from "@/lib/data"
-import type { Role } from "@/lib/nav"
+import { roleOf } from "@/lib/nav"
 import { createClient } from "@/lib/supabase/server"
 
 import { ShellBottom, type Account } from "./shell-bottom"
@@ -45,8 +45,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
     </div>
   )
 }
-
-const roleOf = (user: Awaited<ReturnType<typeof getCurrentUser>>): Role => (!user ? "visitor" : user.isGuest ? "guest" : "account")
 
 async function Nav() {
   return <ShellNav role={roleOf(await getCurrentUser())} />

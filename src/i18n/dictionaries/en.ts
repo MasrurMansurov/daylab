@@ -70,6 +70,8 @@ export const en = {
     backToHabitsShort: "My habits",
     back: "Back",
     collapse: "Collapse the sidebar",
+    /** the fold button's visible label in the open sidebar (its name stays the longer phrase) */
+    collapseShort: "Collapse",
     expand: "Expand the sidebar",
   },
   home: {
@@ -372,7 +374,7 @@ export const en = {
     character: "The little cell",
     characterHint: "It keeps you company on an empty Today, a finished day and in experiments. It never reacts to a missed day. Saved on this device.",
     photo: "Photo",
-    photoSub: "Shown in the header and on your public page.",
+    photoSub: "Shown in the menu and on your public page.",
     upload: "Upload photo",
     change: "Change photo",
     remove: "Remove",

@@ -17,7 +17,7 @@ import { labCopy, type LabCopy } from "@/lib/lab-copy"
 import { OPEN_CHALLENGE } from "@/lib/open-challenge"
 import { indexableMetadata } from "@/lib/seo"
 import { typo } from "@/lib/typography"
-import { BackLink } from "@/components/shell/back-link"
+import { BackLinkByRole } from "@/components/shell/back-link"
 
 
 type Props = { params: Promise<{ locale: string; slug: string }> }
@@ -58,7 +58,7 @@ export default async function LabPage({ params }: Props) {
     <>
       <main id="main" className="shell-container grid flex-1 content-start gap-10 pt-6 pb-10 md:pt-10 sm:pb-14 *:max-w-2xl">
         <header className="grid gap-3">
-          <BackLink from="/lab/" />
+          <BackLinkByRole from="/lab/" />
           <h1 className="text-3xl leading-tight font-semibold text-balance sm:text-4xl">{c.title}</h1>
           <p className="text-sm text-muted-foreground tabular-nums">
             {c.dates}
