@@ -10,7 +10,7 @@ import { rateStrength, setGraduated } from "@/app/actions/wellbeing"
 import { Notice } from "@/components/notice"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/i18n/client"
-import { diffDays, type ISODate } from "@/lib/dates"
+import { createdOnOf, diffDays, type ISODate } from "@/lib/dates"
 import { repairCandidate, weekStart } from "@/lib/streaks"
 import { graduation } from "@/lib/strength"
 import { cn } from "@/lib/utils"
@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils"
 import { HabitSteps } from "../../dashboard/habit-steps"
 
 type Props = {
-  habit: { id: string; name: string; mini_label: string | null; target_per_week: number; graduated_at: string | null; created_at: string }
+  habit: { id: string; name: string; mini_label: string | null; target_per_week: number; graduated_at: string | null; created_at: string; created_on?: string }
   today: ISODate
   /** days done (ISO) and which of them in the mini version */
   done: ISODate[]
@@ -45,7 +45,7 @@ export function HabitToday({ habit, today, done, mini, bridges, monthlyRepairUse
   const doneSet = new Set(done)
   const [state, setState] = useOptimistic<{ done: boolean; mini: boolean }>({ done: doneSet.has(today), mini: mini.includes(today) })
   const [pending, start] = useTransition()
-  const createdOn = habit.created_at.slice(0, 10) as ISODate
+  const createdOn = createdOnOf(habit)
   const bridgeSet = new Set(bridges)
 
   const withGift = monthlyRepairUsed && spareRepairs > 0

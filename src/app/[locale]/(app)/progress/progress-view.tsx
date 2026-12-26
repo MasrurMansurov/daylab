@@ -87,7 +87,7 @@ export function ProgressView({ habits, logs, today, achievements, feelings, repa
     .map((h) => habitStreak(byHabit.get(h.id)!, today, h.target_per_week, bridgesFor(h.id, repairs, pauses)))
     .sort((a, b) => (b.unit === "day" ? b.current : b.current * 7) - (a.unit === "day" ? a.current : a.current * 7))[0]
   const rate30 = habits.length
-    ? habits.reduce((sum, h) => sum + completionRate(byHabit.get(h.id)!, today, 30, h.created_at.slice(0, 10), h.target_per_week, bridgesFor(h.id, repairs, pauses)), 0) / habits.length
+    ? habits.reduce((sum, h) => sum + completionRate(byHabit.get(h.id)!, today, 30, createdOnOf(h), h.target_per_week, bridgesFor(h.id, repairs, pauses)), 0) / habits.length
     : 0
   const totalCheckIns = [...perDay.values()].reduce((a, b) => a + b, 0)
 
