@@ -5,7 +5,7 @@ import { refresh } from "next/cache"
 
 import { getActionLocale, getActionT } from "@/i18n/server"
 import { getDashboardData } from "@/lib/data"
-import type { ISODate } from "@/lib/dates"
+import { createdOnOf, type ISODate } from "@/lib/dates"
 import { findInsights, type DayFeeling } from "@/lib/insights"
 import { LETTER_SYSTEM, letterPrompt, type LetterFacts } from "@/lib/letter"
 import { weeklyReview } from "@/lib/review"
@@ -43,7 +43,7 @@ export async function writeWeeklyLetter(): Promise<ActionResult> {
     id: h.id,
     name: h.name,
     target: h.target_per_week,
-    createdOn: h.created_at.slice(0, 10) as ISODate,
+    createdOn: createdOnOf(h),
     done: byHabit.get(h.id)!,
     hasPlan: Boolean(h.cue),
     excluded: bridgesFor(h.id, data.repairs, data.pauses),

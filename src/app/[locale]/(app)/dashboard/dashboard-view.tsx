@@ -50,7 +50,7 @@ import { Link } from "@/components/link"
 import { Notice } from "@/components/notice"
 import { formatDay, localizePath } from "@/i18n"
 import { useI18n } from "@/i18n/client"
-import type { ISODate } from "@/lib/dates"
+import { createdOnOf, type ISODate } from "@/lib/dates"
 import { clientToday } from "@/lib/day-start-client"
 import { newlyEarned, type Achievement } from "@/lib/achievements"
 import { bridgesFor, completionRate, daysBetween, habitStreak, isDueToday } from "@/lib/streaks"
@@ -239,7 +239,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
         name: h.name,
         color: h.color,
         miniLabel: h.mini_label,
-        createdOn: h.created_at.slice(0, 10) as ISODate,
+        createdOn: createdOnOf(h),
         targetPerWeek: h.target_per_week,
         graduated: h.graduated_at !== null,
       })),
@@ -373,7 +373,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
     .sort((a, b) => (b.unit === "day" ? b.current : b.current * 7) - (a.unit === "day" ? a.current : a.current * 7))[0]
   const bestStreak = t.dashboard.streakShort(best?.current ?? 0, best?.unit ?? "day")
   const rate30 = habits.length
-    ? habits.reduce((s, h) => s + completionRate(byHabit.get(h.id)!, today, 30, h.created_at.slice(0, 10), h.target_per_week, bridgesOf(h.id)), 0) /
+    ? habits.reduce((s, h) => s + completionRate(byHabit.get(h.id)!, today, 30, createdOnOf(h), h.target_per_week, bridgesOf(h.id)), 0) /
       habits.length
     : 0
   const review = useMemo(
@@ -383,7 +383,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
           id: h.id,
           name: h.name,
           target: h.target_per_week,
-          createdOn: h.created_at.slice(0, 10) as ISODate,
+          createdOn: createdOnOf(h),
           done: byHabit.get(h.id)!,
         })),
         today
@@ -397,7 +397,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, arch
           id: h.id,
           name: h.name,
           target: h.target_per_week,
-          createdOn: h.created_at.slice(0, 10) as ISODate,
+          createdOn: createdOnOf(h),
           done: byHabit.get(h.id)!,
           hasPlan: Boolean(h.cue),
         })),

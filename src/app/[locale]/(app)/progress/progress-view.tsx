@@ -9,7 +9,7 @@ import { formatDay } from "@/i18n"
 import { useI18n } from "@/i18n/client"
 import type { Achievement } from "@/lib/achievements"
 import type { Habit, HabitLog, Pause, Repair } from "@/lib/data"
-import { addDays, type ISODate } from "@/lib/dates"
+import { addDays, createdOnOf, type ISODate } from "@/lib/dates"
 import { findInsights, type DayFeeling } from "@/lib/insights"
 import { weeklyReview } from "@/lib/review"
 import { bridgesFor } from "@/lib/streaks"
@@ -53,7 +53,7 @@ export function ProgressView({ habits, logs, today, achievements, feelings, repa
         id: h.id,
         name: h.name,
         target: h.target_per_week,
-        createdOn: h.created_at.slice(0, 10) as ISODate,
+        createdOn: createdOnOf(h),
         done: byHabit.get(h.id)!,
         hasPlan: Boolean(h.cue),
         isPrivate: h.is_private,

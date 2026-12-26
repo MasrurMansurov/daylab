@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { addDays, changeDayStart, CHECKIN_WINDOW_DAYS, dateRange, isCheckInDateAllowed, logicalToday, parseDayStart, todayIn } from "./dates"
-import { habitStreak, weekStart } from "./streaks"
+import { addDays, changeDayStart, CHECKIN_WINDOW_DAYS, createdOnOf, dateRange, dayOf, isCheckInDateAllowed, logicalToday, parseDayStart, todayIn } from "./dates"
+import { completionRate, frozenDays, habitStreak, weekStart } from "./streaks"
 
 /** Timezone / midnight / DST matrix from the P0 audit. */
 const at = (iso: string) => new Date(iso)
@@ -174,5 +174,48 @@ describe("day start hour", () => {
     expect(parseDayStart({ h: "3" })).toEqual({ h: 0 })
     expect(parseDayStart(null)).toEqual({ h: 0 })
     expect(parseDayStart({ h: 2, ph: 0, since: "soon" })).toEqual({ h: 2 })
+  })
+})
+
+describe("dayOf / createdOnOf — a habit's creation day is its owner's day, not UTC's", () => {
+  // 00:30 local is still the day before in UTC east of Greenwich
+  it("Kuala Lumpur (UTC+8): 00:30 on the 27th is the 27th; 23:59 on the 26th is the 26th", () => {
+    expect(dayOf("2026-12-26T16:30:00Z", "Asia/Kuala_Lumpur")).toBe("2026-12-27")
+    expect(dayOf("2026-12-26T15:59:00Z", "Asia/Kuala_Lumpur")).toBe("2026-12-26")
+  })
+
+  it("Dushanbe (UTC+5): 00:30 on the 27th is the 27th; 23:59 on the 26th is the 26th", () => {
+    expect(dayOf("2026-12-26T19:30:00Z", "Asia/Dushanbe")).toBe("2026-12-27")
+    expect(dayOf("2026-12-26T18:59:00Z", "Asia/Dushanbe")).toBe("2026-12-26")
+  })
+
+  it("follows the day-start hour like today does: 02:00 with the day starting at 04:00 is the day before", () => {
+    expect(dayOf("2026-12-26T18:00:00Z", "Asia/Kuala_Lumpur", { h: 4 })).toBe("2026-12-26")
+    expect(dayOf("2026-12-26T21:00:00Z", "Asia/Dushanbe", { h: 4 })).toBe("2026-12-26")
+  })
+
+  it("west of Greenwich the other way round: 20:00 in New York is still that day", () => {
+    expect(dayOf("2026-12-27T01:00:00Z", "America/New_York")).toBe("2026-12-26")
+  })
+
+  it("createdOnOf reads the owner's day, the UTC date only when the time zone isn't known", () => {
+    expect(createdOnOf({ created_at: "2026-12-26T16:30:00Z", created_on: "2026-12-27" })).toBe("2026-12-27")
+    expect(createdOnOf({ created_at: "2026-12-26T16:30:00Z" })).toBe("2026-12-26")
+  })
+
+  it("created at 00:30 and checked off that day: 100% for the 30 days, not 50%", () => {
+    for (const [at, timeZone] of [["2026-12-26T16:30:00Z", "Asia/Kuala_Lumpur"], ["2026-12-26T19:30:00Z", "Asia/Dushanbe"]]) {
+      const done = new Set(["2026-12-27"])
+      expect(completionRate(done, "2026-12-27", 30, dayOf(at, timeZone))).toBe(1)
+      expect(completionRate(done, "2026-12-27", 30, at.slice(0, 10))).toBe(0.5) // what the UTC date gave
+    }
+  })
+
+  it("streaks and freezes never read the creation day: nothing is frozen before the first check-in", () => {
+    const done = new Set(["2026-12-27"])
+    expect(habitStreak(done, "2026-12-27")).toMatchObject({ current: 1, best: 1, freezesUsed: 0 })
+    expect(frozenDays(done, "2026-12-28").size).toBe(0)
+    // a day missed after the first check-in is what a freeze covers — the same either way
+    expect([...frozenDays(new Set(["2026-12-27", "2026-12-29"]), "2026-12-29")]).toEqual(["2026-12-28"])
   })
 })

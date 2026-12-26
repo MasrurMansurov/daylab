@@ -29,7 +29,7 @@ import { Link } from "@/components/link"
 import { Notice } from "@/components/notice"
 import { formatDay } from "@/i18n"
 import { useI18n } from "@/i18n/client"
-import { addDays, diffDays, type ISODate } from "@/lib/dates"
+import { addDays, createdOnOf, diffDays, type ISODate } from "@/lib/dates"
 import { habitColor } from "@/lib/habit-colors"
 import { HISTORY_DAYS } from "@/lib/history"
 import { canComeBackToday } from "@/lib/comeback"
@@ -95,7 +95,7 @@ export function HabitCard({
   const target = habit.target_per_week
   const bridges = useMemo(() => new Set<ISODate>([...(paused ?? []), ...(repaired ?? [])]), [paused, repaired])
   const streak = habitStreak(done, today, target, bridges)
-  const createdOn = habit.created_at.slice(0, 10)
+  const createdOn = createdOnOf(habit)
   const graduationState = graduation({
     createdOn: createdOn as ISODate,
     today,
@@ -247,7 +247,7 @@ export function HabitCard({
               <StreakGlyph empty={streak.current === 0} className={cn("size-3.5", streak.current === 0 ? "text-muted-foreground/60" : "text-streak")} />
               {/* no big "0" after a miss: what was done stays in view (all check-ins, the record next to it) */}
               {streak.current === 0 && streak.best > 0
-                ? habit.created_at.slice(0, 10) >= addDays(today, -(HISTORY_DAYS - 1))
+                ? createdOn >= addDays(today, -(HISTORY_DAYS - 1))
                   ? t.habit.total(done.size)
                   : t.habit.totalHalfYear(done.size)
                 : t.habit.streak(streak.current, streak.unit)}
@@ -418,7 +418,8 @@ export function HabitCard({
           const isPaused = !isDone && Boolean(paused?.has(date))
           const isRepaired = !isDone && !isPaused && Boolean(repaired?.has(date))
           const isFrozen = !isDone && !isPaused && !isRepaired && Boolean(streak.frozen?.has(date))
-          const beforeCreated = date < createdOn
+          // a check-in already there stays visible and editable, whatever the creation day says
+          const beforeCreated = date < createdOn && !isDone
           return (
             <button
               key={date}

@@ -19,7 +19,7 @@ import { getActionLocale } from "@/i18n/server"
 
 import { RENDER_SESSION_TIMEOUT_MS, sessionGate, sessionState, type SessionState } from "./session-check"
 import { GUEST_DAYS, guestDeletion, localDay, type Journey } from "./journey"
-import { addDays, DEFAULT_TIMEZONE, isValidTimezone, logicalToday, parseDayStart, TIMEZONE_COOKIE, type DayStart, type ISODate } from "./dates"
+import { addDays, dayOf, DEFAULT_TIMEZONE, isValidTimezone, logicalToday, parseDayStart, TIMEZONE_COOKIE, type DayStart, type ISODate } from "./dates"
 import { createClient, createPublicClient } from "./supabase/server"
 import type { AchievementStats } from "./achievements"
 import type { Tables } from "./supabase/database.types"
@@ -30,6 +30,8 @@ export type Habit = Pick<Tables<"habits">, "id" | "name" | "description" | "colo
   remind_at?: string | null
   /** optional steps in order (owner only) */
   steps?: { id: string; title: string }[]
+  /** the day it was created in the owner's days (created_at is UTC); read it with createdOnOf() */
+  created_on?: ISODate
 }
 export type HabitLog = Pick<Tables<"habit_logs">, "habit_id" | "log_date"> & { is_mini?: boolean }
 
@@ -147,7 +149,7 @@ async function bridgesData(supabase: Awaited<ReturnType<typeof createClient>> | 
 
 export async function getDashboardData() {
   const user = await requireUser()
-  const [{ today, timeZone }, supabase] = await Promise.all([getToday(), createClient()])
+  const [{ today, timeZone, dayStart }, supabase] = await Promise.all([getToday(), createClient()])
   const since = addDays(today, -(HISTORY_DAYS - 1))
 
   // one wave: every query only needs the user and the date range
@@ -196,6 +198,7 @@ export async function getDashboardData() {
     profile: profileRes.data,
     habits: habitsRes.data.map(({ habit_reminders, habit_steps, ...h }): Habit => ({
       ...h,
+      created_on: dayOf(h.created_at, timeZone, dayStart),
       remind_at: habit_reminders?.remind_at.slice(0, 5) ?? null,
       steps: habit_steps.map(({ id, title }) => ({ id, title })),
     })),
@@ -293,7 +296,7 @@ export async function getArchivedCount(userId: string): Promise<number> {
 /** One of the user's own habits (active or archived) with a year of history. */
 export async function getHabitDetail(id: string) {
   const user = await requireUser()
-  const [{ today }, supabase] = await Promise.all([getToday(), createClient()])
+  const [{ today, timeZone, dayStart }, supabase] = await Promise.all([getToday(), createClient()])
   const since = addDays(today, -370)
 
   // one wave: every query is scoped to the user, so nothing leaks if the habit isn't theirs
@@ -328,7 +331,7 @@ export async function getHabitDetail(id: string) {
   ])
   if (!row) return null
   const { habit_reminders, ...rest } = row
-  const habit = { ...rest, remind_at: habit_reminders?.remind_at.slice(0, 5) ?? null }
+  const habit = { ...rest, created_on: dayOf(rest.created_at, timeZone, dayStart), remind_at: habit_reminders?.remind_at.slice(0, 5) ?? null }
 
   return {
     habit,
