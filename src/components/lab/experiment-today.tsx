@@ -1,5 +1,6 @@
 "use client"
 
+import { ClockIcon } from "lucide-react"
 import { useState } from "react"
 
 import { FeelingCard } from "@/app/[locale]/(app)/dashboard/feeling-card"
@@ -18,12 +19,28 @@ type Feeling = { mood: number | null; energy: number | null }
  * action (the rating is last night's result), so they share one card. Once the morning
  * is rated it folds to a line — what to do tonight, night N of M — with "Change rating"
  * to open the same scales again. The questions and the 1–5 scale are FeelingCard's own.
+ *
+ * Before 05:00 (lib/lab-day.ts) the night under way is still last night's and the morning can't
+ * be rated yet: no scales, a note instead, and no "rate this morning" in the line.
  */
-export function ExperimentToday({ line, nights, total, feeling }: { line: Line; nights: { condition: Condition; rated: boolean }[]; total: number; feeling: Feeling }) {
+export function ExperimentToday({
+  line: given,
+  nights,
+  total,
+  feeling,
+  morning,
+}: {
+  line: Line
+  nights: { condition: Condition; rated: boolean }[]
+  total: number
+  feeling: Feeling
+  morning: { open: boolean; time: string }
+}) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
+  const line = !morning.open && given.kind === "night" ? { ...given, rateMorning: false } : given
   const rated = feeling.mood != null && feeling.energy != null
-  const folded = line.kind === "night" && !line.rateMorning && rated && !open
+  const folded = morning.open && line.kind === "night" && !line.rateMorning && rated && !open
   const protocol = anyProtocol(line.slug)
 
   if (folded && protocol) {
@@ -49,8 +66,15 @@ export function ExperimentToday({ line, nights, total, feeling }: { line: Line; 
   return (
     <section aria-label={t.nav.lab} className="grid overflow-hidden rounded-xl border bg-card max-md:divide-y md:grid-cols-2 md:divide-x">
       <LabLine line={line} nights={nights} total={total} bare />
-      {/* one reason to rate is enough: the experiment line already gives it */}
-      <FeelingCard today={feeling} bare hint={line.kind !== "night"} />
+      {morning.open ? (
+        // one reason to rate is enough: the experiment line already gives it
+        <FeelingCard today={feeling} bare hint={line.kind !== "night"} />
+      ) : (
+        <p className="flex items-start gap-2 p-4 text-sm text-pretty text-muted-foreground md:p-5">
+          <ClockIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {t.feeling.morningAfter(morning.time)}
+        </p>
+      )}
     </section>
   )
 }

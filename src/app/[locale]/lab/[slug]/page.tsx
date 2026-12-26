@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatDay, intlLocale, type Locale } from "@/i18n"
 import { getT } from "@/i18n/server"
-import { getLab, type LabMe, type LabView } from "@/lib/data"
+import { getLab, type LabMe } from "@/lib/data"
 import { addDays, diffDays, type ISODate } from "@/lib/dates"
 import { ALL_PROTOCOLS, analyze, anyProtocol, assignment, conditionOn, isRolling, pairs, PHONE_NIGHT, revealOpen, type AnyProtocol, type Season, VERDICT_PER_ARM } from "@/lib/lab"
 import { labCopy, type LabCopy } from "@/lib/lab-copy"
@@ -166,7 +166,7 @@ async function Participation({ p, c, t, locale }: { p: AnyProtocol; c: LabCopy; 
   const me = viewer.me
   const recent = me && (!isRolling(p) || !me.decision || today <= addDays(me.season.end, me.season.outcomeLag + 14))
   if (me && recent) {
-    return <MySeason protocol={p} c={c} p={me.season} view={view} me={me} t={t} locale={locale} />
+    return <MySeason protocol={p} c={c} p={me.season} me={me} t={t} locale={locale} />
   }
   if (viewer.other) {
     const other = anyProtocol(viewer.other.slug)
@@ -204,9 +204,10 @@ async function Participation({ p, c, t, locale }: { p: AnyProtocol; c: LabCopy; 
 /** About how many rated nights a clear answer needs: VERDICT_PER_ARM of each kind (src/lib/lab.ts). */
 const ANSWER_NIGHTS = 2 * VERDICT_PER_ARM
 
-function MySeason({ protocol, c, p, view, me, t, locale }: { protocol: AnyProtocol; c: LabCopy; p: Season; view: LabView; me: LabMe; t: T["t"]; locale: Locale }) {
+function MySeason({ protocol, c, p, me, t, locale }: { protocol: AnyProtocol; c: LabCopy; p: Season; me: LabMe; t: T["t"]; locale: Locale }) {
   const l = t.lab
-  const { today } = view
+  // the run's own date (lib/lab-day.ts): before 05:00 the night under way is still last night's
+  const today = me.day
   const tonight = conditionOn(p, me.seed, me.joinedOn, today)
   const lastNight = conditionOn(p, me.seed, me.joinedOn, addDays(today, -1))
   const data = pairs(p, me.seed, me.joinedOn, me.ratings, today)

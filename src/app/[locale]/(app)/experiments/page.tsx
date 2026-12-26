@@ -91,7 +91,8 @@ async function Body({ t, locale }: { t: T["t"]; locale: Locale }) {
             <h2 id="now" className="text-sm font-medium text-muted-foreground">
               {e.now}
             </h2>
-            <Current x={current} today={today} t={t} locale={locale} />
+            {/* the run's own date (lib/lab-day.ts): before 05:00 the night under way is still last night's */}
+            <Current x={current} today={current.me.day} t={t} locale={locale} />
           </section>
         ) : (
           <Featured protocol={pilotOpen ? PHONE_NIGHT : ROLLING_PROTOCOLS.find((p) => !past.some((x) => x.slug === p.slug)) ?? ROLLING_PROTOCOLS[0]} isGuest={isGuest} t={t} locale={locale} />

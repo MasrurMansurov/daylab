@@ -6,12 +6,21 @@ import { ru } from "../src/i18n/dictionaries/ru"
 import { analyze, assignment, pairs, PHONE_NIGHT, type Season } from "../src/lib/lab"
 import { labCopy } from "../src/lib/lab-copy"
 import { e2eSupabase } from "./local-db"
+import { daytimeZone } from "./zones"
 
 // The January experiment as a participant lives it, at today's real date. A person's experiment row
 // carries their own season, and the app reads it before the protocol's dates, so moving the row
 // moves the whole season: the days before it, night 1 tonight, the morning after, a missed morning,
 // the sealed result and the kinds of result. The join window (open on 10 January, closed on the 11th)
 // hangs on the real date and the protocol's constant: that one is rehearsed with a shifted clock.
+//
+// The experiment's screens follow the person's clock (src/lib/lab-day.ts: before 05:00 it is still
+// last night), so each test runs in a zone where it is now the middle of the day: Dushanbe or
+// Kuala Lumpur when they are, else a whole-hour zone at noon (e2e/zones.ts). Before-05:00 is
+// e2e/lab-morning.spec.ts.
+const DUSHANBE = daytimeZone("Asia/Dushanbe", "Asia/Kuala_Lumpur")
+const KUALA_LUMPUR = daytimeZone("Asia/Kuala_Lumpur", "Asia/Dushanbe")
+test.use({ timezoneId: DUSHANBE })
 
 const dict = { en, ru }
 type Lang = keyof typeof dict
@@ -28,7 +37,7 @@ const day = (offset: number, timeZone: string) => new Intl.DateTimeFormat("en-CA
  * A new account in the January experiment, signed in on `page`, whose 31-night season starts
  * `startOffset` days from today (joined two days before it, as on 30 December).
  */
-async function participant(page: Page, { startOffset, lang = "en", timeZone = "Asia/Dushanbe" }: { startOffset: number; lang?: Lang; timeZone?: string }) {
+async function participant(page: Page, { startOffset, lang = "en", timeZone = DUSHANBE }: { startOffset: number; lang?: Lang; timeZone?: string }) {
   const a = admin()
   const email = `e2e-season-${crypto.randomUUID()}@example.com`
   const password = `Str3ak!y-${crypto.randomUUID()}`
@@ -92,8 +101,8 @@ test("before the season: Today counts the days to the start", async ({ page }) =
 })
 
 test("the first evening: Today says which night tonight is, by the person's own coin", async ({ browser }) => {
-  const page = await (await browser.newContext({ timezoneId: "Asia/Kuala_Lumpur" })).newPage()
-  const p = await participant(page, { startOffset: 0, lang: "ru", timeZone: "Asia/Kuala_Lumpur" })
+  const page = await (await browser.newContext({ timezoneId: KUALA_LUMPUR })).newPage()
+  const p = await participant(page, { startOffset: 0, lang: "ru", timeZone: KUALA_LUMPUR })
   try {
     const { t, c } = copy("ru")
     await page.goto("/ru/dashboard")
@@ -115,7 +124,7 @@ test("the morning after: the energy rating is saved for today and is the result 
     await expect(page.getByRole("main")).toContainText(t.lab.rateMorning)
     await rateEnergy(page, "en", 4)
     await expect.poll(async () => (await p.ratings()).get(p.today())?.energy ?? null).toBe(4)
-    const read = pairs(p.season, p.seed, day(-3, "Asia/Dushanbe"), await p.ratings(), p.today())
+    const read = pairs(p.season, p.seed, day(-3, DUSHANBE), await p.ratings(), p.today())
     expect(read.map((x) => x.night)).toEqual([0])
     await page.reload()
     await expect(page.getByRole("main")).not.toContainText(t.lab.rateMorning)
@@ -138,7 +147,7 @@ test("a missed morning stays missed: Today asks only for this morning, and only 
     await page.goto("/en/dashboard")
     await expect(page.getByRole("main")).toContainText(t.lab.rateMorning)
     await rateEnergy(page, "en", 4)
-    await expect.poll(async () => [...(await p.ratings()).keys()].sort()).toEqual([day(-2, "Asia/Dushanbe"), p.today()].sort())
+    await expect.poll(async () => [...(await p.ratings()).keys()].sort()).toEqual([day(-2, DUSHANBE), p.today()].sort())
   } finally {
     await p.cleanup()
   }
@@ -147,10 +156,10 @@ test("a missed morning stays missed: Today asks only for this morning, and only 
 test("the result stays sealed until the last morning is rated, then opens; the day after, it opens by itself", async ({ browser }) => {
   const { t, c } = copy("en")
   // the last night was yesterday: this morning is the last one
-  const page = await (await browser.newContext({ timezoneId: "Asia/Dushanbe" })).newPage()
+  const page = await (await browser.newContext({ timezoneId: DUSHANBE })).newPage()
   const last = await participant(page, { startOffset: -31 })
   // the last night was two days ago, and its morning (yesterday) was never rated
-  const page2 = await (await browser.newContext({ timezoneId: "Asia/Dushanbe" })).newPage()
+  const page2 = await (await browser.newContext({ timezoneId: DUSHANBE })).newPage()
   const after = await participant(page2, { startOffset: -32 })
   try {
     await last.rateDays(Array.from({ length: 20 }, (_, i) => ({ offset: -1 - i, energy: 3 })))
@@ -187,13 +196,13 @@ function resultPattern(lang: Lang, level: string) {
 
 for (const { name, lang, timeZone, value } of [
   // higher energy after the phone-outside nights
-  { name: "a clear difference", lang: "en" as Lang, timeZone: "Asia/Dushanbe", value: (cond: string, i: number) => (cond === "B" ? [4, 4, 5, 4][i % 4] : [3, 3, 2, 3][i % 4]) },
+  { name: "a clear difference", lang: "en" as Lang, timeZone: DUSHANBE, value: (cond: string, i: number) => (cond === "B" ? [4, 4, 5, 4][i % 4] : [3, 3, 2, 3][i % 4]) },
   // the same mornings either way
-  { name: "about the same", lang: "ru" as Lang, timeZone: "Asia/Kuala_Lumpur", value: (_: string, i: number) => [3, 3, 4, 3, 3][i % 5] },
+  { name: "about the same", lang: "ru" as Lang, timeZone: KUALA_LUMPUR, value: (_: string, i: number) => [3, 3, 4, 3, 3][i % 5] },
   // a wide spread either way
-  { name: "no clear difference", lang: "en" as Lang, timeZone: "Asia/Kuala_Lumpur", value: (_: string, i: number) => [1, 5, 2, 4, 5, 1, 3][i % 7] },
+  { name: "no clear difference", lang: "en" as Lang, timeZone: KUALA_LUMPUR, value: (_: string, i: number) => [1, 5, 2, 4, 5, 1, 3][i % 7] },
   // only four mornings
-  { name: "too few rated mornings", lang: "ru" as Lang, timeZone: "Asia/Dushanbe", value: (_: string, i: number) => (i < 4 ? 3 : null) },
+  { name: "too few rated mornings", lang: "ru" as Lang, timeZone: DUSHANBE, value: (_: string, i: number) => (i < 4 ? 3 : null) },
 ]) {
   test(`the result: ${name}, exactly as the analysis says (${lang.toUpperCase()}, ${timeZone})`, async ({ browser }) => {
     const page = await (await browser.newContext({ timezoneId: timeZone })).newPage()

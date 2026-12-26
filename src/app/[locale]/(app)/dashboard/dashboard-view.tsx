@@ -389,7 +389,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, toda
   // the experiment comes first for someone in it: tonight's condition and this morning's
   // rating are one action (the rating is last night's result), so they sit together
   const experimentBlock = labParticipant && lab && (
-    <ExperimentToday line={lab.line} nights={lab.nights} total={lab.total} feeling={feelings[today] ?? { mood: null, energy: null }} />
+    <ExperimentToday line={lab.line} nights={lab.nights} total={lab.total} feeling={feelings[today] ?? { mood: null, energy: null }} morning={lab.morning} />
   )
   // "Move up / Move down" in a habit's menu: the order without dragging (phones)
   const moveOf = (id: string) => {

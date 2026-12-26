@@ -49,7 +49,8 @@ test("join, see it on Today, leave", async ({ browser }) => {
     await page.goto("/en/dashboard")
     await expect(page.locator('a[href$="/lab/phone-night"]').first()).toContainText(/January experiment: starts|Night \d+ of 31/)
     // with no habits at all, the morning energy rating is still there: it is the experiment's result
-    await expect(page.getByRole("radiogroup", { name: "Energy" })).toBeVisible()
+    // (during the season, between midnight and 05:00 in Dushanbe, the note that it opens at 5:00 instead)
+    await expect(page.getByRole("radiogroup", { name: "Energy" }).or(page.getByText("You can rate your morning after 5:00"))).toBeVisible()
   } finally {
     await page.goto(URL)
     await page.getByRole("button", { name: "Leave the experiment" }).click()

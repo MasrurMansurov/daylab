@@ -1213,6 +1213,8 @@ export const en = {
     energyScale: ["Drained", "Tired", "Okay", "Energized", "Full of energy"],
     saved: "Saved — this powers your insights",
     hint: "One tap each. In a couple of weeks, each habit's page shows how you felt with and without it.",
+    /** an experiment's morning (lib/lab-day.ts): no rating before 05:00, or a later day start */
+    morningAfter: (time: string) => `You can rate your morning after ${time}`,
   },
   strength: {
     ask: "How automatic does it feel now?",
