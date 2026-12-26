@@ -54,7 +54,9 @@ test("the main navigation is on every screen of the app, in view and not covered
 
   for (const [path, current] of SCREENS) {
     await page.goto(path === "HABIT" ? habit! : path)
-    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible()
+    // (Year in review is a story with no h1: wait for the page itself)
+    await expect(page.getByRole("main")).toBeVisible()
+    await page.waitForLoadState("networkidle")
     await expectNav(page, current)
     // the end of a long page: the sidebar stays put, the tab bar stays pinned
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))

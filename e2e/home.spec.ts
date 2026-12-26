@@ -40,13 +40,18 @@ test("private pages ask to sign in", async ({ page }) => {
   }
 })
 
-test("landing: honest rules instead of a comparison, one closing action", async ({ page }) => {
+test("landing: no comparison, the freeze explained once, an example that isn't January's, one closing action", async ({ page }) => {
   await page.goto("/en")
   await expect(page.getByText("Typical tracker")).toHaveCount(0)
   await expect(page.getByText(/Often limited to 3/)).toHaveCount(0)
-  await expect(page.getByRole("heading", { level: 2, name: "What Daylab does, and what it doesn't" })).toBeVisible()
-  // the rules carry their conditions
-  await expect(page.getByText(/Two misses in a row end the streak/)).toBeVisible()
+  // the freeze is explained in one place, with its condition
+  await expect(page.getByRole("main").getByText(/freeze/i)).toHaveCount(1)
+  await expect(page.getByText(/two a month for every daily habit/)).toBeVisible()
+  // the example result is the evening walk, not the January experiment (it hasn't started), and says
+  // that "no clear difference" is a common answer
+  await expect(page.getByText("points of morning mood")).toBeVisible()
+  await expect(page.getByText("Often the answer is different: “no clear difference”. That’s a result too.")).toBeVisible()
+  await expect(page.getByText("points of morning energy")).toHaveCount(0)
 
   const closing = page.getByRole("region", { name: "Who builds Daylab" })
   await expect(closing.getByRole("link", { name: "Start without signing up" })).toHaveAttribute("href", "/en/start")

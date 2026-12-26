@@ -66,6 +66,11 @@ for (const timeZone of ["Asia/Kuala_Lumpur", "Asia/Dushanbe"]) {
 
       await card.getByRole("button", { name: 'Mark "Read 1 page" as done today' }).click()
       await expect(card.locator("button[aria-pressed]").first()).toHaveAttribute("aria-pressed", "true")
+      // saved, not only shown: it's still there after a reload
+      await expect(async () => {
+        await page.reload()
+        await expect(card.locator("button[aria-pressed]").first()).toHaveAttribute("aria-pressed", "true", { timeout: 2_000 })
+      }).toPass({ timeout: 15_000 })
 
       await page.goto(`/en/habits/${data![0].id}`)
       const since = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${today}T00:00:00Z`))
