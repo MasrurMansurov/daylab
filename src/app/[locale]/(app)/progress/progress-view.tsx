@@ -157,7 +157,7 @@ export function ProgressView({ habits, logs, today, achievements, feelings, repa
 
       {/* the achievements live in Profile now (not a main screen) */}
       <Link href="/me#me-achievements" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-        {t.achievements.subtitle(achievements.filter((a) => a.earned).length, achievements.length)}
+        {t.achievements.progressLink(achievements.filter((a) => a.earned).length, achievements.length)}
       </Link>
     </div>
   )

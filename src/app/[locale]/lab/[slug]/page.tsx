@@ -70,6 +70,13 @@ export default async function LabPage({ params }: Props) {
           <p className="max-w-prose text-pretty">{typo(locale, c.lead)}</p>
         </header>
 
+        {/* posts and letters lead here: joining (or my nights) sits on the first screen of a phone */}
+        <section aria-label={l.join} className="-mt-4 grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
+          <Suspense fallback={<Skeleton className="h-24 rounded-lg" />}>
+            <Participation p={p} c={c} t={t} locale={locale} />
+          </Suspense>
+        </section>
+
         <section aria-labelledby="how" className="grid gap-3">
           <h2 id="how" className="text-lg font-semibold">
             {l.howTitle}
@@ -108,12 +115,6 @@ export default async function LabPage({ params }: Props) {
           <p className="max-w-prose text-sm text-muted-foreground">{typo(locale, l.honest)}</p>
         </section>
 
-        <section aria-label={l.join} className="grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
-          <Suspense fallback={<Skeleton className="h-24 rounded-lg" />}>
-            <Participation p={p} c={c} t={t} locale={locale} />
-          </Suspense>
-        </section>
-
         <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
           <Link href="/lab" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
             {l.seeAll}
@@ -130,9 +131,11 @@ export default async function LabPage({ params }: Props) {
   )
 }
 
+/** How many joined — said only once someone has ("nobody yet" puts people off). */
 async function Members({ slug, t }: { slug: string; t: T["t"] }) {
   const view = await getLab(slug)
-  return <> · {t.lab.members(view?.members ?? 0)}</>
+  const n = view?.members ?? 0
+  return n > 0 ? <> · {t.lab.members(n)}</> : null
 }
 
 async function Participation({ p, c, t, locale }: { p: AnyProtocol; c: LabCopy; t: T["t"]; locale: Locale }) {

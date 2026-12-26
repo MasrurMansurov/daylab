@@ -26,7 +26,7 @@ const textLink = "inline-flex min-h-11 items-center gap-2 text-sm text-muted-for
 export function Closing({ locale }: { locale: Locale }) {
   const c = getDictionary(locale).landing.closing
   return (
-    <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-20 pb-20 md:px-8">
+    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:gap-10 md:px-8 md:py-20">
       <div className="grid gap-4">
         <h2 id="closing-title" className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
           {typo(locale, c.title)}

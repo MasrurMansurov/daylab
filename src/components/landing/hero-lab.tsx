@@ -1,12 +1,17 @@
 import { NightCell } from "@/components/lab/night-cell"
 import { ResultDots } from "@/components/lab/result-dots"
 import { intlLocale, type Dictionary, type Locale } from "@/i18n"
-import { analyze, assignment, PHONE_NIGHT, type Pair } from "@/lib/lab"
+import { analyze, assignment, ROLLING_PROTOCOLS, seasonFor, type Pair } from "@/lib/lab"
 import { labCopy } from "@/lib/lab-copy"
 
-/** Example mornings for the hero (1–5 energy): marked as an example on the page. */
-const USUAL = [3, 3, 4, 3, 2, 3, 4, 3, 3, 4, 3, 3, 4, 3, 3, 4]
-const CHANGED = [4, 4, 3, 5, 4, 4, 4, 3, 5, 4, 4, 4, 3, 4, 4, 5]
+/**
+ * The example is the evening walk and morning mood — never the January experiment (phone
+ * and energy): a result shown before it starts could sway how its people rate their mornings.
+ * A fixed season and seed; the example mornings (1–5) give a modest, honest difference.
+ */
+const EXAMPLE = seasonFor(ROLLING_PROTOCOLS.find((p) => p.slug === "evening-walk")!, "2026-03-02")
+const USUAL = [3, 3, 4, 3, 2, 3, 4, 3, 3, 4, 3, 3, 3, 4]
+const CHANGED = [4, 3, 4, 4, 3, 4, 4, 3, 4, 4, 3, 4, 4, 4]
 const SEED = "daylab-example"
 const TONIGHT = 20 // nights done so far in the "during" picture
 
@@ -18,17 +23,17 @@ const TONIGHT = 20 // nights done so far in the "during" picture
  */
 export function HeroLab({ t, locale }: { t: Dictionary; locale: Locale }) {
   const h = t.home
-  const c = labCopy(t, PHONE_NIGHT)
-  const nights = assignment(PHONE_NIGHT, SEED)
+  const c = labCopy(t, ROLLING_PROTOCOLS.find((p) => p.slug === EXAMPLE.slug)!)
+  const nights = assignment(EXAMPLE, SEED)
   let a = 0
   let b = 0
   const data: Pair[] = nights.map((condition, i) => ({
     night: i + 1,
-    block: Math.floor(i / PHONE_NIGHT.blockDays),
+    block: Math.floor(i / EXAMPLE.blockDays),
     condition,
     value: condition === "A" ? USUAL[a++ % USUAL.length] : CHANGED[b++ % CHANGED.length],
   }))
-  const r = analyze(PHONE_NIGHT, SEED, data, { rounds: 400 })
+  const r = analyze(EXAMPLE, SEED, data, { rounds: 400 })
   const signed = new Intl.NumberFormat(intlLocale[locale], { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" })
   const f = (v: number) => signed.format(v).replace("-", "−")
   const cols = Math.ceil(nights.length / 2)
@@ -76,6 +81,7 @@ export function HeroLab({ t, locale }: { t: Dictionary; locale: Locale }) {
           </p>
           <p className="text-sm text-muted-foreground tabular-nums">{h.afterRange(f(r.interval[0]), f(r.interval[1]))}</p>
           <ResultDots data={data} labelA={upper(t.lab.legendA)} labelB={upper(c.legendB)} axis={t.experiments.axisLabel} note={t.experiments.exampleNote} />
+          <p className="text-sm text-pretty">{h.oftenSame}</p>
         </div>
       )}
     </figure>

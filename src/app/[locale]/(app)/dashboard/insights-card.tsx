@@ -7,9 +7,23 @@ import { useI18n } from "@/i18n/client"
 import { intlLocale } from "@/i18n"
 import { habitColor } from "@/lib/habit-colors"
 import type { Insight } from "@/lib/insights"
+import { labCopy } from "@/lib/lab-copy"
+import { experimentFor } from "@/lib/lab-match"
 import { cn } from "@/lib/utils"
 
 const pct = (r: number) => Math.round(r * 100)
+
+/** "Test it fairly" — only where an experiment tests what one of these habits is about. */
+function TestIt({ habits }: { habits: string[] }) {
+  const { t } = useI18n()
+  const p = habits.map(experimentFor).find((x) => x !== null)
+  if (!p) return null
+  return (
+    <Link href={`/lab/${p.slug}`} className="text-xs font-medium text-foreground underline underline-offset-4">
+      {t.insights.testIt(labCopy(t, p).nightB)}
+    </Link>
+  )
+}
 
 const ICONS: Record<Insight["kind"], LucideIcon> = {
   pair: LinkIcon,
@@ -92,6 +106,7 @@ export function InsightsCard({
                       <p className="text-sm leading-relaxed">{x.pair(i.a, i.b, pct(i.withA), pct(i.withoutA))}</p>
                       <Compare a={i.withA} b={i.withoutA} labelA={x.withLabel} labelB={x.withoutLabel} />
                       <p className="text-xs text-muted-foreground">{x.pairTip}</p>
+                      <TestIt habits={[i.a, i.b]} />
                     </>
                   )}
                   {i.kind === "weekday" && (
@@ -120,6 +135,7 @@ export function InsightsCard({
                           {x.moodMore}
                         </Link>
                       </p>
+                      <TestIt habits={[i.habit]} />
                     </>
                   )}
                   {i.kind === "plan" && (
