@@ -539,7 +539,7 @@ export function DashboardView({ habits: serverHabits, logs, today, profile, toda
                   <span className="block font-medium">
                     {t.strength.autopilot} <span className="text-muted-foreground tabular-nums">· {autopilot.length}</span>
                   </span>
-                  <span className="block truncate text-sm text-muted-foreground">{t.strength.autopilotSub}</span>
+                  <span className="block [overflow-wrap:anywhere] text-sm text-muted-foreground">{t.strength.autopilotSub}</span>
                 </span>
                 <ChevronRightIcon className="size-5 text-muted-foreground transition-transform group-open:rotate-90" />
               </summary>

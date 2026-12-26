@@ -104,8 +104,8 @@ async function SearchResults({ searchParams }: { searchParams: Promise<{ q?: str
                   <AvatarFallback>{initials(p.name)}</AvatarFallback>
                 </Avatar>
                 <Link href={`/u/${p.username}`} className="min-w-0 flex-1 hover:underline">
-                  <div className="truncate font-medium">{p.name}</div>
-                  <div className="truncate text-xs text-muted-foreground">
+                  <div className="[overflow-wrap:anywhere] font-medium">{p.name}</div>
+                  <div className="[overflow-wrap:anywhere] text-xs text-muted-foreground">
                     @{p.username}
                     {p.bio ? ` · ${p.bio}` : ""}
                   </div>
@@ -189,8 +189,8 @@ async function Friends() {
                   <AvatarFallback>{initials(p.name)}</AvatarFallback>
                 </Avatar>
                 <Link href={`/u/${p.username}`} className="min-w-0 flex-1 hover:underline">
-                  <div className="truncate font-medium">{p.name}</div>
-                  <div className="truncate text-xs text-muted-foreground">
+                  <div className="[overflow-wrap:anywhere] font-medium">{p.name}</div>
+                  <div className="[overflow-wrap:anywhere] text-xs text-muted-foreground">
                     {inPact.has(p.username) ? `${t.pacts.inPact} · ` : ""}
                     {p.status ? p.status : `@${p.username}`}
                   </div>
@@ -291,7 +291,7 @@ function FeedDay({
                 </Avatar>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-3">
-                    <Link href={`/u/${person.username}`} className="truncate text-sm font-medium hover:underline">
+                    <Link href={`/u/${person.username}`} className="[overflow-wrap:anywhere] text-sm font-medium hover:underline">
                       {person.name}
                     </Link>
                     {/* newest check-in of the day */}

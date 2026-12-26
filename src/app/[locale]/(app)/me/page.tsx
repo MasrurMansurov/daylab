@@ -100,8 +100,8 @@ async function Hub() {
             </span>
           )}
           <div className="min-w-0">
-            <p className="truncate text-lg font-semibold">{name}</p>
-            <p className="truncate text-sm text-muted-foreground">
+            <p className="[overflow-wrap:anywhere] text-lg font-semibold">{name}</p>
+            <p className="[overflow-wrap:anywhere] text-sm text-muted-foreground">
               @{profile.username}
               {user.email && ` · ${user.email}`}
             </p>
@@ -145,7 +145,7 @@ async function Hub() {
             <span>{t.achievements.title}</span>
             <span className="tabular-nums">{t.achievements.subtitle(evaluateAchievements(stats).filter((a) => a.earned).length, evaluateAchievements(stats).length)}</span>
           </h2>
-          <Achievements achievements={evaluateAchievements(stats)} locale={locale} />
+          <Achievements achievements={evaluateAchievements(stats)} locale={locale} className="lg:grid-cols-2" />
         </section>
       )}
       </div>

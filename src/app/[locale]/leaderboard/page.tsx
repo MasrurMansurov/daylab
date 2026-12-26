@@ -100,8 +100,8 @@ function Row({ row, place, t }: { row: LeaderboardRow; place: number; t: Diction
             <AvatarFallback className="text-xs">{initials(row.name)}</AvatarFallback>
           </Avatar>
           <span className="min-w-0 flex-1">
-            <span className="block truncate font-medium hover:underline">{row.name}</span>
-            <span className="block truncate text-xs text-muted-foreground">
+            <span className="block [overflow-wrap:anywhere] font-medium hover:underline">{row.name}</span>
+            <span className="block [overflow-wrap:anywhere] text-xs text-muted-foreground">
               <span className={cn("mr-1 inline-block size-1.5 rounded-full align-middle", rank.dot)} aria-hidden />
               {t.leaderboard.ranks[rank.key]} · @{row.username}
             </span>

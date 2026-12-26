@@ -1,4 +1,3 @@
-import { BRAND_SLUG } from "@/lib/brand"
 import { ImageResponse } from "next/og"
 import type { NextRequest } from "next/server"
 
@@ -83,7 +82,6 @@ export async function GET(request: NextRequest) {
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={LOGO} width={210} height={60} alt="" />
-            <div style={{ fontFamily: OG_HEADING, fontSize: 38, fontWeight: 600 }}>{BRAND_SLUG}</div>
           </div>
           <div style={{ fontSize: 30, color: "#a7a4a1" }}>{name}</div>
         </div>

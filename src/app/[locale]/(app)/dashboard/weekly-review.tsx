@@ -62,7 +62,7 @@ export function WeeklyReview({ review }: { review: Review }) {
             <li>
               <span className="block min-w-0">
                 <span className="block text-xs text-muted-foreground">{t.review.onARoll}</span>
-                <span className="block truncate font-medium">
+                <span className="block [overflow-wrap:anywhere] font-medium">
                   {top.name} <span className="font-normal text-muted-foreground tabular-nums">· {top.done}/{top.target}</span>
                 </span>
               </span>
@@ -72,7 +72,7 @@ export function WeeklyReview({ review }: { review: Review }) {
             <li>
               <span className="block min-w-0">
                 <span className="block text-xs text-muted-foreground">{t.review.needsAttention}</span>
-                <span className="block truncate font-medium">
+                <span className="block [overflow-wrap:anywhere] font-medium">
                   {behind.name} <span className="font-normal text-muted-foreground tabular-nums">· {behind.done}/{behind.target}</span>
                 </span>
               </span>

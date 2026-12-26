@@ -46,7 +46,7 @@ export function LabLine({
             : "group flex items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm transition-colors hover:bg-muted/50"
         }
       >
-        <span className="min-w-0 flex-1 truncate">{text}</span>
+        <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{text}</span>
         <ChevronRightIcon className="size-4 text-muted-foreground transition group-hover:translate-x-0.5" />
       </Link>
     )

@@ -172,8 +172,8 @@ async function PublicProfile({ params }: Props) {
               <Card key={h.id} className="flex-row items-center gap-3 p-4">
                 <span className={cn("size-2.5 shrink-0 rounded-full", color.dot)} />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate font-medium">{h.name}</div>
-                  <div className="truncate text-sm text-muted-foreground">
+                  <div className="[overflow-wrap:anywhere] font-medium">{h.name}</div>
+                  <div className="[overflow-wrap:anywhere] text-sm text-muted-foreground">
                     {h.target_per_week < 7 ? t.habit.timesWeek(h.target_per_week) : t.habit.everyDay}
                     {h.description && ` · ${h.description}`}
                   </div>

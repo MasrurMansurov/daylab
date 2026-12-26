@@ -41,7 +41,7 @@ function Compare({
         [b, labelB, "bg-muted-foreground/30"],
       ].map(([v, label, color]) => (
         <div key={label as string} className="grid grid-cols-[5.5rem_1fr_2.5rem] items-center gap-2">
-          <span className="truncate text-muted-foreground">{label}</span>
+          <span className="[overflow-wrap:anywhere] text-muted-foreground">{label}</span>
           <span className="h-1.5 overflow-hidden rounded-full bg-muted">
             <span className={cn("block h-full rounded-full", color as string)} style={{ width: `${pct(v as number)}%` }} />
           </span>

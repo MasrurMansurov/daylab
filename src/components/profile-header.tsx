@@ -78,11 +78,11 @@ export function ProfileHeader({ look, subtitle, labels, action, compact }: Props
 
         <div className="mt-3 grid gap-3">
           <div className="min-w-0">
-            <h1 className={cn("truncate font-semibold tracking-tight", compact ? "text-lg" : "text-2xl")}>
+            <h1 className={cn("[overflow-wrap:anywhere] font-semibold tracking-tight", compact ? "text-lg" : "text-2xl")}>
               {look.name}
               {look.pronouns && <span className="ml-2 align-middle font-sans text-sm font-normal text-muted-foreground">{look.pronouns}</span>}
             </h1>
-            <p className="truncate text-sm text-muted-foreground">
+            <p className="[overflow-wrap:anywhere] text-sm text-muted-foreground">
               @{look.username}
               {subtitle && ` · ${subtitle}`}
             </p>
@@ -91,7 +91,7 @@ export function ProfileHeader({ look, subtitle, labels, action, compact }: Props
           {look.status && (
             <p className="flex w-fit max-w-full items-center gap-2 rounded-full border px-3 py-1 text-sm">
               <span className="size-2 shrink-0 rounded-full" style={{ background: accent }} aria-hidden />
-              <span className="truncate">{look.status}</span>
+              <span className="[overflow-wrap:anywhere]">{look.status}</span>
             </p>
           )}
 
@@ -116,7 +116,7 @@ export function ProfileHeader({ look, subtitle, labels, action, compact }: Props
                 >
                   <PinIcon className="size-3.5 shrink-0" style={{ color: accent }} aria-label={labels.featured} />
                   <span className={cn("size-2 shrink-0 rounded-full", habitColor(look.featured.color).dot)} />
-                  <span className="truncate font-medium">{look.featured.name}</span>
+                  <span className="[overflow-wrap:anywhere] font-medium">{look.featured.name}</span>
                   <span className="inline-flex shrink-0 items-center gap-0.5 text-muted-foreground">
                     <StreakGlyph className="size-3.5 text-streak" /> {look.featured.streak}
                   </span>

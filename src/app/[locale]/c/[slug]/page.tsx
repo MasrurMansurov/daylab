@@ -164,7 +164,7 @@ function MonthStrip({ board, today, done, color, name }: { board: OpenBoard; tod
     <figure className="grid gap-2">
       <figcaption className="flex items-center gap-2 text-sm">
         <span aria-hidden className={cn("size-2.5 rounded-full", dot.dot)} />
-        <span className="min-w-0 truncate">{name}</span>
+        <span className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
       </figcaption>
       <div aria-hidden className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1 sm:grid-cols-[repeat(31,minmax(0,1fr))]">
         {days.map((d) => (
@@ -194,7 +194,7 @@ function Board({ board, labels: c, locale }: { board: OpenBoard; labels: T["t"][
         {board.board.map((row, i) => (
           <li key={i} className={cn("flex items-center gap-3 px-4 py-2.5 text-sm", row.isMe && "bg-muted/60")}>
             {!upcoming && <span className="w-6 shrink-0 text-muted-foreground tabular-nums">{c.place(row.place)}</span>}
-            <span className={cn("min-w-0 flex-1 truncate", row.isMe && "font-medium")}>
+            <span className={cn("min-w-0 flex-1 [overflow-wrap:anywhere]", row.isMe && "font-medium")}>
               {row.isMe ? c.you : (row.name ?? c.member)}
             </span>
             {!upcoming && (

@@ -13,6 +13,8 @@
  *  3. The coral rules: a habit's own colour is only the dot by its name (no color.soft / color.text
  *     fills — check-ins are coral); destructive is never a filled button (no solid bg-destructive).
  *  4. The companion is gone: no DayCharacter.
+ *  4b. Text is never cut with "…" (Russian runs long): no `truncate`, except on Latin handles
+ *     (@username) and email addresses, and on the print sheet.
  *  5. Dictionaries: no exclamation marks, no emoji, no stock AI-copy words.
  *  6. Colour tokens: every text/surface pair passes WCAG AA in both themes (scripts/check-contrast.mjs).
  */
@@ -38,6 +40,7 @@ const MOTION = /\b(?:animate-ping|transition-all|hover:scale-[\w.[\]]+)\b/g
 const HABIT_FILL = /\bcolor\.(?:soft|text)\b/g
 const SOLID_DESTRUCTIVE = /\bbg-destructive(?![\w/-])/g
 const COMPANION = /\bDayCharacter\b/g
+const TRUNCATE = /(?<![\w-])truncate(?![\w-])/
 const CAPS = /(?:className=|cn\(|["'`\s])uppercase\b/g
 
 const BANNED_EN = /\b(?:unlock(?:ed|s)?|supercharge|seamless(?:ly)?|effortless(?:ly)?|elevate|empower|oops|dive in)\b/i
@@ -70,6 +73,11 @@ for (const file of walk(join(ROOT, "src"))) {
   for (const m of text.matchAll(HABIT_FILL)) problems.push(`${file}:${lineOf(text, m.index)}  "${m[0]}" — a habit's colour is only its dot; check-ins are coral (bg-done / text-done)`)
   for (const m of text.matchAll(SOLID_DESTRUCTIVE)) problems.push(`${file}:${lineOf(text, m.index)}  "bg-destructive" — destructive is never filled: a tint (bg-destructive/10) with an icon and words`)
   for (const m of text.matchAll(COMPANION)) problems.push(`${file}:${lineOf(text, m.index)}  "DayCharacter" — the companion is gone`)
+  if (!(file in COLOR_ALLOW)) {
+    text.split("\n").forEach((line, i) => {
+      if (TRUNCATE.test(line) && !/@\{|\{email\}/.test(line)) problems.push(`${file}:${i + 1}  "truncate" — let the text wrap ([overflow-wrap:anywhere]); only handles and emails may be cut`)
+    })
+  }
 }
 
 // dictionaries: only the string literals

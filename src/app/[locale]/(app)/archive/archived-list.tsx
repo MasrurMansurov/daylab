@@ -55,10 +55,10 @@ export function ArchivedList({ habits }: { habits: ArchivedHabit[] }) {
             <Card className="flex-row items-center gap-3 p-4">
               <span className={cn("size-2.5 shrink-0 rounded-full", habitColor(h.color).dot)} />
               <div className="min-w-0 flex-1">
-                <Link href={`/habits/${h.id}`} className="block truncate font-medium hover:underline">
+                <Link href={`/habits/${h.id}`} className="block [overflow-wrap:anywhere] font-medium hover:underline">
                   {h.name}
                 </Link>
-                <div className="truncate text-sm text-muted-foreground">
+                <div className="[overflow-wrap:anywhere] text-sm text-muted-foreground">
                   {t.archive.meta(
                     h.checkIns,
                     formatDay(locale, h.archived_at.slice(0, 10), { month: "short", day: "numeric", year: "numeric" })

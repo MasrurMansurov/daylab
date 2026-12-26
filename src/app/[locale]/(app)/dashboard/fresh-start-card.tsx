@@ -124,7 +124,7 @@ export function FreshStartCard({
             <li key={q.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-3 py-2.5">
               <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", habitColor(habit.color).dot)} />
               <span className="grid min-w-0 flex-1 gap-0.5">
-                <span className="truncate font-medium">{habit.name}</span>
+                <span className="[overflow-wrap:anywhere] font-medium">{habit.name}</span>
                 <span className="text-xs text-muted-foreground">
                   {f.quiet(q.quietDays)}
                   {habit.miniLabel && <> · {f.mini(habit.miniLabel)}</>}

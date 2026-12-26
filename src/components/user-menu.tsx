@@ -48,12 +48,12 @@ export function UserMenu({ wide = false, email, username, displayName, isPublic,
           {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
           <AvatarFallback className={wide ? "text-[10px]" : undefined}>{initials(name)}</AvatarFallback>
         </Avatar>
-        {wide && <span className="min-w-0 truncate text-sm">{name}</span>}
+        {wide && <span className="min-w-0 [overflow-wrap:anywhere] text-sm">{name}</span>}
       </DropdownMenuTrigger>
       <DropdownMenuContent align={wide ? "start" : "end"} side={wide ? "top" : undefined} className="w-56">
         <DropdownMenuGroup>
           <DropdownMenuLabel>
-            <div className="truncate font-medium text-foreground">{name}</div>
+            <div className="[overflow-wrap:anywhere] font-medium text-foreground">{name}</div>
             {email && <div className="truncate text-xs font-normal">{email}</div>}
           </DropdownMenuLabel>
         </DropdownMenuGroup>

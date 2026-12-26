@@ -46,7 +46,7 @@ export function JoinForm({ slug, habits }: { slug: string; habits: { id: string;
           >
             <input type="radio" name="habit" value={h.id} checked={choice === h.id} onChange={() => setChoice(h.id)} className="sr-only" />
             <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", habitColor(h.color).dot)} />
-            <span className="min-w-0 flex-1 truncate">{h.name}</span>
+            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{h.name}</span>
           </label>
         ))}
         <div
