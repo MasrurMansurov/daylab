@@ -8,9 +8,12 @@ import { ROLLING_PROTOCOLS, type RollingProtocol } from "./lab"
 const STEMS: Record<RollingProtocol["slug"], readonly string[]> = {
   "evening-walk": ["прогул", "гулять", "walk"],
   "three-lines": ["дневник", "три строки", "journal", "diary"],
-  "screens-off": ["экран", "телефон", "смартфон", "соцсет", "screen", "phone", "social media"],
-  "no-late-caffeine": ["кофе", "кофеин", "coffee", "caffeine"],
-  "bed-by-23": ["спать", "сон", "отбой", "ложиться", "sleep", "bed"],
+  // the phone as a screen, not as a call ("Call mom on the phone" is not this experiment)
+  "screens-off": ["экран", "без телефона", "телефон вне", "смартфон", "соцсет", "screen", "no phone", "phone out", "phone-free", "social media"],
+  // caffeine late in the day, not coffee as such ("Coffee with a friend")
+  "no-late-caffeine": ["кофеин", "без кофе", "кофе до", "кофе после", "caffeine", "no coffee", "coffee before", "coffee after"],
+  // going to bed, not "Make the bed"
+  "bed-by-23": ["лечь спать", "ложиться", "спать до", "отбой", "сон", "go to bed", "in bed by", "bedtime", "sleep", "lights out"],
 }
 
 /**

@@ -87,15 +87,21 @@ created just after local midnight showed yesterday as a miss instead of "before 
 
 ## Release steps (in this order)
 
-1. The creation-day fix goes to `main` on its own first (the founder pushes); it deploys as the
-   production deployment the redesign can roll back to.
-2. Merge `redesign` into `main` (the founder pushes). The service worker's cache name is already
-   `daylab-v2` in the branch (the only change to `public/sw.js`): installed apps drop the old cache
-   and fetch the new icons and fonts.
+1. The creation-day fix goes to `main` on its own first: `git push origin main` (commits 88c0414,
+   283c542). Wait until Vercel has deployed it: that deployment is what the redesign rolls back to.
+2. Merge `redesign` into `main` with a merge commit — `main` is an ancestor of `redesign`, so a plain
+   `git merge` would fast-forward and leave nothing to revert:
+   `git checkout main && git merge --no-ff redesign -m "Release the redesign" && git push origin main`.
+   The service worker's cache name is already `daylab-v2` in the branch (the only change to
+   `public/sw.js`): installed apps drop the old cache and fetch the new icons and fonts.
 3. Paste the three templates from `supabase/templates/` into Supabase → Authentication → Emails
    (links unchanged; the new logo loads from `/brand/lockup-email.png`, deployed with the site).
-   Keep the old three (`git show main~1:supabase/templates/…`) for a rollback.
-4. Not now: the new push texts (`docs/release/push-texts.md`) stay undeployed.
+   The old three stay at a fixed commit for a rollback: `git show 283c542:supabase/templates/confirmation.html`
+   (and `recovery.html`, `email_change.html`).
+4. Not now: the new push texts (`docs/release/push-texts.md`) stay undeployed. Until they go out, pact
+   and cheer pushes keep opening Today (`/dashboard`): cheers are shown there and a pact's habit is
+   checked in there; only the pact's shared streak now lives on Friends. Changing just those URLs
+   would mean deploying `send-reminders` — the founder's call.
 5. Check the live site: sign-in, a guest, a check-in, the experiment page, old addresses, error logs.
    No test users in the production database.
 
@@ -106,8 +112,9 @@ created just after local midnight showed yesterday as a miss instead of "before 
   immediately previous production deployment can be rolled back to, so nothing else should go to
   production between step 1 and step 2. After a rollback Vercel stops putting new pushes on the
   production domain until a deployment is promoted again ("Promote", or `vercel promote`).
-- Fallback if that's no longer possible: revert the merge commit on `main` and push (a normal build,
-  ~3 minutes).
+- Fallback if that's no longer possible: revert the release merge and push (a normal build, ~3 minutes):
+  `git checkout main && git revert -m 1 $(git log --merges --first-parent -1 --format=%H main) && git push origin main`
+  (check first that `git log --merges --first-parent -1 main` shows "Release the redesign").
 - Users' caches: the old `sw.js` comes back with the old cache name (`daylab-v1`). Browsers check
   `sw.js` on every visit (and the app asks again whenever it comes to the foreground), install it,
   and on activation delete `daylab-v2`. Pages are network-first, so the old screens appear on the
@@ -116,4 +123,4 @@ created just after local midnight showed yesterday as a miss instead of "before 
   Android follows Chrome's own manifest re-check (it can take a day); iOS keeps whatever icon was
   added to the home screen.
 - Nothing to undo in the database (the redesign has no migrations) or in push texts (not deployed).
-  Emails: paste the old three templates back.
+  Emails: paste the old three templates back (`git show 283c542:supabase/templates/…`).
