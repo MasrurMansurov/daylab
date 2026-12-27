@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test"
 
 // Screenshots for the rebrand (before/after). Uses the production build on port 3100,
-// like the e2e suite, but without its global setup. Run: npx playwright test -c rebrand/playwright.config.ts
+// like the e2e suite, but without its global setup. Run: npx playwright test -c tools/playwright.config.ts
 export default defineConfig({
   testDir: ".",
   workers: 1,

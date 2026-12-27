@@ -11,5 +11,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Daylab: design rules (read before any UI change)
 
 The UI must never look AI-generated or template-made. Follow
-`docs/design/PRINCIPLES.md` (tokens, type, layout, motion) and
+`docs/design-system.md` (the system: colour, type, layout, components, motion — the values
+that are in force), `docs/design/PRINCIPLES.md` (the principles and the checklist) and
 `docs/design/VOICE.md` (copy in EN/RU), and run `npm run lint:design`.

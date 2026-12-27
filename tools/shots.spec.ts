@@ -10,7 +10,7 @@ function demoAccount() {
 
 // Full-page screenshots of the key routes at 375 / 768 / 1440, light and dark.
 // SHOTS_OUT=after (default) | before; SHOTS_ONLY=comma-separated route filter; SHOTS_WIDTHS=375,1440
-const OUT = `rebrand/screenshots/${process.env.SHOTS_OUT ?? "after"}`
+const OUT = `tools/screenshots/${process.env.SHOTS_OUT ?? "after"}`
 const PUBLIC = ["/en", "/ru", "/en/login", "/en/lab", "/en/lab/phone-night", "/en/templates", "/en/demo", "/en/u/demo", "/en/year-in-pixels", "/en/c/january-2027", "/en/privacy", "/en/leaderboard", "/en/no-such-page"]
 const APP = ["/en/dashboard", "/en/progress", "/en/friends", "/en/me", "/en/settings", "/en/archive", "HABIT"]
 const WIDTHS = (process.env.SHOTS_WIDTHS ?? "375,768,1440").split(",").map(Number)

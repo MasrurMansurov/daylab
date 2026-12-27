@@ -8,7 +8,7 @@ export type LegalDoc = {
   sections: { heading: string; paragraphs?: string[]; items?: string[] }[]
 }
 
-export const LEGAL_UPDATED = "2026-12-19"
+export const LEGAL_UPDATED = "2026-12-27"
 export const CONTACT_URL = "https://github.com/MasrurMansurov/daylab/issues"
 
 const privacy: Record<Locale, LegalDoc> = {
@@ -29,6 +29,8 @@ const privacy: Record<Locale, LegalDoc> = {
           "Profile rewards: the occasional banner or accent color you receive after a check-in, and the day you got it.",
           "Pacts and challenges: who you invite, which habit you commit and your check-in days for it. Proof photos and notes you add to a pact check-in.",
           "Reminders: the time, time zone and language you choose, and the push subscription your browser creates when you turn reminders on.",
+          "Where you came from the first time: the site that sent you or the tag in the link you followed (utm_source or ref), and the first page you opened. It is saved with your account (or your guest data) when you start using the app.",
+          "Some of your actions in the app, each with its time and a few details (for example, which experiment): sending, opening or accepting an invite; opening Share and sharing; viewing and sharing your year in review; starting the demo and saving it as an account; your first habit on the start screen; joining an experiment, opening its result and your decision; joining the open challenge; the fresh-start suggestions you saw and what you did with them. They are kept with your account and deleted with it.",
           "Usage statistics: anonymous page views and performance metrics (Vercel Web Analytics and Speed Insights). They use no cookies and don't identify you.",
         ],
       },
@@ -39,6 +41,7 @@ const privacy: Record<Locale, LegalDoc> = {
           "To send the reminders you asked for, and only on days with unfinished habits.",
           "To show your public profile to others — only if you made it public.",
           "To find bugs and keep the app fast.",
+          "To understand where people come from and which features they use. Not for advertising: we don't sell this data or pass it to anyone except the services listed below that Daylab runs on.",
         ],
         paragraphs: ["The legal basis is the performance of our agreement with you (the Terms) and, for analytics, our legitimate interest in a working service."],
       },
@@ -57,19 +60,30 @@ const privacy: Record<Locale, LegalDoc> = {
           "GitHub or Google — only if you choose to sign in with them.",
           "Your browser's push service (e.g. Google, Apple, Mozilla) — to deliver reminders.",
           "Anthropic (Claude) — only if you ask for the AI letter of the week: the names of habits that aren't private, that week's numbers and your average mood and energy (no notes, photos or email).",
+          "Resend — sends our emails: confirming your address, a new password, a change of address. It receives your email address and the message.",
+          "Have I Been Pwned — checks whether your new password has appeared in a data leak, when you sign up, save a guest's progress as an account or set a new password. We never send the password: the service gets only the first 5 characters of its SHA-1 hash and doesn't learn who you are.",
         ],
-        paragraphs: ["These providers process data on our behalf under their own data-protection terms."],
+        paragraphs: ["These providers, except Have I Been Pwned, process data on our behalf under their own data-protection terms. Have I Been Pwned receives no personal data from us: only the start of a hash that matches many passwords."],
       },
       {
         heading: "Cookies and local storage",
+        items: [
+          "Session cookie (sb-…-auth-token): keeps you signed in, as an account or a guest. It is removed when you sign out, and lasts at most 400 days.",
+          "Language cookie (NEXT_LOCALE): the language you chose, for 1 year.",
+          "Time zone cookie (tz): your time zone, so that the app counts your \"today\" by your clock. 1 year.",
+          "Source cookie (st_attr): where you came from the first time (the site or the tag in the link, and the first page). 90 days; when you start using the app, it is saved with your account.",
+          "Invite cookie (st_invite): the invite link you opened, so that after signing up you and the person who invited you are connected. 30 days.",
+        ],
         paragraphs: [
-          "We only use what the app needs to work: a session cookie that keeps you signed in, a cookie that remembers your language and local storage for your light/dark theme. There are no advertising or tracking cookies.",
+          "These are all the cookies the site sets. None of them is for advertising, and no other company sets cookies on the site; Vercel's statistics use none.",
+          "The app also keeps a few things in your browser's local storage, and they stay on your device: your light/dark theme, whether the sidebar is folded, check-ins made offline until they are sent, the reminder sound setting, the hints you've already seen, the year in pixels you fill in on the site, and short notes for the current visit. Pages you opened are kept in the browser's cache so that they open offline.",
         ],
       },
       {
         heading: "How long we keep it",
         paragraphs: [
           "We keep your data while your account exists. When you delete your account, your profile, habits, check-ins, notes, mood and energy ratings, experiments, profile rewards, follows, reminders and photo are deleted immediately; copies may remain in hosting providers' backups for a short time before they are overwritten.",
+          "Where you came from and your actions in the app are kept with your account and deleted with it. Cookies last as long as listed above.",
           "Proof photos in pacts are kept for 30 days, and removed sooner when the pact ends.",
           "Guest mode (no sign-up): your habits and check-ins are deleted after 7 days without activity (a check-in, an undo or a new habit), and at the latest 60 days after you started. Saving your progress as an account keeps them. When a guest is deleted, we keep only anonymous first-week statistics: how you started (a starter habit, the demo or sign-up), the first day, the time to the first check-in, which of the first days had check-ins and whether the guest became an account — no account, email or habit names.",
         ],
@@ -113,6 +127,8 @@ const privacy: Record<Locale, LegalDoc> = {
           "Награды профиля: баннер или цвет акцента, который изредка приходит после отметки, и день, когда он пришёл.",
           "Пакты и челленджи: кого вы приглашаете, какую привычку выбрали и дни отметок по ней. Фото и заметки-доказательства, которые вы прикладываете к отметке в пакте.",
           "Напоминания: выбранные время, часовой пояс и язык, а также push-подписка, которую создаёт браузер при включении напоминаний.",
+          "Откуда вы пришли в первый раз: сайт, с которого вы перешли, или метка в ссылке (utm_source или ref) и первая открытая страница. Это сохраняется вместе с аккаунтом (или гостевыми данными), когда вы начинаете пользоваться приложением.",
+          "Отдельные действия в приложении, каждое со временем и несколькими подробностями (например, какой опыт): отправка, открытие и принятие приглашения; открытие «Поделиться» и сама отправка; просмотр итогов года и их отправка; запуск демо и его сохранение в аккаунт; первая привычка на стартовом экране; вход в опыт, открытие его результата и ваше решение; вход в открытый челлендж; показанные предложения нового старта и что вы с ними сделали. Они хранятся вместе с аккаунтом и удаляются вместе с ним.",
           "Статистика использования: анонимные просмотры страниц и показатели скорости (Vercel Web Analytics и Speed Insights). Они не используют cookie и не определяют вас лично.",
         ],
       },
@@ -123,6 +139,7 @@ const privacy: Record<Locale, LegalDoc> = {
           "Чтобы присылать напоминания, которые вы включили, — и только в дни, когда остались невыполненные привычки.",
           "Чтобы показывать ваш публичный профиль другим — только если вы сделали его публичным.",
           "Чтобы находить ошибки и поддерживать скорость приложения.",
+          "Чтобы понимать, откуда приходят люди и чем они пользуются. Не для рекламы: мы не продаём эти данные и не передаём их никому, кроме сервисов из списка ниже, на которых работает Daylab.",
         ],
         paragraphs: ["Основание — исполнение соглашения с вами (Условий использования), а для аналитики — наш законный интерес в исправной работе сервиса."],
       },
@@ -141,19 +158,30 @@ const privacy: Record<Locale, LegalDoc> = {
           "GitHub или Google — только если вы входите через них.",
           "Push-сервис вашего браузера (например, Google, Apple, Mozilla) — для доставки напоминаний.",
           "Anthropic (Claude) — только если вы попросите ИИ-письмо недели: названия неприватных привычек, цифры этой недели и средние оценки настроения и энергии (без заметок, фото и email).",
+          "Resend — отправляет письма: подтверждение почты, новый пароль, смена адреса. Получает ваш email и текст письма.",
+          "Have I Been Pwned — проверяет, не встречался ли ваш новый пароль в утечках: при регистрации, при сохранении гостя в аккаунт и при установке нового пароля. Пароль мы не отправляем: сервис получает только первые 5 символов его хеша SHA-1 и не узнаёт, кто вы.",
         ],
-        paragraphs: ["Эти компании обрабатывают данные по нашему поручению в соответствии со своими условиями защиты данных."],
+        paragraphs: ["Эти компании, кроме Have I Been Pwned, обрабатывают данные по нашему поручению в соответствии со своими условиями защиты данных. Have I Been Pwned не получает от нас личных данных: только начало хеша, которое совпадает у множества паролей."],
       },
       {
         heading: "Cookie и локальное хранилище",
+        items: [
+          "Cookie сессии (sb-…-auth-token): чтобы вы оставались в аккаунте или в гостевом режиме. Удаляется при выходе и живёт не дольше 400 дней.",
+          "Cookie языка (NEXT_LOCALE): выбранный язык, 1 год.",
+          "Cookie часового пояса (tz): ваш часовой пояс, чтобы приложение считало «сегодня» по вашим часам. 1 год.",
+          "Cookie источника (st_attr): откуда вы пришли в первый раз (сайт или метка в ссылке и первая страница). 90 дней; когда вы начинаете пользоваться приложением, сохраняется вместе с аккаунтом.",
+          "Cookie приглашения (st_invite): ссылка-приглашение, которую вы открыли, чтобы после регистрации связать вас с тем, кто пригласил. 30 дней.",
+        ],
         paragraphs: [
-          "Мы используем только необходимое для работы: cookie сессии (чтобы вы оставались в аккаунте), cookie с выбранным языком и локальное хранилище для светлой/тёмной темы. Рекламных и отслеживающих cookie нет.",
+          "Других cookie сайт не ставит. Ни одна из них не нужна для рекламы, и другие компании не ставят cookie на сайте; статистика Vercel их не использует.",
+          "Ещё приложение хранит немного данных в локальном хранилище браузера, и они остаются на вашем устройстве: светлую или тёмную тему, свёрнута ли боковая панель, отметки, сделанные без сети, пока они не отправлены, настройку звука напоминаний, подсказки, которые вы уже видели, год в пикселях, который вы заполняете на сайте, и короткие пометки для текущего визита. Открытые страницы хранятся в кэше браузера, чтобы открываться без сети.",
         ],
       },
       {
         heading: "Сколько мы храним данные",
         paragraphs: [
           "Пока существует ваш аккаунт. При удалении аккаунта профиль, привычки, отметки, заметки, оценки самочувствия, опыты, награды профиля, подписки, напоминания и фото удаляются сразу; копии могут недолго оставаться в резервных копиях хостинг-провайдеров, пока не будут перезаписаны.",
+          "То, откуда вы пришли, и ваши действия в приложении хранятся вместе с аккаунтом и удаляются вместе с ним. Сроки cookie указаны выше.",
           "Фото-доказательства в пактах хранятся 30 дней и удаляются раньше, если пакт завершён.",
           "Гостевой режим (без регистрации): привычки и отметки удаляются после 7 дней без активности (отметка, её отмена или новая привычка) и не позже чем через 60 дней после начала. Если сохранить прогресс в аккаунт, они остаются. После удаления гостя остаётся только анонимная статистика первой недели: как начали (крошечная привычка, демо или регистрация), первый день, время до первой отметки, в какие из первых дней были отметки и стал ли гость аккаунтом — без аккаунта, почты и названий привычек.",
         ],
