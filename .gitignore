@@ -46,5 +46,5 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 
-# rebrand screenshots (large, local only)
-rebrand/screenshots/
+# local screenshots from tools/ (large, never committed)
+tools/screenshots/

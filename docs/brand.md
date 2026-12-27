@@ -20,7 +20,7 @@ inside `npm run lint:design` and fails on any pair below WCAG AA). Text needs 4.
 border and meaningful cells 3:1.
 
 ## Screens checklist
-- [x] 1 shared components: button, input, card, dialog, dropdown, tabs, toasts, header, bottom nav, footer
+- [x] 1 shared components: button, input, card, dialog, dropdown, tabs, toasts, sidebar, tab bar, footer
 - [x] 2 Today (dashboard), daily progress, summary strip
 - [x] 3 habit card, check-in, streak, heatmap
 - [x] 4 habit create/edit dialog, templates
@@ -30,10 +30,18 @@ border and meaningful cells 3:1.
 - [x] 8 empty/loading/error states everywhere
 - [x] brand text and metadata, README, manifest
 
-
-## Color notes
-- Tokens: `src/app/globals.css` (values changed, names kept; new: `change`, `habit-*`, `font-data`, `shadow-soft`, `duration-*`).
-- Brand constant: `src/lib/brand.ts` (+ `BRAND_NAME` copy in `supabase/functions/send-reminders/lab.ts`, kept equal by `src/lib/brand.test.ts`).
-- Fonts: Onest (UI), Martian Mono (`font-data`), Unbounded only for the wordmark (Cyrillic subset kept until phase 4 moves the remaining `font-brand` headings to Onest).
-- Symbol and icons: `scripts/brand-assets.mjs` draws `src/app/icon.svg`, `src/app/favicon.ico` (16/32/48), `src/app/apple-icon.png` (180, opaque), `public/icons/{icon-192,icon-512,maskable-512}.png`, `public/brand/{mark,mark-full-bleed}.svg`. Same paths as before. Rasterized with sharp.
-- Hard-coded colors moved to the palette: OG/share/wrapped images (dark paper + moss), confetti, activity chart, habit colors, ranks, profile banners/accents (keys unchanged). Still raw, by design: Google button colors (`oauth-buttons.tsx`), print sheets; landing demo and year-in-pixels are restyled in phase 4.
+## Where it lives
+- Tokens: `src/app/globals.css`, in OKLCH, light and dark. The colours and their rules are in
+  [design-system.md](design-system.md#colour); the contrast table above is computed from them.
+- Type: Golos Text for everything (`--font-sans`, `--font-heading` and `--font-data` all point to it),
+  loaded with `next/font`. Link previews and share images use `src/assets/fonts/golos-text-*.ttf`. The
+  wordmark is outlines in `public/brand/wordmark.svg`, so no font is loaded for it.
+- Brand constant: `src/lib/brand.ts` (+ the `BRAND_NAME` copy in `supabase/functions/send-reminders/lab.ts`,
+  kept equal by `src/lib/brand.test.ts`).
+- Symbol and icons: `scripts/brand-assets.mjs` draws `src/app/icon.svg`, `src/app/favicon.ico` (16/32/48),
+  `src/app/apple-icon.png` (180, opaque), `public/icons/{icon-192,icon-512,maskable-512}.png` and
+  `public/brand/{mark,mark-full-bleed,wordmark,lockup,lockup-dark}.svg`, rasterized with sharp.
+- Images: link previews, the share card and the year in review use the dark palette `OG` in
+  `src/lib/og/cells.tsx`, Golos Text and the dark lockup.
+- Colours that stay raw by design: the Google button (`oauth-buttons.tsx`, Google's own colours) and the
+  printable sheets (black on white).

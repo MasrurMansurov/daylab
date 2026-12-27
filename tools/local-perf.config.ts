@@ -5,7 +5,7 @@ import base from "../playwright.config"
 // Today's timing on the LOCAL test database, the production build the e2e suite makes
 // (port 3200), with the e2e demo account — for A/B runs of two branches on one machine.
 // Run: DEMO_EMAIL=demo@daylab.dev DEMO_PASSWORD=daylab-demo PERF_URL=http://localhost:3200 \
-//      npm run e2e -- -c rebrand/local-perf.config.ts
+//      npm run e2e -- -c tools/local-perf.config.ts
 export default defineConfig({
   ...base,
   testDir: ".",

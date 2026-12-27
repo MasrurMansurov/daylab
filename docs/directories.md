@@ -6,8 +6,8 @@
 
 Тексты ниже на английском: каталоги международные. Копируйте блоки целиком.
 
-Картинки для загрузки лежат в репозитории: `docs/screenshots/` (dashboard-light.png,
-dashboard-dark.png, mobile.png, progress.png, wrapped.png, invite.png, checkin.gif).
+Картинки для загрузки лежат в репозитории: `docs/screenshots/` (today-light.png,
+today-dark.png, experiment-result.png, phone-today.png, phone-experiments.png, phone-progress.png).
 Иконка: `public/icons/icon-512.png` (квадрат 512×512).
 
 Проверено 26.11.2026: PWA List закрыт (май 2025) — его не используем.
@@ -25,7 +25,7 @@ dashboard-dark.png, mobile.png, progress.png, wrapped.png, invite.png, checkin.g
    ```
    Habit tracker that forgives: streak freezes, if-then plans, shared streaks with friends. Free, open source PWA — try it without signing up.
    ```
-4. **Website** — вставьте: `https://streakly-pied-six.vercel.app`
+4. **Website** — вставьте: `https://getdaylab.com`
 5. **Topics** — вводите по одному слову и жмите Enter после каждого:
    ```
    habit-tracker habits streaks productivity pwa nextjs supabase typescript tailwindcss self-improvement open-source web-push
@@ -53,7 +53,7 @@ Daylab
 
 **Website / Official link**
 ```
-https://streakly-pied-six.vercel.app
+https://getdaylab.com
 ```
 
 **Short description** (одна строка)
@@ -104,7 +104,7 @@ habit-tracker, streaks, productivity, pwa, open-source, self-improvement, accoun
 https://github.com/MasrurMansurov/daylab
 ```
 
-**Screenshots** — загрузите `dashboard-light.png`, `mobile.png`, `progress.png`.
+**Screenshots** — загрузите `today-light.png`, `phone-today.png`, `phone-progress.png`.
 **Icon** — `public/icons/icon-512.png`.
 
 4. Нажмите **Submit** и дождитесь письма об одобрении (бывает от суток до пары недель).
@@ -127,7 +127,7 @@ https://github.com/MasrurMansurov/daylab
 
 **URL**
 ```
-https://streakly-pied-six.vercel.app/en
+https://getdaylab.com/en
 ```
 
 **Name**
@@ -155,7 +155,7 @@ Free, open-source habit tracker that forgives: streak freezes, repairs and vacat
 2. Нажмите **Fork**, отредактируйте нужный файл прямо в браузере (значок карандаша),
    добавьте запись по образцу соседних:
    - Name: `Daylab`
-   - URL: `https://streakly-pied-six.vercel.app/en`
+   - URL: `https://getdaylab.com/en`
    - Description: `Habit tracker with forgiving streaks and shared streaks with friends. Works offline.`
 3. **Commit changes** → **Create pull request**. Текст PR:
    ```
