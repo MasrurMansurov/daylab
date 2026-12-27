@@ -134,7 +134,7 @@ The code structure, data model and main design decisions: [docs/architecture.md]
 
 - **Access rules live in the database.** Row level security is on for every table, so the interface can't leak what Postgres won't return.
 - **Your nights and ratings stay yours.** Other people never see them. An experiment's page shows only how many people have joined.
-- **No ads and no advertising cookies.** Page views are counted anonymously. A few in-app events, such as an invite sent or an experiment joined, are kept with your account and deleted with it.
+- **No ads and no advertising cookies.** Page views are counted anonymously. Where you first came from (the site or the tag in the link, and the first page) and a few in-app actions, such as an invite sent or an experiment joined, are kept with your account and deleted with it. Every cookie is listed in the [privacy policy](https://getdaylab.com/en/privacy).
 - **Secrets stay out of the repository.** Push keys and the scheduler's token are kept in Supabase Vault.
 
 Found a security problem? Please report it privately through [GitHub Security Advisories](https://github.com/MasrurMansurov/daylab/security/advisories/new) instead of a public issue. The full [privacy policy](https://getdaylab.com/en/privacy) is on the site.
