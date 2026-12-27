@@ -3,6 +3,7 @@
 How Daylab is built: the code, the data, the main decisions, the checks, and how to host your own copy.
 What it does for people is in [features.md](features.md).
 
+- [Libraries](#libraries)
 - [Code structure](#code-structure)
 - [Data model](#data-model)
 - [How some of it works](#how-some-of-it-works)
@@ -10,6 +11,20 @@ What it does for people is in [features.md](features.md).
 - [Tests and CI](#tests-and-ci)
 - [Deployment](#deployment)
 - [Self-hosting](#self-hosting)
+
+## Libraries
+
+| | |
+|---|---|
+| Framework | **Next.js 16**: App Router, Server Actions, Cache Components (`"use cache"`, `cacheTag` / `updateTag`), Partial Prefetching, `proxy.ts`, `next/og`; React 19 |
+| Language | TypeScript in strict mode |
+| Interface | Tailwind CSS 4, shadcn/ui on Base UI, lucide-react, dnd-kit, sonner, next-themes; charts in plain CSS; Golos Text |
+| Forms | react-hook-form + zod: the same schemas validate in the browser and in Server Actions |
+| Backend | **Supabase**: Postgres with row level security, Auth (email and Google), Storage, Edge Functions (Deno), `pg_cron`, `pg_net`, Vault |
+| Push | Web Push (VAPID) with `web-push` in the Edge Function; a service worker for notifications, actions and offline |
+| Letter of the week | the Anthropic SDK, server-side only |
+| Tests | Vitest (unit), Playwright (end-to-end on a desktop and a phone profile), axe |
+| CI/CD | GitHub Actions (lint, design lint, typecheck, unit tests, build) · Vercel (deploys from `main`, functions in `fra1` next to the database) |
 
 ## Code structure
 
@@ -257,8 +272,8 @@ host for Next.js), Node.js 22.12 or newer and the Supabase CLI (`npx supabase@3.
    visitors, by the name of Supabase's session cookie, which contains the project ref
    (`sb-oypfnyzhyyyrinxwtagz-auth-token`). Next.js needs it as a literal, so change it to
    `sb-<your-project-ref>-auth-token` (and the `.0` line). Without it, signed-in people still use the app,
-   but a public page doesn't refresh their session and `/` doesn't send them to Today. The line with
-   `streakly-pied-six.vercel.app` is this project's old address for the domain move; you can delete it.
+   but a public page doesn't refresh their session and `/` doesn't send them to Today. The matcher entry
+   with `type: "host"` is this project's old address for its domain move; you can delete it.
 
 Things that are this project's own and do nothing on yours: the demo account the `demo-keep-alive` job
 checks in for (it looks for the username `demo`), and the open challenge's slug `january-2027`.

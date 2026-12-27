@@ -3,7 +3,7 @@
 The product's look and name, and where they live in the code. The name itself is one constant,
 `BRAND_NAME` in `src/lib/brand.ts`; the wordmark and symbol are SVGs (`scripts/brand-assets.mjs`).
 Browser storage, the service worker's cache and the export format carry the name too (`daylab:*`,
-`daylab-v1`, `daylab.checkins/v0`); `src/lib/storage-rename-script.ts` moved what people had saved under the previous name.
+`daylab-v2`, `daylab.checkins/v0`); `src/lib/storage-rename-script.ts` moved what people had saved under the previous name.
 
 ## Brand
 The full system (colour, type, the coral rules, components, motion) is in **docs/design-system.md**.

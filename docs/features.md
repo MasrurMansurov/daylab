@@ -29,7 +29,6 @@ research review of retention mechanics (Duolingo, Strava, Wordle…) and habit-f
 | Comparison beats support | **Challenges** with standings and a soft stake, **pacts** (a shared streak that grows only when both check in), a **leaderboard** with ranks | In RCTs, competition and peer comparison outperform "supportive" designs |
 | Show people their own patterns, honestly | **Insights** and **"How you felt"**: habits that go together, a weak weekday, mood on days with vs. without a habit, each tested against chance before it's shown | Self-monitoring works when it's specific; a pattern that's really noise teaches the wrong thing |
 | Landmarks start things | **Fresh start** on a new week, month, year or the end of a break; an open **January challenge** | People begin after temporal landmarks, and put things off *until* one, so it speaks only on the day itself |
-| Find out what works for you | **Experiments**: a coin picks the nights, your morning rating is the result, sealed until the end | Insights can only find patterns in what already happened; randomizing is the one way to see cause and effect for a single person |
 
 ## Experiments (Lab)
 
@@ -130,8 +129,8 @@ one person, by doing what a clinical trial does: a coin decides.
 - **Fresh start**: on a landmark (1 January, the 1st of a month, the day after a break, a Monday) Today lists
   the habits that went quiet, each with "Today" (and its mini version) or "Let go" (archive, with undo).
   Present tense, only on the day itself, Mondays at most every two weeks, nothing if nothing went quiet.
-- **Activity**: a 26-week heatmap, a 30-day chart, a 12-month heatmap per habit, and achievements
-  ("N of M unlocked").
+- **Activity**: a 26-week heatmap, a 30-day chart, a 12-month heatmap per habit, and achievements drawn
+  as CSS medals ("N of M unlocked").
 
 ## Try, invite, share
 
@@ -162,7 +161,7 @@ Friends, pacts and challenges live in Profile.
 - **Pacts**: invite someone you follow. Each commits one habit, the duo streak grows only on days you *both*
   check in, and your partner gets a push ("your turn" / "you both did it").
 - **Proof and a shared moment**: attach a photo or a note to a pact check-in. Your partner's proof for the day
-  **unlocks only after you've checked in yourself**, enforced by row level security on the table and on the
+  **unlocks only after you've checked in yourself** (BeReal-style), enforced by row level security on the table and on the
   private Storage bucket. Photos are compressed in the browser and kept for 30 days.
 - **Challenges**: a 7, 14 or 30-day duel or group of 2–6 people you follow. Everyone commits a habit, one point
   per day, live standings, an optional soft stake ("loser buys coffee"), results and a rematch.
