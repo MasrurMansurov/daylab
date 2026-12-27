@@ -10,6 +10,7 @@ What it does for people is in [features.md](features.md).
 - [Security in depth](#security-in-depth)
 - [Tests and CI](#tests-and-ci)
 - [Deployment](#deployment)
+- [External services](#external-services)
 - [Self-hosting](#self-hosting)
 
 ## Libraries
@@ -224,6 +225,21 @@ Vercel deploys `main` automatically. Functions run in `fra1` (see `vercel.json`)
 database in Frankfurt (`eu-central-1`), so every query stays in the region. Web Analytics and Speed Insights
 are switched on in the Vercel dashboard.
 
+## External services
+
+What the app talks to outside its own code. The privacy policy (`src/content/legal.ts`) lists the same
+services for people.
+
+| Service | What for | What it gets |
+|---|---|---|
+| Supabase | the database, sign-in, file storage, Edge Functions (Frankfurt, `eu-central-1`) | everything the app stores |
+| Vercel | hosting (functions in `fra1`), Web Analytics and Speed Insights | requests; anonymous page views without cookies |
+| Resend | the auth emails (confirm the address, a new password, a change of address), as the SMTP server in Supabase → Authentication → SMTP; it sends from `send.getdaylab.com` | the address and the message |
+| Have I Been Pwned | the leaked-password check (`src/lib/pwned.ts`, Pwned Passwords range API with padding) at sign-up, when a guest saves their progress as an account and when a new password is set | the first 5 characters of the password's SHA-1, nothing about the person |
+| Anthropic | the optional letter of the week (`ANTHROPIC_API_KEY`) | non-private habit names and that week's numbers, no notes, photos or email |
+| The browser's push service | delivering Web Push (Google, Apple, Mozilla…) | the encrypted notification |
+| Google | sign-in with Google, if enabled in Supabase | the OAuth exchange |
+
 ## Self-hosting
 
 What you need: a [Supabase](https://supabase.com) project, a [Vercel](https://vercel.com) account (or any
@@ -267,7 +283,9 @@ host for Next.js), Node.js 22.12 or newer and the Supabase CLI (`npx supabase@3.
    → Sign In / Providers. The button appears on the login page by itself, with no variable or redeploy.
 7. **Auth settings.** In Supabase → Authentication → URL Configuration, set the Site URL to your address and
    add `https://<your-domain>/auth/callback**` to Redirect URLs. Paste `supabase/templates/*.html` into
-   Authentication → Emails so the emails look like the app's, and set your sender name in the SMTP settings.
+   Authentication → Emails so the emails look like the app's. Supabase's built-in email is only for
+   testing (a few messages an hour): set an SMTP provider in Authentication → SMTP (this project uses
+   Resend) with your sender name.
 8. **The session cookie in the proxy.** `src/proxy.ts` runs the proxy on public pages only for signed-in
    visitors, by the name of Supabase's session cookie, which contains the project ref
    (`sb-oypfnyzhyyyrinxwtagz-auth-token`). Next.js needs it as a literal, so change it to
