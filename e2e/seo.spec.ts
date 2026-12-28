@@ -28,6 +28,7 @@ test("public pages: self canonical, en/ru/x-default, a preview image", async ({ 
     ["/ru/templates/drink-water", "/en/templates/drink-water"],
     ["/en/habit-tracker-printable", "/en/habit-tracker-printable"],
     ["/ru/year-in-pixels", "/en/year-in-pixels"],
+    ["/ru/guides/does-this-habit-work", "/en/guides/does-this-habit-work"],
   ] as const) {
     const h = await head(request, path)
     expect(h.status, path).toBe(200)
@@ -62,6 +63,11 @@ test("landing describes the app; profiles are ProfilePages with their own previe
   const graph = landing.jsonLd[0]["@graph"] as { "@type": string; offers?: { price: string } }[]
   expect(graph.find((n) => n["@type"] === "WebApplication")?.offers?.price).toBe("0")
 
+  // a guide is an Article that lists its sources
+  const guide = await head(request, "/en/guides/does-this-habit-work")
+  const article = (guide.jsonLd[0]["@graph"] as { "@type": string; citation?: unknown[] }[]).find((n) => n["@type"] === "Article")
+  expect(article?.citation?.length).toBeGreaterThan(0)
+
   const profile = await head(request, "/en/u/demo")
   expect(profile.jsonLd[0]["@type"]).toBe("ProfilePage")
   expect(profile.ogImage).toContain("/en/u/demo/opengraph-image")
@@ -85,6 +91,7 @@ test("the sitemap lists only indexable pages, with x-default", async ({ request 
   const xml = await (await request.get("/sitemap.xml")).text()
   expect(xml).toContain("/en/demo</loc>")
   expect(xml).toContain("/ru/templates/journaling</loc>")
+  expect(xml).toContain("/ru/guides/does-this-habit-work</loc>")
   expect(xml).toContain('hreflang="x-default"')
   expect(xml).not.toContain("/login</loc>")
   expect(xml).not.toContain("/dashboard")

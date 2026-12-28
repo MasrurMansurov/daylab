@@ -1,6 +1,7 @@
 import { BRAND_NAME } from "./brand"
 import type { Metadata } from "next"
 
+import { ARTICLES } from "@/content/articles"
 import { GUIDE_SLUGS } from "@/content/habit-guides"
 import { locales, type Locale } from "@/i18n"
 
@@ -30,6 +31,7 @@ export const INDEXABLE_PATHS = [
   `/c/${OPEN_CHALLENGE}`,
   "/lab",
   ...ALL_PROTOCOLS.map((p) => `/lab/${p.slug}`),
+  ...ARTICLES.map((a) => `/guides/${a.slug}`),
   "/privacy",
   "/terms",
 ]

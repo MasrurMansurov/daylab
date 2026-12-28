@@ -620,6 +620,7 @@ export const en = {
     pitfallsTitle: "Common mistakes",
     testTitle: "Does it work for you?",
     testLead: `${BRAND_NAME} can test it with you over 28 nights: a coin decides on which nights you do it, your morning rating is the result, and after the last night you see whether it made a difference.`,
+    testHow: "How a fair test works",
     ctaTitle: "Track this habit for free",
     ctaText: `${BRAND_NAME} is a free, open-source habit tracker: one-tap check-ins, streaks that survive a missed day and reminders at your time.`,
     ctaStart: "Start for free",
