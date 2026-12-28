@@ -29,6 +29,22 @@ export const GUIDE_SLUGS: Record<TemplateKey, string> = {
   journal: "journaling",
 }
 
+/**
+ * The source for "if-then plans help" on every guide: Gollwitzer & Sheeran (2006), a meta-analysis
+ * of 94 independent tests, d = .65 on goal attainment (checked in the paper, 29 Dec 2026).
+ */
+export const IF_THEN_SOURCE = "https://doi.org/10.1016/S0065-2601(06)38002-1"
+
+/**
+ * The experiments a guide leads to: questions Daylab can test about this habit. Rolling ones only
+ * (28 nights from any night), so the link never lands on a season that has closed.
+ */
+export const GUIDE_EXPERIMENTS: Partial<Record<TemplateKey, string[]>> = {
+  sleep: ["bed-by-23", "screens-off"],
+  walk: ["evening-walk"],
+  journal: ["three-lines"],
+}
+
 export const slugToKey = (slug: string) => (Object.entries(GUIDE_SLUGS).find(([, s]) => s === slug)?.[0] ?? null) as TemplateKey | null
 
 export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {

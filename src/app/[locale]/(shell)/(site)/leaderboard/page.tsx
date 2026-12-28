@@ -12,14 +12,14 @@ import { getT } from "@/i18n/server"
 import { getCurrentUser, getLeaderboard, type LeaderboardRow } from "@/lib/data"
 import { nextRank, rankFor, RANKS } from "@/lib/ranks"
 import { createClient } from "@/lib/supabase/server"
-import { indexableMetadata } from "@/lib/seo"
+import { previewOnlyMetadata } from "@/lib/seo"
 import { cn } from "@/lib/utils"
 import { initials } from "@/lib/initials"
 import { BackLink } from "@/components/shell/back-link"
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getT()
-  return { title: t.leaderboard.title, description: t.leaderboard.subtitle, ...indexableMetadata(locale, "/leaderboard") }
+  return { title: t.leaderboard.title, description: t.leaderboard.subtitle, ...previewOnlyMetadata(locale, "/leaderboard") }
 }
 
 export default async function LeaderboardPage() {

@@ -6,8 +6,10 @@ import { notFound } from "next/navigation"
 import { JsonLd } from "@/components/json-ld"
 import { Link } from "@/components/link"
 import { Button } from "@/components/ui/button"
-import { GUIDE_SLUGS, GUIDES, slugToKey } from "@/content/habit-guides"
+import { GUIDE_EXPERIMENTS, GUIDE_SLUGS, GUIDES, IF_THEN_SOURCE, slugToKey } from "@/content/habit-guides"
 import { getT } from "@/i18n/server"
+import { anyProtocol } from "@/lib/lab"
+import { labCopy } from "@/lib/lab-copy"
 import { indexableMetadata, SITE_URL } from "@/lib/seo"
 import { HABIT_TEMPLATES } from "@/lib/templates"
 import { BackLink } from "@/components/shell/back-link"
@@ -37,6 +39,7 @@ export default async function GuidePage({ params }: Props) {
   const tpl = HABIT_TEMPLATES.find((x) => x.key === key)!
   const Icon = tpl.icon
   const others = HABIT_TEMPLATES.filter((x) => x.key !== key)
+  const experiments = (GUIDE_EXPERIMENTS[key] ?? []).map((s) => anyProtocol(s)).filter((p) => p !== null)
 
   return (
     <>
@@ -78,7 +81,12 @@ export default async function GuidePage({ params }: Props) {
 
           <section className="grid gap-3">
             <h2 className="text-xl font-semibold tracking-tight">{t.guides.cuesTitle}</h2>
-            <p className="text-sm text-muted-foreground">{t.guides.cuesLead}</p>
+            <p className="text-sm text-muted-foreground">
+              {t.guides.cuesLead}{" "}
+              <a href={IF_THEN_SOURCE} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-foreground">
+                {t.guides.cuesSource}
+              </a>
+            </p>
             <ul className="grid gap-2">
               {g.cues.map((cue) => (
                 <li key={cue} className="flex gap-2.5 rounded-lg border px-4 py-3 text-sm">
@@ -121,6 +129,29 @@ export default async function GuidePage({ params }: Props) {
               ))}
             </ul>
           </section>
+
+          {experiments.length > 0 && (
+            <section className="grid gap-3">
+              <h2 className="text-xl font-semibold tracking-tight">{t.guides.testTitle}</h2>
+              <p className="leading-relaxed text-muted-foreground">{t.guides.testLead}</p>
+              <ul className="grid gap-2">
+                {experiments.map((p) => (
+                  <li key={p.slug}>
+                    <Link
+                      href={`/lab/${p.slug}`}
+                      className="group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 rounded-xl border bg-card p-4 transition-colors hover:bg-muted/50"
+                    >
+                      <span className="font-medium text-pretty">{labCopy(t, p).title}</span>
+                      <ChevronRightIcon className="row-span-2 size-4 text-muted-foreground transition group-hover:translate-x-0.5" aria-hidden />
+                      <span className="text-sm text-muted-foreground">
+                        {labCopy(t, p).dates} · {t.lab.outcomeName[p.outcome]}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section className="grid gap-3 rounded-xl border bg-card p-6">
             <h2 className="text-xl font-semibold tracking-tight">{t.guides.ctaTitle}</h2>

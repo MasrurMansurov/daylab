@@ -22,7 +22,6 @@ test("public pages: self canonical, en/ru/x-default, a preview image", async ({ 
   for (const [path, xDefault] of [
     ["/en", "/"],
     ["/ru", "/"],
-    ["/ru/leaderboard", "/en/leaderboard"],
     ["/en/demo", "/en/demo"],
     ["/en/privacy", "/en/privacy"],
     ["/ru/templates", "/en/templates"],
@@ -40,6 +39,22 @@ test("public pages: self canonical, en/ru/x-default, a preview image", async ({ 
     expect(h.robots, path).not.toContain("noindex")
     expect(h.ogImage, path).toContain("opengraph-image")
   }
+})
+
+test("public profiles and the leaderboard: out of search, links followed, the preview kept", async ({ request }) => {
+  // the founder, 29 Dec 2026: a public profile is public to anyone with the link, not to search engines
+  for (const path of ["/en/u/demo", "/ru/leaderboard"]) {
+    const h = await head(request, path)
+    expect(h.status, path).toBe(200)
+    expect(h.robots, path).toBe("noindex, follow")
+    expect(h.canonical, path).toBeUndefined()
+    expect(h.hreflang, path).toEqual({})
+    expect(h.ogImage, path).toContain("opengraph-image")
+  }
+  // a blocked page's noindex is never seen, so profiles stay crawlable
+  const robots = await (await request.get("/robots.txt")).text()
+  expect(robots).not.toMatch(/Disallow: \/(en|ru)\/u/)
+  expect(robots).toContain("Disallow: /en/progress")
 })
 
 test("landing describes the app; profiles are ProfilePages with their own preview", async ({ request }) => {
@@ -73,4 +88,6 @@ test("the sitemap lists only indexable pages, with x-default", async ({ request 
   expect(xml).toContain('hreflang="x-default"')
   expect(xml).not.toContain("/login</loc>")
   expect(xml).not.toContain("/dashboard")
+  expect(xml).not.toContain("/leaderboard")
+  expect(xml).not.toContain("/u/")
 })

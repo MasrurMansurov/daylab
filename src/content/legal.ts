@@ -5,6 +5,8 @@ export type LegalDoc = {
   title: string
   updated: string
   intro: string
+  /** The search snippet, when the intro is too long for one (about 160 characters at most). */
+  description?: string
   sections: { heading: string; paragraphs?: string[]; items?: string[] }[]
 }
 
@@ -17,6 +19,7 @@ const privacy: Record<Locale, LegalDoc> = {
     updated: "Last updated",
     intro:
       `${BRAND_NAME} is a free habit tracker built and run by Masrur Mansurov as a personal project. This policy explains what data the app stores, why, who processes it and how you stay in control of it. We don't sell your data and we don't show ads.`,
+    description: `What data ${BRAND_NAME} stores and why, every cookie it sets, who processes your data and how to export or delete it. We don't sell data or show ads.`,
     sections: [
       {
         heading: "What we collect",
@@ -115,6 +118,7 @@ const privacy: Record<Locale, LegalDoc> = {
     updated: "Обновлено",
     intro:
       `${BRAND_NAME} — бесплатный трекер привычек, личный проект Масрура Мансурова. Здесь описано, какие данные хранит приложение, зачем, кто их обрабатывает и как вы ими управляете. Мы не продаём данные и не показываем рекламу.`,
+    description: `Какие данные хранит ${BRAND_NAME} и зачем, все cookie, кто обрабатывает данные и как их выгрузить или удалить. Мы не продаём данные и не показываем рекламу.`,
     sections: [
       {
         heading: "Какие данные мы собираем",
