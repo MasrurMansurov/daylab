@@ -6,13 +6,14 @@ import { JsonLd } from "@/components/json-ld"
 import { NightCell } from "@/components/lab/night-cell"
 import { Link } from "@/components/link"
 import { Button } from "@/components/ui/button"
-import { ARTICLES, articleBySlug, citeOf, type ArticleBlock } from "@/content/articles"
+import { ARTICLES, articleBySlug, citeOf, urlOf, type ArticleBlock } from "@/content/articles"
 import { formatDay, type Locale } from "@/i18n"
 import { getT } from "@/i18n/server"
 import { BRAND_NAME } from "@/lib/brand"
 import { assignment, ROLLING_PROTOCOLS, seasonFor } from "@/lib/lab"
 import { indexableMetadata, SITE_URL } from "@/lib/seo"
 import { typo } from "@/lib/typography"
+import { cn } from "@/lib/utils"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -52,11 +53,13 @@ export default async function GuidePage({ params }: Props) {
               inLanguage: locale,
               url,
               mainEntityOfPage: url,
+              // the same picture as the link preview (lib/seo.ts openGraphFor)
+              image: `${SITE_URL}/${locale}/opengraph-image`,
               datePublished: a.updated,
               dateModified: a.updated,
               author: { "@type": "Person", name: a.author.name, url: a.author.url },
               publisher: { "@type": "Organization", name: BRAND_NAME, url: SITE_URL },
-              citation: a.sources.map((s) => ({ "@type": "CreativeWork", name: citeOf(s, locale), url: s.url })),
+              citation: a.sources.map((s) => ({ "@type": "CreativeWork", name: citeOf(s, locale), url: urlOf(s, locale) })),
             },
             {
               "@type": "BreadcrumbList",
@@ -104,10 +107,10 @@ export default async function GuidePage({ params }: Props) {
             </h2>
             <ol className="grid gap-3 text-sm">
               {a.sources.map((s, i) => (
-                <li key={s.url} id={`source-${i + 1}`} className="grid grid-cols-[1.5rem_1fr] gap-x-1 scroll-mt-24">
+                <li key={i} id={`source-${i + 1}`} className="grid grid-cols-[1.5rem_1fr] gap-x-1 scroll-mt-24">
                   <span className="text-muted-foreground tabular-nums">{i + 1}.</span>
                   <span className="grid gap-0.5">
-                    <a href={s.url} target="_blank" rel="noreferrer" className="break-words underline underline-offset-4 hover:text-muted-foreground">
+                    <a href={urlOf(s, locale)} target="_blank" rel="noreferrer" className="break-words underline underline-offset-4 hover:text-muted-foreground">
                       {citeOf(s, locale)}
                     </a>
                     <span className="text-muted-foreground">{typo(locale, g.sourceNotes[i])}</span>
@@ -122,9 +125,9 @@ export default async function GuidePage({ params }: Props) {
   )
 }
 
-/** Text with "[n]" source marks turned into links to the list of sources. */
+/** Text with "[n]" source marks turned into links to the list of sources ("[1][2]" reads "1, 2", never "12"). */
 function Cited({ locale, text }: { locale: Locale; text: string }) {
-  const parts = text.split(/\[(\d+)\]/)
+  const parts = text.split(/((?:\[\d+\])+)/)
   return (
     <>
       {parts.map((part, i) =>
@@ -132,9 +135,14 @@ function Cited({ locale, text }: { locale: Locale; text: string }) {
           <Fragment key={i}>{typo(locale, part)}</Fragment>
         ) : (
           <sup key={i} className="ms-0.5 text-xs">
-            <a href={`#source-${part}`} className="text-muted-foreground underline underline-offset-2 hover:text-foreground">
-              {part}
-            </a>
+            {[...part.matchAll(/\[(\d+)\]/g)].map((m, j) => (
+              <Fragment key={m[1]}>
+                {j > 0 && ", "}
+                <a href={`#source-${m[1]}`} className="text-muted-foreground underline underline-offset-2 hover:text-foreground">
+                  {m[1]}
+                </a>
+              </Fragment>
+            ))}
           </sup>
         )
       )}
@@ -177,32 +185,58 @@ function Block({ block, locale }: { block: ArticleBlock; locale: Locale }): Reac
           ))}
         </ul>
       )
-    case "table":
-      return (
-        <div className="overflow-hidden rounded-xl border">
+    case "table": {
+      // three columns don't fit a phone: there each row becomes a card, every value under its column's name
+      const wide = block.head.length > 2
+      const table = (
+        <div className={cn("overflow-hidden rounded-xl border", wide && "hidden sm:block")}>
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-left">
               <tr>
-                {block.head.map((h) => (
-                  <th key={h} scope="col" className="px-4 py-2.5 align-bottom font-medium">
-                    {typo(locale, h)}
+                {block.head.map((h, i) => (
+                  <th key={i} scope="col" className="px-4 py-2.5 align-bottom font-medium">
+                    {h && typo(locale, h)}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y">
-              {block.rows.map(([label, value]) => (
+              {block.rows.map(([label, ...values]) => (
                 <tr key={label} className="border-t">
                   <th scope="row" className="px-4 py-2.5 text-left align-top font-normal">
                     {typo(locale, label)}
                   </th>
-                  <td className="px-4 py-2.5 align-top tabular-nums">{value}</td>
+                  {values.map((v, i) => (
+                    <td key={i} className="px-4 py-2.5 align-top tabular-nums">
+                      {typo(locale, v)}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )
+      if (!wide) return table
+      return (
+        <>
+          {table}
+          <dl className="grid divide-y rounded-xl border text-sm sm:hidden">
+            {block.rows.map(([label, ...values]) => (
+              <div key={label} className="grid gap-2 px-4 py-3">
+                <dt className="font-medium">{typo(locale, label)}</dt>
+                {values.map((v, i) => (
+                  <dd key={i} className="grid gap-0.5">
+                    <span className="text-xs text-muted-foreground">{block.head[i + 1]}</span>
+                    <span className="tabular-nums">{typo(locale, v)}</span>
+                  </dd>
+                ))}
+              </div>
+            ))}
+          </dl>
+        </>
+      )
+    }
     case "nights":
       return <NightsFigure block={block} locale={locale} />
   }

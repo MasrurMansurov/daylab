@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { INDEXABLE_PATHS } from "@/lib/seo"
 
-import { ARTICLES, type ArticleBlock, type ArticleText } from "./index"
+import { ARTICLES, urlOf, type ArticleBlock, type ArticleText } from "./index"
 
 const texts = (t: ArticleText) => [
   t.lead,
@@ -40,7 +40,9 @@ describe.each(ARTICLES)("guide $slug", (a) => {
       s.blocks.forEach((b, j) => {
         if (b.kind !== "table") return
         const ru = a.ru.sections[i].blocks[j] as typeof b
-        expect(ru.rows.map(([, v]) => digits(v.replace(/,/g, "")))).toEqual(b.rows.map(([, v]) => digits(v.replace(/,/g, ""))))
+        const nums = (rows: string[][]) => rows.map(([, ...values]) => values.map((v) => digits(v.replace(/(\d),(\d{3})/g, "$1$2").replace(/(\d)[.,](\d)/g, "$1.$2"))))
+        expect(nums(ru.rows)).toEqual(nums(b.rows))
+        expect(ru.head.length).toBe(b.head.length)
       })
     )
   })
@@ -53,6 +55,6 @@ describe.each(ARTICLES)("guide $slug", (a) => {
   })
 
   it("links every source", () => {
-    for (const s of a.sources) expect(s.url).toMatch(/^https:\/\//)
+    for (const s of a.sources) for (const locale of ["en", "ru"] as const) expect(urlOf(s, locale)).toMatch(/^https:\/\//)
   })
 })

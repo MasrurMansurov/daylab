@@ -29,6 +29,7 @@ test("public pages: self canonical, en/ru/x-default, a preview image", async ({ 
     ["/en/habit-tracker-printable", "/en/habit-tracker-printable"],
     ["/ru/year-in-pixels", "/en/year-in-pixels"],
     ["/ru/guides/does-this-habit-work", "/en/guides/does-this-habit-work"],
+    ["/en/guides/how-late-can-you-drink-coffee", "/en/guides/how-late-can-you-drink-coffee"],
   ] as const) {
     const h = await head(request, path)
     expect(h.status, path).toBe(200)
@@ -65,8 +66,12 @@ test("landing describes the app; profiles are ProfilePages with their own previe
 
   // a guide is an Article that lists its sources
   const guide = await head(request, "/en/guides/does-this-habit-work")
-  const article = (guide.jsonLd[0]["@graph"] as { "@type": string; citation?: unknown[] }[]).find((n) => n["@type"] === "Article")
+  const article = (guide.jsonLd[0]["@graph"] as { "@type": string; citation?: unknown[]; image?: string }[]).find((n) => n["@type"] === "Article")
   expect(article?.citation?.length).toBeGreaterThan(0)
+  // the same picture as the link preview
+  expect(article?.image).toBe(guide.ogImage)
+  // every public page's footer leads to the first guide
+  expect(await (await request.get("/ru/templates", { headers: BOT })).text()).toContain('href="/ru/guides/does-this-habit-work"')
 
   const profile = await head(request, "/en/u/demo")
   expect(profile.jsonLd[0]["@type"]).toBe("ProfilePage")
@@ -92,6 +97,7 @@ test("the sitemap lists only indexable pages, with x-default", async ({ request 
   expect(xml).toContain("/en/demo</loc>")
   expect(xml).toContain("/ru/templates/journaling</loc>")
   expect(xml).toContain("/ru/guides/does-this-habit-work</loc>")
+  expect(xml).toContain("/ru/guides/how-late-can-you-drink-coffee</loc>")
   expect(xml).toContain('hreflang="x-default"')
   expect(xml).not.toContain("/login</loc>")
   expect(xml).not.toContain("/dashboard")

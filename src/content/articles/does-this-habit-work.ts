@@ -13,6 +13,8 @@ import type { Article } from "./index"
  *     changed in a shuffled order (balancedLayout; nothing spreads them over weeks), every night
  *     counted by the draw (pairs), a 90% interval, "same" within ±0.4 (SAME_BAND), "early" under
  *     10 rated mornings of a kind (VERDICT_PER_ARM), "notEnough" under 5 (MIN_PER_ARM).
+ *     A guest can't join (guestBlocked in actions/lab.ts): an experiment needs an account. The result
+ *     opens the morning after the last night once it's rated, or the day after (revealOpen).
  * [3] tools/lab-sim: the 28-night rows of the README's table — no effect 179 of 3,000 called clear,
  *     1 point found in 1,653 of 2,000, half a point in 330 of 1,000. A simulation, not user data.
  */
@@ -173,9 +175,9 @@ export const doesThisHabitWork: Article = {
       },
     ],
     tryTitle: `Run one with ${BRAND_NAME}`,
-    tryText: `${BRAND_NAME} does all of this for you: the nights are drawn when you join, Today tells you which night it is, you rate the morning with one tap, and the result stays sealed until the last night. A 28-night experiment can start on any evening.`,
+    tryText: `${BRAND_NAME} does all of this for you: the nights are drawn when you join, Today tells you which night it is, you rate the morning with one tap, and the result stays sealed until the morning after the last night. A 28-night experiment can start on any evening. It needs a free account; without signing up, you can look around the demo.`,
     tryPrimary: "See the experiments",
-    trySecondary: "Try without signing up",
+    trySecondary: "See the demo",
     sourcesTitle: "Sources",
     checked: (date) => `Masrur Mansurov · sources checked ${date}`,
     sourceNotes: ["The methods paper, open access.", "The code that runs every experiment.", "The simulation behind the table, with its model."],
@@ -314,9 +316,9 @@ export const doesThisHabitWork: Article = {
       },
     ],
     tryTitle: `Проверьте с ${BRAND_NAME}`,
-    tryText: `${BRAND_NAME} делает всё это за вас: ночи расставляет жребий, когда вы вступаете в опыт, экран «Сегодня» подсказывает, какая сегодня ночь, утро вы оцениваете одним касанием, а результат скрыт до последней ночи. Опыт на 28 ночей можно начать в любой вечер.`,
+    tryText: `${BRAND_NAME} делает всё это за вас: ночи расставляет жребий, когда вы вступаете в опыт, экран «Сегодня» подсказывает, какая сегодня ночь, утро вы оцениваете одним касанием, а результат скрыт до утра после последней ночи. Опыт на 28 ночей можно начать в любой вечер. Для опыта нужен бесплатный аккаунт, а без регистрации можно посмотреть демо.`,
     tryPrimary: "Посмотреть опыты",
-    trySecondary: "Попробовать без регистрации",
+    trySecondary: "Посмотреть демо",
     sourcesTitle: "Источники",
     checked: (date) => `Масрур Мансуров · источники проверены ${date}`,
     sourceNotes: ["Статья о методе, в открытом доступе.", "Код, по которому идёт каждый опыт.", "Симуляция, на которой построена таблица, вместе с моделью."],

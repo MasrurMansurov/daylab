@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n"
 
+import { coffeeCutOff } from "./coffee-cut-off"
 import { doesThisHabitWork } from "./does-this-habit-work"
 
 /**
@@ -10,7 +11,8 @@ import { doesThisHabitWork } from "./does-this-habit-work"
 export type ArticleBlock =
   | { kind: "p"; text: string }
   | { kind: "list"; ordered?: boolean; items: { title: string; text: string }[] }
-  | { kind: "table"; head: [string, string]; rows: [string, string][] }
+  /** the first cell of a row names it; the rest are values */
+  | { kind: "table"; head: string[]; rows: string[][] }
   /** 28 nights in pairs, drawn as the experiment draws them (night cells) */
   | { kind: "nights"; caption: string; usual: string; changed: string }
 
@@ -31,10 +33,11 @@ export type ArticleText = {
   sourceNotes: string[]
 }
 
-/** A paper is cited as published; the site's own sources read in the page's language. */
-export type ArticleSource = { cite: string | Record<Locale, string>; url: string }
+/** A paper is cited as published; the site's own sources read (and link) in the page's language. */
+export type ArticleSource = { cite: string | Record<Locale, string>; url: string | Record<Locale, string> }
 
 export const citeOf = (s: ArticleSource, locale: Locale) => (typeof s.cite === "string" ? s.cite : s.cite[locale])
+export const urlOf = (s: ArticleSource, locale: Locale) => (typeof s.url === "string" ? s.url : s.url[locale])
 
 export type Article = {
   slug: string
@@ -47,6 +50,12 @@ export type Article = {
   trySecondaryHref: string
 } & Record<Locale, ArticleText>
 
-export const ARTICLES: Article[] = [doesThisHabitWork]
+export const ARTICLES: Article[] = [doesThisHabitWork, coffeeCutOff]
+
+/** The public footer's link to the guides; its words live here, not in the dictionaries (the founder, 29 Dec 2026). */
+export const FOOTER_GUIDE: { slug: string; label: Record<Locale, string> } = {
+  slug: doesThisHabitWork.slug,
+  label: { en: "How to test a habit", ru: "Как проверить привычку" },
+}
 
 export const articleBySlug = (slug: string) => ARTICLES.find((a) => a.slug === slug) ?? null
