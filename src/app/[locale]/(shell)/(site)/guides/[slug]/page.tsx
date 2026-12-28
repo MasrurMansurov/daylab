@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { ChevronRightIcon } from "lucide-react"
 import { notFound } from "next/navigation"
 import { Fragment, type ReactNode } from "react"
 
@@ -6,7 +7,7 @@ import { JsonLd } from "@/components/json-ld"
 import { NightCell } from "@/components/lab/night-cell"
 import { Link } from "@/components/link"
 import { Button } from "@/components/ui/button"
-import { ARTICLES, articleBySlug, citeOf, urlOf, type ArticleBlock } from "@/content/articles"
+import { ARTICLES, articleBySlug, citeOf, GUIDES_INDEX, urlOf, type ArticleBlock } from "@/content/articles"
 import { formatDay, type Locale } from "@/i18n"
 import { getT } from "@/i18n/server"
 import { BRAND_NAME } from "@/lib/brand"
@@ -65,7 +66,8 @@ export default async function GuidePage({ params }: Props) {
               "@type": "BreadcrumbList",
               itemListElement: [
                 { "@type": "ListItem", position: 1, name: BRAND_NAME, item: `${SITE_URL}/${locale}` },
-                { "@type": "ListItem", position: 2, name: g.title, item: url },
+                { "@type": "ListItem", position: 2, name: GUIDES_INDEX[locale].title, item: `${SITE_URL}/${locale}/guides` },
+                { "@type": "ListItem", position: 3, name: g.title, item: url },
               ],
             },
           ],
@@ -74,6 +76,12 @@ export default async function GuidePage({ params }: Props) {
       <main id="main" className="flex-1">
         <article className="shell-container grid gap-10 pt-6 pb-12 md:pt-10 *:max-w-2xl">
           <header className="grid gap-4">
+            <nav aria-label={GUIDES_INDEX[locale].title} className="flex items-center gap-1 text-sm text-muted-foreground">
+              <Link href="/guides" className="hover:text-foreground hover:underline">
+                {GUIDES_INDEX[locale].title}
+              </Link>
+              <ChevronRightIcon className="size-3.5" aria-hidden />
+            </nav>
             <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">{typo(locale, g.title)}</h1>
             <p className="text-lg leading-relaxed text-pretty">
               <Cited locale={locale} text={g.lead} />
@@ -125,14 +133,21 @@ export default async function GuidePage({ params }: Props) {
   )
 }
 
-/** Text with "[n]" source marks turned into links to the list of sources ("[1][2]" reads "1, 2", never "12"). */
+/**
+ * Text with "[n]" source marks turned into links to the list of sources ("[1][2]" reads "1, 2", never
+ * "12"), and "[words](/path)" into a link to another page of the site.
+ */
 function Cited({ locale, text }: { locale: Locale; text: string }) {
-  const parts = text.split(/((?:\[\d+\])+)/)
+  const parts = text.split(/((?:\[\d+\])+|\[[^\]]+\]\(\/[^)]*\))/)
   return (
     <>
       {parts.map((part, i) =>
         i % 2 === 0 ? (
           <Fragment key={i}>{typo(locale, part)}</Fragment>
+        ) : part.endsWith(")") ? (
+          <Link key={i} href={part.slice(part.indexOf("](") + 2, -1)} className="underline underline-offset-4 hover:text-foreground">
+            {typo(locale, part.slice(1, part.indexOf("](")))}
+          </Link>
         ) : (
           <sup key={i} className="ms-0.5 text-xs">
             {[...part.matchAll(/\[(\d+)\]/g)].map((m, j) => (
@@ -239,6 +254,28 @@ function Block({ block, locale }: { block: ArticleBlock; locale: Locale }): Reac
     }
     case "nights":
       return <NightsFigure block={block} locale={locale} />
+    case "entry":
+      return (
+        <div className="grid gap-3 rounded-xl border bg-card p-4 sm:p-5">
+          <h3 className="text-lg font-semibold tracking-tight">{block.title}</h3>
+          <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]">
+            {block.facts.map(([label, value]) => (
+              <div key={label} className="grid gap-0.5 sm:contents">
+                <dt className="text-muted-foreground">{typo(locale, label)}</dt>
+                <dd className="text-pretty">
+                  <Cited locale={locale} text={value} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-sm leading-relaxed text-pretty">
+            <Cited locale={locale} text={block.fits} />
+          </p>
+          <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
+            <Cited locale={locale} text={block.notFits} />
+          </p>
+        </div>
+      )
   }
 }
 

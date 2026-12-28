@@ -1,6 +1,7 @@
 import type { Locale } from "@/i18n"
 
 import { coffeeCutOff } from "./coffee-cut-off"
+import { openTrackers } from "./open-source-trackers"
 import { doesThisHabitWork } from "./does-this-habit-work"
 
 /**
@@ -15,6 +16,8 @@ export type ArticleBlock =
   | { kind: "table"; head: string[]; rows: string[][] }
   /** 28 nights in pairs, drawn as the experiment draws them (night cells) */
   | { kind: "nights"; caption: string; usual: string; changed: string }
+  /** one app of a comparison: its facts as label → value, then who it suits and who it doesn't */
+  | { kind: "entry"; title: string; facts: [string, string][]; fits: string; notFits: string }
 
 export type ArticleText = {
   title: string
@@ -50,12 +53,24 @@ export type Article = {
   trySecondaryHref: string
 } & Record<Locale, ArticleText>
 
-export const ARTICLES: Article[] = [doesThisHabitWork, coffeeCutOff]
+export const ARTICLES: Article[] = [doesThisHabitWork, coffeeCutOff, openTrackers]
 
-/** The public footer's link to the guides; its words live here, not in the dictionaries (the founder, 29 Dec 2026). */
-export const FOOTER_GUIDE: { slug: string; label: Record<Locale, string> } = {
-  slug: doesThisHabitWork.slug,
-  label: { en: "How to test a habit", ru: "Как проверить привычку" },
+/** /guides: the list of guides, and the public footer's link to it (words here, not in the dictionaries). */
+export const GUIDES_INDEX: Record<Locale, { title: string; metaTitle: string; metaDescription: string; lead: string; footer: string }> = {
+  en: {
+    title: "Guides",
+    metaTitle: "Guides: Habits, Experiments and What the Studies Say",
+    metaDescription: "Long answers to questions about habits: how to test one on yourself, what studies actually measured. Every fact has a source.",
+    lead: "Long answers to questions about habits. Every fact on these pages has a source you can open. Written by Masrur Mansurov, who makes Daylab.",
+    footer: "Guides",
+  },
+  ru: {
+    title: "Статьи",
+    metaTitle: "Статьи о привычках, опытах на себе и исследованиях",
+    metaDescription: "Подробные ответы на вопросы о привычках: как проверить привычку на себе и что на самом деле измерили исследования. У каждого факта есть источник.",
+    lead: "Подробные ответы на вопросы о привычках. У каждого факта на этих страницах есть источник, который можно открыть. Пишет Масрур Мансуров, автор Daylab.",
+    footer: "Статьи",
+  },
 }
 
 export const articleBySlug = (slug: string) => ARTICLES.find((a) => a.slug === slug) ?? null

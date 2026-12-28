@@ -31,6 +31,7 @@ export const INDEXABLE_PATHS = [
   `/c/${OPEN_CHALLENGE}`,
   "/lab",
   ...ALL_PROTOCOLS.map((p) => `/lab/${p.slug}`),
+  "/guides",
   ...ARTICLES.map((a) => `/guides/${a.slug}`),
   "/privacy",
   "/terms",

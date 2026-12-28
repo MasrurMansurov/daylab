@@ -117,7 +117,7 @@ export const doesThisHabitWork: Article = {
           {
             kind: "list",
             items: [
-              { title: "Fits", text: "caffeine late in the day, screens before bed, the time you go to bed, an evening walk, a few lines written before sleep." },
+              { title: "Fits", text: "[caffeine late in the day](/guides/how-late-can-you-drink-coffee), screens before bed, the time you go to bed, an evening walk, a few lines written before sleep." },
               {
                 title: "Doesn't fit",
                 text: "anything that builds up over weeks, like training for a run: its effect carries over from night to night and the comparison breaks. Nor does a change you can't switch on and off from one night to the next.",
@@ -258,7 +258,7 @@ export const doesThisHabitWork: Article = {
           {
             kind: "list",
             items: [
-              { title: "Подходит", text: "кофеин во второй половине дня, экраны перед сном, время отхода ко сну, вечерняя прогулка, несколько строк перед сном." },
+              { title: "Подходит", text: "[кофеин во второй половине дня](/guides/how-late-can-you-drink-coffee), экраны перед сном, время отхода ко сну, вечерняя прогулка, несколько строк перед сном." },
               {
                 title: "Не подходит",
                 text: "то, что копится неделями, например подготовка к забегу: эффект переходит с ночи на ночь, и сравнение ломается. И то, что нельзя включать и выключать от одной ночи к другой.",

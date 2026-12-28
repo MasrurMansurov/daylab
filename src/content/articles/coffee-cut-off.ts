@@ -19,9 +19,11 @@ import type { Article } from "./index"
  *     pre-workout 217.5 mg 13.2 h, black tea 47 mg none; 10 pm bedtime → coffee before 1:12 pm;
  *     limits: healthy adults, low to moderate habitual intake, not teenagers, over 65, caffeine-naive
  *     or heavy users; statistical significance; "a starting point".
+ *     8.8 h = the loss is no longer statistically significant, which doesn't prove it's gone.
  * [4] The experiment "no-late-caffeine": no coffee, black or green tea, cola or energy drinks after
  *     2 pm on the drawn days, morning energy 1–5 (dictionaries, lab.ts rolling("no-late-caffeine",
- *     "energy")). It measures neither sleep nor a personal cut-off.
+ *     "energy")). It measures neither sleep nor a personal cut-off. Its first night is the day you
+ *     join (joined_on = today, season_start = joined_on), so joining after 2 pm makes day 1 too late.
  */
 export const coffeeCutOff: Article = {
   slug: "how-late-can-you-drink-coffee",
@@ -53,7 +55,7 @@ export const coffeeCutOff: Article = {
     metaTitle: "How Late Can You Drink Coffee? What the Studies Measured",
     metaDescription:
       "Six hours or 8.8? Two well-known studies answer different questions: one gave 400 mg of caffeine, the other modelled one 107 mg cup. What each found.",
-    lead: "There is no single safe hour. The two numbers you see most often, six hours and 8.8 hours before bed, come from studies that asked different questions. One gave 400 mg of caffeine, about two to three cups of coffee, at six, three and zero hours before bed.[1][2] The other combined 24 studies to estimate when one ordinary cup, 107 mg, stops cutting into sleep.[3] Neither can tell you where your own line is.",
+    lead: "There is no single safe hour. The two numbers you see most often, six hours and 8.8 hours before bed, come from studies that asked different questions. One gave 400 mg of caffeine, about two to three cups of coffee, at six, three and zero hours before bed.[1][2] The other combined 24 studies to estimate how long before bed one ordinary cup, 107 mg, has to be for the sleep it costs to stop being statistically significant.[3] Neither can tell you where your own line is.",
     sections: [
       {
         heading: "Six hours: a large dose, measured at home",
@@ -95,12 +97,12 @@ export const coffeeCutOff: Article = {
               ["Caffeine", "400 mg, about 2–3 cups", "107 mg, one cup"],
               ["Before bed", "at 6, 3 and 0 hours", "any time, from a model"],
               ["Who", "12 healthy adults", "24 studies of healthy adults"],
-              ["Answer", "at 6 hours, still over an hour less sleep", "after 8.8 hours, no significant loss"],
+              ["Answer", "at 6 hours, still over an hour less sleep", "after 8.8 hours, the loss is no longer statistically significant"],
             ],
           },
           {
             kind: "p",
-            text: "So the two numbers don't contradict each other. A large dose still costs sleep six hours before bed, and a single cup, by the model, stops costing it at about 8.8 hours. The review's authors name their own limits. The studies were of healthy adults with a low to moderate everyday caffeine intake, so teenagers, people over 65, people who never have caffeine and heavy users may differ. The cut-offs rest on statistical significance, and people vary. The authors suggest treating the cut-offs as a starting point and adjusting to how you sleep.[3]",
+            text: "So the two numbers don't contradict each other. A large dose still costs sleep six hours before bed, and for a single cup, by the model, the loss stops being statistically significant at about 8.8 hours. That doesn't prove the effect is gone by then. The review's authors name their own limits. The studies were of healthy adults with a low to moderate everyday caffeine intake, so teenagers, people over 65, people who never have caffeine and heavy users may differ. The cut-offs rest on statistical significance, and people vary. The authors suggest treating the cut-offs as a starting point and adjusting to how you sleep.[3]",
           },
         ],
       },
@@ -130,7 +132,7 @@ export const coffeeCutOff: Article = {
       },
     ],
     tryTitle: "Test it on yourself",
-    tryText: "The experiment runs for 28 nights and can start on any evening. It needs a free account; without signing up, you can look around the demo.",
+    tryText: "The experiment runs for 28 nights, and the first night is the day you join. So join before 2 pm: later, that first day's 2 pm has already passed. It needs a free account; without signing up, you can look around the demo.",
     tryPrimary: "See the experiment",
     trySecondary: "See the demo",
     sourcesTitle: "Sources",
@@ -148,7 +150,7 @@ export const coffeeCutOff: Article = {
     metaTitle: "До какого часа можно пить кофе: что показали исследования",
     metaDescription:
       "Шесть часов или 8,8? Два известных исследования отвечают на разные вопросы: в одном давали 400 мг кофеина, в другом считали одну чашку на 107 мг.",
-    lead: "Единого безопасного часа нет. Две цифры, которые встречаются чаще всего, — 6 и 8,8 часа до сна — взяты из исследований, которые задавали разные вопросы. В одном давали 400 мг кофеина, это примерно 2–3 чашки кофе, за шесть, три и ноль часов до сна.[1][2] В другом свели 24 исследования, чтобы оценить, когда одна обычная чашка на 107 мг перестаёт отнимать сон.[3] Ни одно из них не скажет, где граница именно у вас.",
+    lead: "Единого безопасного часа нет. Две цифры, которые встречаются чаще всего, — 6 и 8,8 часа до сна — взяты из исследований, которые задавали разные вопросы. В одном давали 400 мг кофеина, это примерно 2–3 чашки кофе, за шесть, три и ноль часов до сна.[1][2] В другом свели 24 исследования, чтобы оценить, за сколько часов до сна потеря сна от одной обычной чашки на 107 мг перестаёт быть статистически значимой.[3] Ни одно из них не скажет, где граница именно у вас.",
     sections: [
       {
         heading: "Шесть часов: большая доза, сон мерили дома",
@@ -190,12 +192,12 @@ export const coffeeCutOff: Article = {
               ["Кофеин", "400 мг, примерно 2–3 чашки", "107 мг, одна чашка"],
               ["До сна", "за 6, 3 и 0 часов", "любое время, по модели"],
               ["Кто", "12 здоровых взрослых", "24 исследования здоровых взрослых"],
-              ["Ответ", "и за 6 часов сон короче более чем на час", "после 8,8 часа значимой потери нет"],
+              ["Ответ", "и за 6 часов сон короче более чем на час", "после 8,8 часа потеря уже статистически незначима"],
             ],
           },
           {
             kind: "p",
-            text: "Так что цифры друг другу не противоречат. Большая доза отнимает сон и за шесть часов до отбоя, а одна чашка, по модели, перестаёт его отнимать примерно через 8,8 часа. Авторы обзора сами называют ограничения. В исследованиях участвовали здоровые взрослые, которые пьют кофеин мало или умеренно, поэтому у подростков, людей старше 65 лет, тех, кто кофеин не пьёт совсем, и тех, кто пьёт его много, всё может быть иначе. Границы опираются на статистическую значимость, а люди разные. Авторы советуют считать эти границы отправной точкой и подстраиваться под собственный сон.[3]",
+            text: "Так что цифры друг другу не противоречат. Большая доза отнимает сон и за шесть часов до отбоя, а для одной чашки, по модели, потеря сна перестаёт быть статистически значимой примерно через 8,8 часа. Это не доказывает, что к этому времени эффекта уже нет. Авторы обзора сами называют ограничения. В исследованиях участвовали здоровые взрослые, которые пьют кофеин мало или умеренно, поэтому у подростков, людей старше 65 лет, тех, кто кофеин не пьёт совсем, и тех, кто пьёт его много, всё может быть иначе. Границы опираются на статистическую значимость, а люди разные. Авторы советуют считать эти границы отправной точкой и подстраиваться под собственный сон.[3]",
           },
         ],
       },
@@ -225,7 +227,7 @@ export const coffeeCutOff: Article = {
       },
     ],
     tryTitle: "Проверьте на себе",
-    tryText: "Опыт идёт 28 ночей, начать его можно в любой вечер. Для опыта нужен бесплатный аккаунт, а без регистрации можно посмотреть демо.",
+    tryText: "Опыт идёт 28 ночей, и первая ночь приходится на день, когда вы вступаете. Поэтому вступайте до 14:00: позже 14:00 первого дня уже пройдут. Для опыта нужен бесплатный аккаунт, а без регистрации можно посмотреть демо.",
     tryPrimary: "Посмотреть опыт",
     trySecondary: "Посмотреть демо",
     sourcesTitle: "Источники",

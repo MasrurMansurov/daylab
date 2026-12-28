@@ -27,7 +27,7 @@ async function violations(page: Page, path: string) {
 test("public pages meet WCAG 2.2 AA", async ({ page }) => {
   test.setTimeout(90_000)
   const found: string[] = []
-  for (const path of ["/", "/login", "/u/demo", "/leaderboard", "/guides/does-this-habit-work", "/guides/how-late-can-you-drink-coffee", "/templates/sleep-schedule"]) found.push(...(await violations(page, path)))
+  for (const path of ["/", "/login", "/u/demo", "/leaderboard", "/guides/does-this-habit-work", "/guides/how-late-can-you-drink-coffee", "/guides/open-source-habit-trackers", "/guides", "/templates/sleep-schedule"]) found.push(...(await violations(page, path)))
   expect(found).toEqual([])
 })
 
