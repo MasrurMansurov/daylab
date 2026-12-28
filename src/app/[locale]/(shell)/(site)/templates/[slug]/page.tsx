@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/json-ld"
 import { Link } from "@/components/link"
 import { Button } from "@/components/ui/button"
 import { ARTICLES } from "@/content/articles"
-import { GUIDE_EXPERIMENTS, GUIDE_SLUGS, GUIDES, IF_THEN_SOURCE, slugToKey } from "@/content/habit-guides"
+import { GUIDE_EXPERIMENTS, GUIDE_PAGE_COPY, GUIDE_SLUGS, GUIDES, IF_THEN_SOURCE, slugToKey } from "@/content/habit-guides"
 import { getT } from "@/i18n/server"
 import { anyProtocol } from "@/lib/lab"
 import { labCopy } from "@/lib/lab-copy"
@@ -40,6 +40,7 @@ export default async function GuidePage({ params }: Props) {
   const tpl = HABIT_TEMPLATES.find((x) => x.key === key)!
   const Icon = tpl.icon
   const others = HABIT_TEMPLATES.filter((x) => x.key !== key)
+  const copy = GUIDE_PAGE_COPY[locale]
   const experiments = (GUIDE_EXPERIMENTS[key] ?? []).map((s) => anyProtocol(s)).filter((p) => p !== null)
 
   return (
@@ -85,7 +86,7 @@ export default async function GuidePage({ params }: Props) {
             <p className="text-sm text-muted-foreground">
               {t.guides.cuesLead}{" "}
               <a href={IF_THEN_SOURCE} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-foreground">
-                {t.guides.cuesSource}
+                {copy.cuesSource}
               </a>
             </p>
             <ul className="grid gap-2">
@@ -133,8 +134,8 @@ export default async function GuidePage({ params }: Props) {
 
           {experiments.length > 0 && (
             <section className="grid gap-3">
-              <h2 className="text-xl font-semibold tracking-tight">{t.guides.testTitle}</h2>
-              <p className="leading-relaxed text-muted-foreground">{t.guides.testLead}</p>
+              <h2 className="text-xl font-semibold tracking-tight">{copy.testTitle}</h2>
+              <p className="leading-relaxed text-muted-foreground">{copy.testLead}</p>
               <ul className="grid gap-2">
                 {experiments.map((p) => (
                   <li key={p.slug}>
@@ -153,7 +154,7 @@ export default async function GuidePage({ params }: Props) {
               </ul>
               <p className="text-sm">
                 <Link href={`/guides/${ARTICLES[0].slug}`} className="underline underline-offset-4 hover:text-muted-foreground">
-                  {t.guides.testHow}
+                  {copy.testHow}
                 </Link>
               </p>
             </section>

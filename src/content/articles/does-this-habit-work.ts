@@ -10,8 +10,9 @@ import type { Article } from "./index"
  *     own control"; suitable for "stable treatment response, quick onset of treatment effect, and
  *     modest or negligible carryover effects".
  * [2] src/lib/lab.ts: rolling experiments are 28 nights in blocks of 2 (blockDays), half the blocks
- *     changed (balancedLayout), every night counted by the draw (pairs), a 90% interval, "same"
- *     within ±0.4 (SAME_BAND).
+ *     changed in a shuffled order (balancedLayout; nothing spreads them over weeks), every night
+ *     counted by the draw (pairs), a 90% interval, "same" within ±0.4 (SAME_BAND), "early" under
+ *     10 rated mornings of a kind (VERDICT_PER_ARM), "notEnough" under 5 (MIN_PER_ARM).
  * [3] tools/lab-sim: the 28-night rows of the README's table — no effect 179 of 3,000 called clear,
  *     1 point found in 1,653 of 2,000, half a point in 330 of 1,000. A simulation, not user data.
  */
@@ -80,7 +81,7 @@ export const doesThisHabitWork: Article = {
               { title: "Two kinds of nights, one change", text: "On some nights you do the thing you're testing, on the others you live as usual. Change only that one thing." },
               {
                 title: "Chance picks the nights",
-                text: `A draw decides which nights are changed, so you can't keep the easy ones for the habit. In ${BRAND_NAME} nights come in pairs: each pair is either usual or changed, and exactly half the pairs are of each kind, so both spread over all the weeks.[2]`,
+                text: `A draw decides which nights are changed, so you can't keep the easy ones for the habit. In ${BRAND_NAME} nights come in pairs: each pair is either usual or changed, exactly half the pairs are changed, and the draw sets their order.[2]`,
               },
               {
                 title: "One measure, chosen in advance",
@@ -141,7 +142,7 @@ export const doesThisHabitWork: Article = {
           },
           {
             kind: "p",
-            text: "So 28 nights usually find a difference of about one point out of five, a half-point difference mostly stays hidden, and now and then the analysis reports a difference that isn't there. Real people miss mornings and know which night is which, so read these numbers as the best case.",
+            text: "So 28 nights usually find a difference of about one point out of five, a half-point difference mostly stays hidden, and now and then the analysis reports a difference that isn't there. In the simulation, ratings varied from morning to morning with a standard deviation of 0.8 points (before rounding). If your mornings vary more, or you miss some, a real difference is found less often. And the simulation has no expectations in it: in real life, knowing which night is which can add a difference the habit didn't cause.",
           },
         ],
       },
@@ -150,7 +151,7 @@ export const doesThisHabitWork: Article = {
         blocks: [
           {
             kind: "p",
-            text: "At the end you see the difference between the two kinds of mornings and a range around it: the values the data can't rule out, a 90% interval.[2] It reads one of three ways:",
+            text: "At the end you see the difference between the two kinds of mornings and a range around it: the values the data can't rule out, a 90% interval.[2] With enough rated mornings it reads one of three ways:",
           },
           {
             kind: "list",
@@ -159,6 +160,10 @@ export const doesThisHabitWork: Article = {
               { title: "About the same", text: "the range stays within 0.4 points of zero on both sides." },
               { title: "No clear difference", text: "the range reaches both sides of zero and is too wide to call it the same. The data can't tell." },
             ],
+          },
+          {
+            kind: "p",
+            text: "Enough means at least 10 rated mornings after each kind of night. With fewer, the result is “A first look only”, and with fewer than 5, “Too few rated mornings”.[2] Each kind gets 14 nights, so five unrated mornings after one kind already leave you without a verdict.",
           },
           {
             kind: "p",
@@ -217,7 +222,7 @@ export const doesThisHabitWork: Article = {
               { title: "Два вида ночей, одно изменение", text: "В одни ночи вы делаете то, что проверяете, в другие живёте как обычно. Меняйте только это." },
               {
                 title: "Ночи выбирает жребий",
-                text: `Какие ночи будут с изменением, решает жребий, поэтому лёгкие ночи не достанутся привычке нарочно. В ${BRAND_NAME} ночи идут парами: каждая пара целиком либо обычная, либо с изменением, и тех и других пар ровно половина, так что оба вида ночей распределяются по всем неделям.[2]`,
+                text: `Какие ночи будут с изменением, решает жребий, поэтому лёгкие ночи не достанутся привычке нарочно. В ${BRAND_NAME} ночи идут парами: каждая пара целиком либо обычная, либо с изменением, пар с изменением ровно половина, а их порядок задаёт жребий.[2]`,
               },
               {
                 title: "Одна мера, выбранная заранее",
@@ -278,7 +283,7 @@ export const doesThisHabitWork: Article = {
           },
           {
             kind: "p",
-            text: "Значит, за 28 ночей разницу примерно в один балл из пяти обычно видно, разница в полбалла чаще остаётся незамеченной, а изредка анализ находит разницу, которой нет. Настоящие люди пропускают утра и знают, какая ночь какая, поэтому считайте эти цифры лучшим случаем.",
+            text: "Значит, за 28 ночей разницу примерно в один балл из пяти обычно видно, разница в полбалла чаще остаётся незамеченной, а изредка анализ находит разницу, которой нет. В симуляции оценки колебались от утра к утру со стандартным отклонением 0,8 балла (до округления). Если ваши утра скачут сильнее или вы пропускаете оценки, настоящую разницу найти труднее. А ожиданий в симуляции нет совсем: в жизни знание, какая ночь какая, может добавить разницу, которой привычка не давала.",
           },
         ],
       },
@@ -287,7 +292,7 @@ export const doesThisHabitWork: Article = {
         blocks: [
           {
             kind: "p",
-            text: "В конце вы видите разницу между двумя видами утр и диапазон вокруг неё — значения, которые данные не позволяют исключить, 90-процентный интервал.[2] Ответ бывает одним из трёх:",
+            text: "В конце вы видите разницу между двумя видами утр и диапазон вокруг неё — значения, которые данные не позволяют исключить, 90-процентный интервал.[2] Если оценённых утр достаточно, ответ бывает одним из трёх:",
           },
           {
             kind: "list",
@@ -296,6 +301,10 @@ export const doesThisHabitWork: Article = {
               { title: "Примерно одинаково", text: "диапазон не отходит от нуля дальше чем на 0,4 балла в обе стороны." },
               { title: "Ясной разницы нет", text: "диапазон заходит по обе стороны от нуля и слишком широк, чтобы назвать результаты одинаковыми. Данные не позволяют сказать." },
             ],
+          },
+          {
+            kind: "p",
+            text: "Достаточно — это хотя бы 10 оценённых утр после каждого вида ночей. Если меньше, результат будет «Только первый взгляд», а если меньше 5 — «Мало оценённых утр».[2] Ночей каждого вида по 14, поэтому пять неоценённых утр после одного вида уже оставляют без ответа.",
           },
           {
             kind: "p",
