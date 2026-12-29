@@ -72,7 +72,8 @@ test("the guest demo in Spanish; Russian as before; any other language in Englis
     const { data } = await db.auth.signInAnonymously()
     made.push(data.user!.id)
     expect((await db.rpc("seed_demo", { p_today: today(), p_locale: locale })).error).toBeNull()
-    const { data: habits } = await db.from("habits").select("name, mini_label, cue").order("position")
+    // only the guest's own (public profiles' habits are readable too)
+    const { data: habits } = await db.from("habits").select("name, mini_label, cue").eq("user_id", data.user!.id).order("position")
     return habits
   }
   expect(await names("es")).toEqual([
