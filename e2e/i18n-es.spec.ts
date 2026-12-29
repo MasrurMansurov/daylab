@@ -6,7 +6,7 @@ import { newestLink, oldStyleLink } from "./mail"
 
 // Spanish behind its build flag (src/i18n/locales.ts). The default build has it off: the site is
 // English + Russian as before and /es/… doesn't exist. `NEXT_PUBLIC_LOCALE_ES=1 npm run e2e --
-// e2e/i18n-es.spec.ts` builds with it on (texts are still English until stage 2c).
+// e2e/i18n-es.spec.ts` builds with it on (Spanish texts since stage 2c).
 const SPANISH = process.env.NEXT_PUBLIC_LOCALE_ES === "1"
 
 /** The signed-in sections (the proxy's protected prefixes, plus Experiments). */
@@ -120,8 +120,8 @@ test.describe("Spanish on (NEXT_PUBLIC_LOCALE_ES=1)", () => {
   test("a guest who starts in Spanish has Spanish in the account's metadata (for the emails)", async ({ page }) => {
     const since = new Date()
     await page.goto("/es/start")
-    await page.getByRole("button", { name: "Drink a glass of water" }).click()
-    await page.getByRole("button", { name: "Skip" }).click()
+    await page.getByRole("button", { name: "Beber un vaso de agua" }).click()
+    await page.getByRole("button", { name: "Saltar" }).click()
     await expect(page).toHaveURL(/\/es\/dashboard$/, { timeout: 20_000 })
     const { data } = await admin().auth.admin.listUsers({ perPage: 200 })
     const guest = data.users.filter((u) => u.is_anonymous && new Date(u.created_at) >= since)
@@ -147,7 +147,8 @@ test.describe("Spanish on (NEXT_PUBLIC_LOCALE_ES=1)", () => {
     await page.getByRole("radiogroup", { name: "Language" }).getByRole("radio", { name: "Español" }).click()
     await expect(page).toHaveURL(/\/es\/settings/)
     await expect.poll(async () => (await tester()).user_metadata?.daylab_locale).toBe("es")
-    await page.getByRole("radiogroup", { name: "Language" }).getByRole("radio", { name: "English" }).click()
+    // the page is in Spanish now
+    await page.getByRole("radiogroup", { name: "Idioma" }).getByRole("radio", { name: "English" }).click()
     await expect(page).toHaveURL(/\/en\/settings/)
     await expect.poll(async () => (await tester()).user_metadata?.daylab_locale).toBe("en")
   })
@@ -162,9 +163,9 @@ test.describe("Spanish on (NEXT_PUBLIC_LOCALE_ES=1)", () => {
     try {
       expect(data.user!.user_metadata?.daylab_locale).toBeUndefined()
       await page.goto("/es/login")
-      await page.getByRole("button", { name: "Forgot password?" }).click()
-      await page.getByLabel("Email").fill(email)
-      await page.getByRole("button", { name: "Send link" }).click()
+      await page.getByRole("button", { name: "¿Olvidaste tu contraseña?" }).click()
+      await page.getByLabel("Correo electrónico").fill(email)
+      await page.getByRole("button", { name: "Enviar enlace" }).click()
       await page.goto(oldStyleLink(await newestLink(email), "recovery"))
       await expect(page).toHaveURL(/\/es\/reset$/)
       const { data: after } = await a.auth.admin.getUserById(data.user!.id)

@@ -126,3 +126,31 @@ test.describe("on a 320px phone", () => {
     }
   })
 })
+
+// Spanish runs longer than English: the same 320px check on its pages (with Spanish on,
+// NEXT_PUBLIC_LOCALE_ES=1 npm run e2e; skipped in the default build, where /es/… doesn't exist)
+test.describe("on a 320px phone, in Spanish", () => {
+  test.skip(process.env.NEXT_PUBLIC_LOCALE_ES !== "1", "Spanish is off in this build")
+  test.use({ viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true })
+  for (const path of ["/es", "/es/login", "/es/start", "/es/demo", "/es/templates", "/es/templates/workout", "/es/templates/sleep-schedule", "/es/lab", "/es/lab/phone-night", "/es/lab/evening-walk", "/es/privacy", "/es/terms", "/es/habit-tracker-printable", "/es/year-in-pixels", "/es/u/demo"]) {
+    test(`public page ${path} fits`, async ({ page }) => {
+      await page.goto(path)
+      expect(await layoutProblems(page)).toEqual([])
+    })
+  }
+  test("signed-in pages fit", async ({ page }) => {
+    test.setTimeout(120_000)
+    await page.goto("/login")
+    await page.getByLabel("Email").fill("demo@daylab.dev")
+    await page.getByLabel("Password").fill("daylab-demo")
+    await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
+    await expect(page).toHaveURL(/\/dashboard$/)
+    const problems: string[] = []
+    for (const path of ["/es/dashboard", "/es/progress", "/es/experiments", "/es/friends", "/es/settings", "/es/archive", "/es/me", "/es/wrapped"]) {
+      await page.goto(path)
+      await expect(page.locator("main").first()).toBeVisible()
+      problems.push(...(await layoutProblems(page)).map((p) => `${path}: ${p}`))
+    }
+    expect(problems).toEqual([])
+  })
+})

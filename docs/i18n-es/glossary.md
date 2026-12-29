@@ -125,3 +125,13 @@
 8. **«dormitorio»** (Испания: habitación, Мексика: recámara) и **«Caminar 30 minutos» / «camina 20 minutos»** (paseo — Испания, caminata — ЛатАм) — выбраны как общие; подтвердить.
 9. **«Confirma tu nuevo correo»** — «correo» здесь адрес; в примечании поэтому «borra este mensaje», а не «este correo».
 10. **«Hasta la noche»** (testBody) — не звучит ли как прощание до ночи у одного региона.
+
+### Перевод интерфейса (этап 2в, 30 декабря) — что проверить носителю в первую очередь
+
+Весь словарь (src/i18n/dictionaries/es.ts), шаблоны привычек (src/content/habit-guides.ts), privacy и terms (src/content/legal.ts) — черновик. Места, где выбор неочевиден:
+
+11. **Регион**: «nevera» (печатный трекер; ЛатАм — refrigerador/heladera), «manzana» (квартал; Аргентина — cuadra), «portátil» (без экранов; ЛатАм — laptop), «salir a caminar» вместо «pasear»/«caminata».
+12. **Без рода о человеке** — обходы, которые могут звучать неестественно: «En compañía» (раздел «Together»), «Hoy marcaste tú y la otra persona también», «ya está en tus amistades» (вместо «ya son amigos»), «Con cansancio» и «Con mucha energía» (шкала энергии), «Me siento mal» (причина паузы), типы в итогах года: «Fondista», «Siempre de vuelta», «Del amanecer», «Ave nocturna», «Constancia», «Primeros pasos». Оставлены родовые существительные, принятые в приложениях: «Amigos», «seguidores», «Participante».
+13. **Термины**: «días marcados» для check-ins (в таблицах и счётчиках), «Descubrimientos» для insights, «Ranking» и «Niveles», «Retos», «Modo sin cuenta» для guest mode, «recuperar la racha», «protector de racha».
+14. **Заголовки для поиска**: «Rastreador de hábitos gratis y de código abierto», «Plantillas de hábitos: ideas gratis con un plan», «Registro de hábitos para imprimir», «Año en píxeles: registro gratis de ánimo y hábitos en línea».
+15. **Privacy и terms**: в начале строка «Esta es una traducción: si difiere de la versión en inglés, prevalece la versión en inglés.» — юридическое чтение (решение основателя: строка нужна).
