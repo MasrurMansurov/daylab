@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js"
 import { expect, test, type Page } from "@playwright/test"
 
 import { e2eSupabase } from "./local-db"
+import { newestLink, oldStyleLink } from "./mail"
 
 // Spanish behind its build flag (src/i18n/locales.ts). The default build has it off: the site is
 // English + Russian as before and /es/… doesn't exist. `NEXT_PUBLIC_LOCALE_ES=1 npm run e2e --
@@ -149,6 +150,28 @@ test.describe("Spanish on (NEXT_PUBLIC_LOCALE_ES=1)", () => {
     await page.getByRole("radiogroup", { name: "Language" }).getByRole("radio", { name: "English" }).click()
     await expect(page).toHaveURL(/\/en\/settings/)
     await expect.poll(async () => (await tester()).user_metadata?.daylab_locale).toBe("en")
+  })
+
+  // /auth/callback writes the page's language into an account that has none (an OAuth sign-up:
+  // Google can't carry our metadata). Google can't run locally, so the same branch through a
+  // link of the old kind, which also comes back through /auth/callback?code=…
+  test("an account without a language gets the page's language once it comes back through /auth/callback", async ({ page }) => {
+    const a = admin()
+    const email = `e2e-es-callback-${Date.now()}@example.com`
+    const { data } = await a.auth.admin.createUser({ email, password: "Es-callback-Pass-1", email_confirm: true })
+    try {
+      expect(data.user!.user_metadata?.daylab_locale).toBeUndefined()
+      await page.goto("/es/login")
+      await page.getByRole("button", { name: "Forgot password?" }).click()
+      await page.getByLabel("Email").fill(email)
+      await page.getByRole("button", { name: "Send link" }).click()
+      await page.goto(oldStyleLink(await newestLink(email), "recovery"))
+      await expect(page).toHaveURL(/\/es\/reset$/)
+      const { data: after } = await a.auth.admin.getUserById(data.user!.id)
+      expect(after.user?.user_metadata?.daylab_locale).toBe("es")
+    } finally {
+      await a.auth.admin.deleteUser(data.user!.id)
+    }
   })
 
   test("robots.txt keeps crawlers out of the Spanish app pages", async ({ request }) => {

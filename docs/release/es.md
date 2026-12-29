@@ -51,9 +51,13 @@ In Supabase → Authentication → Emails, for each of the three:
 | Change email address | `supabase/templates/email_change.html` | `{{ $l := printf "%v" .Data.daylab_locale }}{{ if eq $l "es" }}Confirma tu nuevo correo{{ else }}Подтвердите новый адрес · Confirm your new address{{ end }}` |
 | Reset password | `supabase/templates/recovery.html` | `{{ $l := printf "%v" .Data.daylab_locale }}{{ if eq $l "es" }}Nueva contraseña{{ else }}Новый пароль · Set a new password{{ end }}` |
 
-Before pasting a subject, compare its `else` part with the subject in the dashboard now: if the
-dashboard has a different one, the `else` part must be the dashboard's text, so nothing changes
-for current accounts.
+**Before pasting anything**, save what the dashboard has now: for each of the three, copy the body
+into a file (`~/projects/daylab-rehearsal/i18n-es/prod-<name>.html`) and write down the subject.
+Then compare each body with the repository's version: `diff prod-confirmation.html <(git show
+867d077:supabase/templates/confirmation.html)` (and `recovery`, `email_change`). The new files keep
+today's email byte for byte only if the dashboard has exactly the repository's text; the same for the
+subjects and the `else` parts above. If anything differs: stop and tell Claude — the `else` branch
+is then rebuilt from the dashboard's text, not the repository's.
 
 **One real email, right after pasting** (to an account without `daylab_locale` — yours; no new
 accounts): open getdaylab.com/ru/login in a private window → "Forgot password?" → your email →
@@ -129,10 +133,10 @@ Each layer on its own; the order is the reverse of the release.
   emails until the templates go back.
 - **sw.js** goes back with the code: the old file is different again, so it installs the same way;
   same cache, nothing lost.
-- **Emails (step 2).** Paste the old three back: `git show 867d077:supabase/templates/confirmation.html`
-  (and `recovery.html`, `email_change.html`), with the old subjects: "Подтвердите почту · Confirm
-  your email", "Подтвердите новый адрес · Confirm your new address", "Новый пароль · Set a new
-  password".
+- **Emails (step 2).** Paste back what was saved before step 2 (the three `prod-<name>.html` files and
+  the three subjects). They should equal `git show 867d077:supabase/templates/<name>.html` and the
+  subjects "Подтвердите почту · Confirm your email", "Подтвердите новый адрес · Confirm your new
+  address", "Новый пароль · Set a new password" (the check before step 2 says whether they do).
 - **Push function (step 3).** Only if it errors: deploy the previous version
   (`git show 867d077:supabase/functions/send-reminders/index.ts`, and `lab.ts`; without
   `text-es.ts`). A Spanish row then gets English.

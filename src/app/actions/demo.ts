@@ -63,7 +63,7 @@ async function savedUrl(back?: string) {
  *
  * It's the same user throughout, so nothing moves. With "Confirm email" off the email and
  * password apply at once. With it on, Supabase keeps the address as `new_email` and sends a
- * link; the password is set now (checked locally with GoTrue v2.199, production's version),
+ * link; the password is set now (checked locally with GoTrue v2.199; production runs v2.200.0 since December 2026, unchanged here),
  * and until the link is opened the user is still a guest: the demo keeps working and the data
  * waits (the nightly cleanup removes guests only after 7 days without activity). The link signs the person in
  * through /auth/callback and lands on Today with "your progress is saved".
