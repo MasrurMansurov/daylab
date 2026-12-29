@@ -17,7 +17,7 @@ import { addDays, type ISODate } from "@/lib/dates"
 import { evaluateAchievements, type AchievementId } from "@/lib/achievements"
 import { habitColor } from "@/lib/habit-colors"
 import { bridgesFor, habitStreak } from "@/lib/streaks"
-import { indexableMetadata, NOINDEX, SITE_URL } from "@/lib/seo"
+import { NOINDEX, previewOnlyMetadata, SITE_URL } from "@/lib/seo"
 import { cn } from "@/lib/utils"
 import { StreakGlyph } from "@/components/streak-glyph"
 
@@ -32,8 +32,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: t.publicProfile.metaTitle(name),
     description: data.profile.bio ?? t.publicProfile.metaDescription(name, data.habits.length),
-    // the lowercase URL is the one true address (/u/Demo redirects to it)
-    ...indexableMetadata(locale, `/u/${data.profile.username}`, `/${locale}/u/${data.profile.username}/opengraph-image`),
+    // out of search, the link preview stays (lib/seo.ts); the lowercase URL is the one true
+    // address (/u/Demo redirects to it)
+    ...previewOnlyMetadata(locale, `/u/${data.profile.username}`, `/${locale}/u/${data.profile.username}/opengraph-image`),
   }
 }
 

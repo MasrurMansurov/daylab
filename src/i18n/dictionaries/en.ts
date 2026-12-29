@@ -20,7 +20,7 @@ export const en = {
   },
   meta: {
     title: `Free Habit Tracker, Open Source — ${BRAND_NAME}`,
-    description: "A free habit tracker with no limit on habits: forgiving streaks, steps, reminders and friends. Open source, no ads — try it without signing up.",
+    description: "A free habit tracker that runs fair experiments with you to see if a habit actually works. Forgiving streaks, open source, no ads. Try it without signing up.",
     dashboard: "Today",
     settings: "Settings",
     archive: "Archive",
@@ -612,7 +612,7 @@ export const en = {
     breadcrumbs: "Habit templates",
     frequency: "How often",
     cuesTitle: "When to do it: if-then plans",
-    cuesLead: "Tie the habit to a moment that already happens every day — people with such a plan follow through noticeably more often.",
+    cuesLead: "Tie the habit to a moment that already happens every day. A meta-analysis of 94 tests found that plans like this help people reach their goals: a medium-to-large effect.",
     miniTitle: "Mini version for hard days",
     stepsTitle: "Steps",
     stepsLead: `In ${BRAND_NAME} a habit can have steps: all of them = done, even one keeps the streak.`,

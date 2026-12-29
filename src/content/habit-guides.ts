@@ -29,6 +29,41 @@ export const GUIDE_SLUGS: Record<TemplateKey, string> = {
   journal: "journaling",
 }
 
+/**
+ * The source for "if-then plans help" on every guide: Gollwitzer & Sheeran (2006), a meta-analysis
+ * of 94 independent tests, d = .65 on goal attainment (checked in the paper, 29 Dec 2026).
+ */
+export const IF_THEN_SOURCE = "https://doi.org/10.1016/S0065-2601(06)38002-1"
+
+/**
+ * The experiments a guide leads to: questions Daylab can test about this habit. Rolling ones only
+ * (28 nights from any night), so the link never lands on a season that has closed.
+ */
+export const GUIDE_EXPERIMENTS: Partial<Record<TemplateKey, string[]>> = {
+  sleep: ["bed-by-23", "screens-off"],
+  walk: ["evening-walk"],
+  journal: ["three-lines"],
+}
+
+/**
+ * The template pages' own words for the if-then source and the experiment block. Kept here, not in
+ * the dictionaries: those are shared with the experiments (the founder, 29 Dec 2026).
+ */
+export const GUIDE_PAGE_COPY: Record<Locale, { cuesSource: string; testTitle: string; testLead: string; testHow: string }> = {
+  en: {
+    cuesSource: "Gollwitzer & Sheeran, 2006",
+    testTitle: "Does it work for you?",
+    testLead: `${BRAND_NAME} can test it with you over 28 nights: a coin decides on which nights you do it, your morning rating is the result, and after the last night you see whether it made a difference.`,
+    testHow: "How a fair test works",
+  },
+  ru: {
+    cuesSource: "Gollwitzer & Sheeran, 2006",
+    testTitle: "Помогает ли это именно вам?",
+    testLead: `${BRAND_NAME} может проверить это вместе с вами за 28 ночей: жребий решает, в какие ночи вы это делаете, утренняя оценка — результат, а после последней ночи вы увидите, была ли разница.`,
+    testHow: "Как устроена честная проверка",
+  },
+}
+
 export const slugToKey = (slug: string) => (Object.entries(GUIDE_SLUGS).find(([, s]) => s === slug)?.[0] ?? null) as TemplateKey | null
 
 export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {

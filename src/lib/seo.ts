@@ -1,6 +1,7 @@
 import { BRAND_NAME } from "./brand"
 import type { Metadata } from "next"
 
+import { ARTICLES } from "@/content/articles"
 import { GUIDE_SLUGS } from "@/content/habit-guides"
 import { locales, type Locale } from "@/i18n"
 
@@ -27,10 +28,11 @@ export const INDEXABLE_PATHS = [
   "/year-in-pixels",
   "/templates",
   ...Object.values(GUIDE_SLUGS).map((slug) => `/templates/${slug}`),
-  "/leaderboard",
   `/c/${OPEN_CHALLENGE}`,
   "/lab",
   ...ALL_PROTOCOLS.map((p) => `/lab/${p.slug}`),
+  "/guides",
+  ...ARTICLES.map((a) => `/guides/${a.slug}`),
   "/privacy",
   "/terms",
 ]
@@ -40,7 +42,7 @@ export const INDEXABLE_PATHS = [
  * language, and x-default. For the landing page x-default is "/", which picks
  * the visitor's language; deeper pages default to English.
  *
- *   alternatesFor("ru", "/leaderboard") → canonical /ru/leaderboard, en/ru/x-default
+ *   alternatesFor("ru", "/templates") → canonical /ru/templates, en/ru/x-default
  */
 export function alternatesFor(locale: Locale, path: string): Metadata["alternates"] {
   return {
@@ -73,6 +75,19 @@ export function indexableMetadata(locale: Locale, path: string, image?: string):
 
 /** Pages that must stay out of search (sign-in, the signed-in app, personal links). */
 export const NOINDEX: Metadata["robots"] = { index: false, follow: false }
+
+/**
+ * Public pages that stay out of search but whose links count: public profiles and the
+ * leaderboard (the founder, 29 Dec 2026). A profile is public "to anyone with the link", as the
+ * privacy policy says, not to search engines. No canonical or hreflang (they'd contradict the
+ * noindex); the link preview stays. Not in robots.txt: a crawler must load the page to see this.
+ */
+export const NOINDEX_FOLLOW: Metadata["robots"] = { index: false, follow: true }
+
+/** A public page out of search that still shows a link preview when shared. */
+export function previewOnlyMetadata(locale: Locale, path: string, image?: string): Pick<Metadata, "robots" | "openGraph"> {
+  return { robots: NOINDEX_FOLLOW, openGraph: openGraphFor(locale, path, image) }
+}
 
 /** JSON-LD for a <script> tag: escapes "<" so user text can't close the tag. */
 export function jsonLd(data: unknown): string {

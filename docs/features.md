@@ -171,7 +171,7 @@ Friends, pacts and challenges live in Profile.
   board shows a place, a day count and a name only for public profiles, never which habit someone picked.
   Owned by nobody, so no deleted account can take it with it.
 - **Leaderboard** of the last 30 days at `/leaderboard` (score = check-ins + 2 × active days, public profiles
-  only), with ranks from Newcomer to Legend.
+  only), with ranks from Newcomer to Legend. Kept out of search (noindex, follow) and out of the sitemap.
 - **Share cards**: a 1080×1080 PNG for the week, the month or "My year in habits", shared through the Web
   Share API, downloaded, or copied as a Wordle-style emoji grid.
 - **Profile look**: a banner (8 deep colours with a strip of activity cells, or your own image), an accent
@@ -183,7 +183,8 @@ Friends, pacts and challenges live in Profile.
   3 weeks, one fixed draw per person and day so re-tapping can't re-roll it) and a trigger lets you pick only
   what you have.
 - **Invite gifts**: when someone joins through your link, you both get a spare streak repair.
-- **Public profile** at `/u/<username>` (opt-in) with a generated link preview.
+- **Public profile** at `/u/<username>` (opt-in) with a generated link preview. Public to anyone with the link,
+  not to search engines: noindex, follow.
 
 ## Reminders, installing and offline
 

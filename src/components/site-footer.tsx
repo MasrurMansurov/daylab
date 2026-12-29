@@ -3,6 +3,7 @@ import { Suspense } from "react"
 import { BRAND_NAME } from "@/lib/brand"
 import { LanguageLinks } from "@/components/language-switcher"
 import { Link } from "@/components/link"
+import { GUIDES_INDEX } from "@/content/articles"
 import { LogoMark } from "@/components/logo"
 import { getT } from "@/i18n/server"
 import { REPO_URL } from "@/lib/seo"
@@ -15,7 +16,7 @@ const GITHUB = REPO_URL
  * and the sidebar that has it on wider screens isn't there.
  */
 export async function SiteFooter() {
-  const { t } = await getT()
+  const { locale, t } = await getT()
   const link = "hover:text-foreground"
   return (
     <footer className="border-t py-8 print:hidden">
@@ -38,6 +39,9 @@ export async function SiteFooter() {
             </Link>
             <Link href="/templates" className={link}>
               {t.guides.link}
+            </Link>
+            <Link href="/guides" className={link}>
+              {GUIDES_INDEX[locale].footer}
             </Link>
             <Link href="/habit-tracker-printable" className={link}>
               {t.printable.link}
