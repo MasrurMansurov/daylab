@@ -45,6 +45,8 @@ const CAPS = /(?:className=|cn\(|["'`\s])uppercase\b/g
 
 const BANNED_EN = /\b(?:unlock(?:ed|s)?|supercharge|seamless(?:ly)?|effortless(?:ly)?|elevate|empower|oops|dive in)\b/i
 const BANNED_RU = /(?:прокача|бесшовн|упс\b|легко и просто|откройте для себя)/i
+// Spanish (stage 2c fills es.ts): the same stock words, and the opening "¡" of an exclamation
+const BANNED_ES = /(?:desbloque|sin esfuerzo|sin fisuras|potencia tu|al siguiente nivel|descubre el poder|¡)/i
 // pictographic emoji (keeps typographic symbols like → · — ×)
 const EMOJI = /\p{Extended_Pictographic}/u
 
@@ -84,6 +86,7 @@ for (const file of walk(join(ROOT, "src"))) {
 for (const [file, banned] of [
   ["src/i18n/dictionaries/en.ts", BANNED_EN],
   ["src/i18n/dictionaries/ru.ts", BANNED_RU],
+  ["src/i18n/dictionaries/es.ts", BANNED_ES],
 ]) {
   const text = readFileSync(join(ROOT, file), "utf8")
   for (const m of text.matchAll(/(["`])((?:\\.|(?!\1)[^\\])*)\1/g)) {

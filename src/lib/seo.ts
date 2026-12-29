@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 
 import { ARTICLES } from "@/content/articles"
 import { GUIDE_SLUGS } from "@/content/habit-guides"
-import { locales, type Locale } from "@/i18n"
+import { LOCALE_SETTINGS, localesOf, type Locale } from "@/i18n"
 
 import { ALL_PROTOCOLS } from "./lab"
 import { OPEN_CHALLENGE } from "./open-challenge"
@@ -47,8 +47,9 @@ export const INDEXABLE_PATHS = [
 export function alternatesFor(locale: Locale, path: string): Metadata["alternates"] {
   return {
     canonical: `/${locale}${path}`,
+    // the languages this page exists in (with Spanish off, or on /guides: English and Russian only)
     languages: {
-      ...Object.fromEntries(locales.map((l) => [l, `/${l}${path}`])),
+      ...Object.fromEntries(localesOf(path).map((l) => [l, `/${l}${path}`])),
       "x-default": path === "" ? "/" : `/en${path}`,
     },
   }
@@ -60,8 +61,10 @@ export function openGraphFor(locale: Locale, path: string, image = `/${locale}/o
     url: `/${locale}${path}`,
     siteName: BRAND_NAME,
     type: "website",
-    locale: locale === "ru" ? "ru_RU" : "en_US",
-    alternateLocale: locales.filter((l) => l !== locale).map((l) => (l === "ru" ? "ru_RU" : "en_US")),
+    locale: LOCALE_SETTINGS[locale].og,
+    alternateLocale: localesOf(path)
+      .filter((l) => l !== locale)
+      .map((l) => LOCALE_SETTINGS[l].og),
     // setting openGraph on a page drops the inherited (and its own file-based) image, so name it
     // explicitly: the default one, or the page's own (profiles pass theirs)
     images: [{ url: image, width: 1200, height: 630, alt: BRAND_NAME }],

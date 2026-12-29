@@ -7,7 +7,8 @@ import { z } from "zod"
 import { getCurrentUser } from "@/lib/data"
 import { isValidTimezone } from "@/lib/dates"
 import { createClient } from "@/lib/supabase/server"
-import { isLocale, locales } from "@/i18n"
+import { ES_ENABLED, isLocale, locales } from "@/i18n"
+import { accountLocale } from "@/i18n/account"
 import { getActionLocale, getActionT } from "@/i18n/server"
 import type { ActionResult } from "@/lib/validation"
 import { guestBlocked } from "@/lib/guest"
@@ -121,6 +122,9 @@ export async function syncLocale(locale: string): Promise<ActionResult> {
   const user = await getCurrentUser()
   if (!user) return { ok: false, error: "signed out" }
   const supabase = await createClient()
+  // the account's language for the emails ({{ .Data.locale }}): only with Spanish on, the one
+  // language whose emails differ (stage 2b); with it off nothing new is written
+  if (ES_ENABLED) await supabase.auth.updateUser(accountLocale(locale))
   const { error } = await supabase
     .from("reminder_settings")
     .update({ locale, updated_at: new Date().toISOString() })

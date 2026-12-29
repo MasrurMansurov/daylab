@@ -1,3 +1,5 @@
+import { localePattern } from "@/i18n/config"
+
 /**
  * Moving to a new domain (the old address keeps working and hands people over).
  *
@@ -42,7 +44,7 @@ export function servedOnLegacyHost(path: string): boolean {
     path === "/favicon.ico" ||
     path === "/icon.svg" ||
     path === "/apple-icon.png" ||
-    /^\/(en|ru)\/moving\/?$/.test(path)
+    new RegExp(`^/${localePattern()}/moving/?$`).test(path)
   )
 }
 

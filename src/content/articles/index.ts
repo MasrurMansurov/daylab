@@ -1,4 +1,4 @@
-import type { Locale } from "@/i18n"
+import { localesOf, type Locale } from "@/i18n"
 
 import { coffeeCutOff } from "./coffee-cut-off"
 import { openTrackers } from "./open-source-trackers"
@@ -36,11 +36,20 @@ export type ArticleText = {
   sourceNotes: string[]
 }
 
-/** A paper is cited as published; the site's own sources read (and link) in the page's language. */
-export type ArticleSource = { cite: string | Record<Locale, string>; url: string | Record<Locale, string> }
+/**
+ * The languages the guides are written in. Spanish isn't one yet: /es/guides is closed (404, no
+ * hreflang, no sitemap, no links) until stage 2c translates them — LOCALE_SETTINGS.es.notYet.
+ */
+export type ArticleLocale = "en" | "ru"
 
-export const citeOf = (s: ArticleSource, locale: Locale) => (typeof s.cite === "string" ? s.cite : s.cite[locale])
-export const urlOf = (s: ArticleSource, locale: Locale) => (typeof s.url === "string" ? s.url : s.url[locale])
+/** Is /guides open in this language? (the one check: LOCALE_SETTINGS notYet + the build flag) */
+export const guidesIn = (locale: Locale): locale is ArticleLocale => localesOf("/guides").includes(locale)
+
+/** A paper is cited as published; the site's own sources read (and link) in the page's language. */
+export type ArticleSource = { cite: string | Record<ArticleLocale, string>; url: string | Record<ArticleLocale, string> }
+
+export const citeOf = (s: ArticleSource, locale: ArticleLocale) => (typeof s.cite === "string" ? s.cite : s.cite[locale])
+export const urlOf = (s: ArticleSource, locale: ArticleLocale) => (typeof s.url === "string" ? s.url : s.url[locale])
 
 export type Article = {
   slug: string
@@ -51,12 +60,12 @@ export type Article = {
   /** where the page leads in the product */
   tryPrimaryHref: string
   trySecondaryHref: string
-} & Record<Locale, ArticleText>
+} & Record<ArticleLocale, ArticleText>
 
 export const ARTICLES: Article[] = [doesThisHabitWork, coffeeCutOff, openTrackers]
 
 /** /guides: the list of guides, and the public footer's link to it (words here, not in the dictionaries). */
-export const GUIDES_INDEX: Record<Locale, { title: string; metaTitle: string; metaDescription: string; lead: string; footer: string }> = {
+export const GUIDES_INDEX: Record<ArticleLocale, { title: string; metaTitle: string; metaDescription: string; lead: string; footer: string }> = {
   en: {
     title: "Guides",
     metaTitle: "Guides: Habits, Experiments and What the Studies Say",

@@ -9,6 +9,7 @@ import { isEmailLinkType, joinPage, localeOf, nextAfterEmailLink } from "@/lib/a
 import { pwnedCount } from "@/lib/pwned"
 import { createClient } from "@/lib/supabase/server"
 import { getActionLocale, getActionT, localeRedirect } from "@/i18n/server"
+import { accountLocale } from "@/i18n/account"
 import { authSchema, type ActionResult, type AuthInput } from "@/lib/validation"
 
 /*
@@ -62,7 +63,7 @@ export async function signIn(input: AuthInput, back?: string): Promise<ActionRes
 
 export async function signUp(input: AuthInput, back?: string): Promise<ActionResult> {
   const parsed = authSchema.safeParse(input)
-  const { t } = await getActionT()
+  const { locale, t } = await getActionT()
   if (!parsed.success) return { ok: false, error: t.auth.invalidCredentials }
   // leaked passwords are rejected (if the check service is down, sign-up still works)
   if (((await pwnedCount(parsed.data.password)) ?? 0) > 0) return { ok: false, error: t.auth.pwnedPassword }
@@ -70,7 +71,8 @@ export async function signUp(input: AuthInput, back?: string): Promise<ActionRes
   const supabase = await createClient()
   const { data, error } = await supabase.auth.signUp({
     ...parsed.data,
-    options: { emailRedirectTo: await confirmedUrl(back) },
+    // the account's language goes with it: the email templates read it ({{ .Data.locale }})
+    options: { emailRedirectTo: await confirmedUrl(back), ...accountLocale(locale) },
   })
   if (error) return failure(error)
 

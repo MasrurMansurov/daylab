@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { intlLocale } from "@/i18n"
+import { intlLocale, LOCALE_SETTINGS } from "@/i18n"
 import { useI18n } from "@/i18n/client"
 
 const MAX_HABITS = 12
@@ -44,8 +44,8 @@ export function PrintableTracker({ initialMonth }: { initialMonth: string }) {
     .slice(0, MAX_HABITS)
   const [y, m] = month.split("-").map(Number)
   const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate()
-  // Russian one-letter weekdays are ambiguous (В = вторник or воскресенье) → two letters there
-  const fmt = new Intl.DateTimeFormat(intlLocale[locale], { timeZone: "UTC", weekday: locale === "ru" ? "short" : "narrow" })
+  // one letter where it's unambiguous; Russian needs two (В = вторник or воскресенье) — LOCALE_SETTINGS
+  const fmt = new Intl.DateTimeFormat(intlLocale[locale], { timeZone: "UTC", weekday: LOCALE_SETTINGS[locale].weekday })
   const monthName = new Intl.DateTimeFormat(intlLocale[locale], { timeZone: "UTC", month: "long", year: "numeric" })
   const days = Array.from({ length: daysInMonth }, (_, i) => {
     const date = new Date(Date.UTC(y, m - 1, i + 1))

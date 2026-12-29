@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { rememberLocale } from "@/app/actions/locale"
-import { localeNames, locales, localizePath, splitLocale, type Locale } from "@/i18n"
+import { localeNames, localesOf, localizePath, splitLocale, type Locale } from "@/i18n"
 import { useI18n } from "@/i18n/client"
 
 /**
@@ -22,6 +22,7 @@ import { useI18n } from "@/i18n/client"
 export function LanguageSwitcher() {
   const { locale, t } = useI18n()
   const switchTo = useSwitchLocale()
+  const here = usePageLocales()
 
   return (
     <DropdownMenu>
@@ -34,7 +35,7 @@ export function LanguageSwitcher() {
         <span className="sr-only text-sm font-medium wide:not-sr-only">{localeNames[locale]}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top" className="w-40">
-        {locales.map((l) => (
+        {here.map((l) => (
           <DropdownMenuItem key={l} onClick={() => switchTo(l)} lang={l}>
             {localeNames[l]}
             {l === locale && <CheckIcon className="ml-auto" />}
@@ -52,15 +53,21 @@ export function LanguageSwitcher() {
 export function LanguageLinks() {
   const { locale, t } = useI18n()
   const switchTo = useSwitchLocale()
+  const here = usePageLocales()
   return (
     <div role="group" aria-label={t.nav.language} className="flex items-center gap-4">
-      {locales.map((l) => (
+      {here.map((l) => (
         <button key={l} type="button" lang={l} aria-pressed={l === locale} onClick={() => switchTo(l)} className={l === locale ? "font-medium text-foreground" : "hover:text-foreground"}>
           {localeNames[l]}
         </button>
       ))}
     </div>
   )
+}
+
+/** The languages this page exists in: a page not in Spanish yet (/guides) offers no Spanish. */
+export function usePageLocales(): Locale[] {
+  return localesOf(splitLocale(usePathname()).path)
 }
 
 /** Moves the current page to another language (and remembers it for "/"); shared with Settings → Language. */

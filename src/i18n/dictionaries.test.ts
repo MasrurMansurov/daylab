@@ -5,6 +5,7 @@ import ts from "typescript"
 import { describe, expect, it } from "vitest"
 
 import { en } from "./dictionaries/en"
+import { es } from "./dictionaries/es"
 import { ru } from "./dictionaries/ru"
 
 /**
@@ -37,12 +38,13 @@ describe("dictionaries", () => {
   it.each([
     ["en", en],
     ["ru", ru],
+    ["es", es],
   ])("no finished %s string shows an unfilled placeholder", (locale, dict) => {
     const raw = finishedStrings(dict, locale).filter((s) => s.text.includes("${"))
     expect(raw.map((s) => s.path)).toEqual([])
   })
 
-  it.each(["en.ts", "ru.ts"])("%s puts every placeholder in backticks, never in quotes", (file) => {
+  it.each(["en.ts", "ru.ts", "es.ts"])("%s puts every placeholder in backticks, never in quotes", (file) => {
     expect(quotedPlaceholders(file)).toEqual([])
   })
 })

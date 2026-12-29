@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n"
+
 import { BRAND_NAME } from "./brand"
 import type { Insight } from "./insights"
 import type { WeeklyReview } from "./review"
@@ -5,7 +7,7 @@ import type { WeeklyReview } from "./review"
 /** Everything the letter may mention — aggregated numbers only, no raw logs. */
 export type LetterFacts = {
   name: string
-  locale: "en" | "ru"
+  locale: Locale
   habits: { name: string; doneThisWeek: number; target: number; streak: string }[]
   review: Pick<WeeklyReview, "rate" | "previous" | "top" | "behind">
   insights: Insight[]

@@ -11,7 +11,7 @@ import { ChevronRightIcon } from "lucide-react"
 import { PHONE_NIGHT, ROLLING_PROTOCOLS } from "@/lib/lab"
 import { labCopy } from "@/lib/lab-copy"
 import { getToday } from "@/lib/data"
-import type { Dictionary } from "@/i18n"
+import { localesOf, type Dictionary } from "@/i18n"
 import { StartButton } from "@/components/start-button"
 import { Button } from "@/components/ui/button"
 import { getT } from "@/i18n/server"
@@ -31,7 +31,7 @@ function landingJsonLd(locale: string, description: string) {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: BRAND_NAME, inLanguage: ["en", "ru"] },
+      { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: BRAND_NAME, inLanguage: [...localesOf("")] },
       {
         "@type": "WebApplication",
         "@id": `${SITE_URL}/#app`,

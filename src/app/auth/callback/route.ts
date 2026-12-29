@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 
 import { linkErrorKey } from "@/lib/auth-errors"
+import { localeOf } from "@/lib/auth-links"
 import { createClient } from "@/lib/supabase/server"
 
 /**
@@ -19,7 +20,7 @@ export async function GET(request: NextRequest) {
   // only allow relative redirects
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/dashboard"
   // keep the page's language on the way to the sign-in page
-  const locale = /^\/(en|ru)(\/|$)/.exec(next)?.[1]
+  const locale = localeOf(next)
   const login = (reason: string) => NextResponse.redirect(`${origin}${locale ? `/${locale}` : ""}/login?error=${reason}`)
 
   if (code) {

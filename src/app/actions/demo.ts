@@ -7,6 +7,7 @@ import { z } from "zod"
 import { joinPage } from "@/lib/auth-links"
 
 import { getActionLocale, getActionT, localeRedirect } from "@/i18n/server"
+import { guestSignIn } from "@/i18n/account"
 import { getCurrentUser } from "@/lib/data"
 import { DEFAULT_TIMEZONE, isValidTimezone, logicalToday, parseDayStart, TIMEZONE_COOKIE } from "@/lib/dates"
 import { authErrorKey } from "@/lib/auth-errors"
@@ -26,7 +27,8 @@ export async function startDemo(source?: DemoSource): Promise<ActionResult> {
   if (await getCurrentUser()) return localeRedirect("/dashboard")
 
   const supabase = await createClient()
-  const { error } = await supabase.auth.signInAnonymously()
+  // the guest's language, for the emails once they save their progress ({{ .Data.locale }})
+  const { error } = await supabase.auth.signInAnonymously(guestSignIn(locale))
   if (error) return { ok: false, error: error.status === 429 ? t.demo.rateLimited : t.demo.unavailable }
 
   const tz = (await cookies()).get(TIMEZONE_COOKIE)?.value

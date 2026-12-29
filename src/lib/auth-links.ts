@@ -1,3 +1,5 @@
+import { localePattern } from "@/i18n/config"
+
 /**
  * Email links that work in any browser: /auth/confirm?token_hash=…&type=…&redirect_to=…
  * (the email templates in supabase/templates). The token is checked on the server
@@ -56,7 +58,8 @@ export function nextAfterEmailLink(params: URLSearchParams, origin: string): str
  * /en/i/ab12cd34), where the person was about to join. Anything else → null, and the usual place
  * (Today) is used.
  */
-export const joinPage = (p: string | null | undefined): string | null => (p && /^\/(en|ru)\/((lab|c)\/[a-z0-9-]+|i\/[a-z0-9]{8})$/.test(p) ? p : null)
+export const joinPage = (p: string | null | undefined): string | null =>
+  p && new RegExp(`^/${localePattern()}/((lab|c)/[a-z0-9-]+|i/[a-z0-9]{8})$`).test(p) ? p : null
 
-/** "/en/…" → "en": keeps the page's language on the way to the sign-in page. */
-export const localeOf = (path: string) => /^\/(en|ru)(\/|$|\?)/.exec(path)?.[1]
+/** "/en/…" → "en": keeps the page's language on the way to the sign-in page (served languages only). */
+export const localeOf = (path: string) => new RegExp(`^/${localePattern()}(/|$|\\?)`).exec(path)?.[1]

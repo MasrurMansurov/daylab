@@ -1,5 +1,5 @@
 import { BRAND_NAME } from "../lib/brand"
-import type { Locale } from "@/i18n"
+import { englishUntilTranslated, type Locale } from "@/i18n"
 
 export type LegalDoc = {
   title: string
@@ -13,7 +13,7 @@ export type LegalDoc = {
 export const LEGAL_UPDATED = "2026-12-27"
 export const CONTACT_URL = "https://github.com/MasrurMansurov/daylab/issues"
 
-const privacy: Record<Locale, LegalDoc> = {
+const privacy: Record<Locale, LegalDoc> = englishUntilTranslated({
   en: {
     title: "Privacy Policy",
     updated: "Last updated",
@@ -212,9 +212,9 @@ const privacy: Record<Locale, LegalDoc> = {
       },
     ],
   },
-}
+})
 
-const terms: Record<Locale, LegalDoc> = {
+const terms: Record<Locale, LegalDoc> = englishUntilTranslated({
   en: {
     title: "Terms of Use",
     updated: "Last updated",
@@ -333,7 +333,7 @@ const terms: Record<Locale, LegalDoc> = {
       },
     ],
   },
-}
+})
 
 export const LEGAL = { privacy, terms }
 export type LegalKind = keyof typeof LEGAL

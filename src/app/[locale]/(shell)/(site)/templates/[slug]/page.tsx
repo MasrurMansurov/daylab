@@ -6,7 +6,7 @@ import { notFound } from "next/navigation"
 import { JsonLd } from "@/components/json-ld"
 import { Link } from "@/components/link"
 import { Button } from "@/components/ui/button"
-import { ARTICLES } from "@/content/articles"
+import { ARTICLES, guidesIn } from "@/content/articles"
 import { GUIDE_EXPERIMENTS, GUIDE_PAGE_COPY, GUIDE_SLUGS, GUIDES, IF_THEN_SOURCE, slugToKey } from "@/content/habit-guides"
 import { getT } from "@/i18n/server"
 import { anyProtocol } from "@/lib/lab"
@@ -152,11 +152,13 @@ export default async function GuidePage({ params }: Props) {
                   </li>
                 ))}
               </ul>
-              <p className="text-sm">
-                <Link href={`/guides/${ARTICLES[0].slug}`} className="underline underline-offset-4 hover:text-muted-foreground">
-                  {copy.testHow}
-                </Link>
-              </p>
+              {guidesIn(locale) && (
+                <p className="text-sm">
+                  <Link href={`/guides/${ARTICLES[0].slug}`} className="underline underline-offset-4 hover:text-muted-foreground">
+                    {copy.testHow}
+                  </Link>
+                </p>
+              )}
             </section>
           )}
 
