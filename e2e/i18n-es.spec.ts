@@ -1,4 +1,7 @@
+import { createClient } from "@supabase/supabase-js"
 import { expect, test, type Page } from "@playwright/test"
+
+import { e2eSupabase } from "./local-db"
 
 // Spanish behind its build flag (src/i18n/locales.ts). The default build has it off: the site is
 // English + Russian as before and /es/… doesn't exist. `NEXT_PUBLIC_LOCALE_ES=1 npm run e2e --
@@ -7,6 +10,11 @@ const SPANISH = process.env.NEXT_PUBLIC_LOCALE_ES === "1"
 
 /** The signed-in sections (the proxy's protected prefixes, plus Experiments). */
 const PRIVATE = ["/dashboard", "/progress", "/settings", "/archive", "/habits", "/friends", "/me", "/wrapped", "/experiments"]
+
+const admin = () => {
+  const { url, secretKey } = e2eSupabase({ needSecret: true })
+  return createClient(url, secretKey!, { auth: { persistSession: false } })
+}
 
 const languageButtons = async (page: Page, path: string) => {
   await page.setViewportSize({ width: 390, height: 844 }) // the footer's language buttons (phones)
@@ -98,8 +106,73 @@ test.describe("Spanish on (NEXT_PUBLIC_LOCALE_ES=1)", () => {
     expect(await languageButtons(page, "/en/guides")).toEqual(["English", "Русский"])
   })
 
+  test("no Spanish page links to /es/guides (the founder's decision 5), on every page of the sitemap", async ({ request }) => {
+    const sitemap = await (await request.get("/sitemap.xml")).text()
+    const pages = [...sitemap.matchAll(/<loc>[^<]*?(\/es(?:\/[^<]*)?)<\/loc>/g)].map((m) => m[1])
+    expect(pages.length).toBeGreaterThan(10)
+    for (const path of pages) {
+      const html = await (await request.get(path)).text()
+      expect(html, path).not.toContain('href="/es/guides')
+    }
+  })
+
+  test("a guest who starts in Spanish has Spanish in the account's metadata (for the emails)", async ({ page }) => {
+    const since = new Date()
+    await page.goto("/es/start")
+    await page.getByRole("button", { name: "Drink a glass of water" }).click()
+    await page.getByRole("button", { name: "Skip" }).click()
+    await expect(page).toHaveURL(/\/es\/dashboard$/, { timeout: 20_000 })
+    const { data } = await admin().auth.admin.listUsers({ perPage: 200 })
+    const guest = data.users.filter((u) => u.is_anonymous && new Date(u.created_at) >= since)
+    expect(guest.length).toBeGreaterThan(0)
+    expect(guest.at(-1)?.user_metadata?.locale).toBe("es")
+  })
+
+  test("choosing Spanish in Settings writes it into the account (and back), not on every app open", async ({ page }) => {
+    const a = admin()
+    const tester = async () => {
+      const { data } = await a.auth.admin.listUsers({ perPage: 200 })
+      return data.users.find((u) => u.email === "tester@daylab.dev")!
+    }
+    await page.goto("/en/login")
+    await page.getByLabel("Email").fill("tester@daylab.dev")
+    await page.getByLabel("Password").fill("daylab-tester")
+    await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
+    await expect(page).toHaveURL(/\/en\/dashboard$/)
+    // opening the app doesn't touch the account
+    expect((await tester()).user_metadata?.locale).toBeUndefined()
+
+    await page.goto("/en/settings")
+    await page.getByRole("radiogroup", { name: "Language" }).getByRole("radio", { name: "Español" }).click()
+    await expect(page).toHaveURL(/\/es\/settings/)
+    await expect.poll(async () => (await tester()).user_metadata?.locale).toBe("es")
+    await page.getByRole("radiogroup", { name: "Language" }).getByRole("radio", { name: "English" }).click()
+    await expect(page).toHaveURL(/\/en\/settings/)
+    await expect.poll(async () => (await tester()).user_metadata?.locale).toBe("en")
+  })
+
   test("robots.txt keeps crawlers out of the Spanish app pages", async ({ request }) => {
     const robots = await (await request.get("/robots.txt")).text()
     expect(robots).toContain("Disallow: /es/dashboard")
   })
+})
+
+// syncLocale writes { locale } with updateUser: Supabase merges user metadata, so the day's start
+// (day_start, set the same way) stays. Checked on the local stack, whatever the flag.
+test("writing the language into user metadata keeps what's already there", async () => {
+  const a = admin()
+  const email = `locale-merge-${Date.now()}@daylab.dev`
+  const password = "locale-merge-pass-1"
+  const { data: created, error } = await a.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { day_start: 4 } })
+  expect(error).toBeNull()
+  try {
+    const { url, key } = e2eSupabase()
+    const user = createClient(url, key, { auth: { persistSession: false } })
+    expect((await user.auth.signInWithPassword({ email, password })).error).toBeNull()
+    expect((await user.auth.updateUser({ data: { locale: "es" } })).error).toBeNull()
+    const { data } = await a.auth.admin.getUserById(created.user!.id)
+    expect(data.user?.user_metadata).toMatchObject({ day_start: 4, locale: "es" })
+  } finally {
+    await a.auth.admin.deleteUser(created.user!.id)
+  }
 })
