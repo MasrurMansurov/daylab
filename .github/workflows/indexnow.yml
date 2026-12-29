@@ -1,8 +1,22 @@
 name: IndexNow
 
-# After each successful production deploy on Vercel (it reports deployments to
-# GitHub), tell Bing / Yandex about the pages in the sitemap.
+# Tell Bing / Yandex (IndexNow) about the pages in the live sitemap.
+#
+# Run it by hand: Actions → IndexNow → Run workflow (after a release, once the new pages open on
+# production). "Dry run" only prints what would be sent. A manual run needs this file on the
+# default branch.
+#
+# The deployment_status trigger fires only if Vercel creates GitHub Deployments. This project has
+# them turned off (Vercel project settings: gitProviderOptions.createDeployments = "disabled",
+# and disableRepositoryDispatchEvents = true; checked 29 Dec 2026): Vercel reports a commit status
+# instead, so the automatic run has never happened. It stays here for when that setting changes.
 on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only print what would be sent"
+        type: boolean
+        default: false
   deployment_status:
 
 permissions:
@@ -10,13 +24,15 @@ permissions:
 
 jobs:
   submit:
-    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node scripts/indexnow.mjs
+      - run: node scripts/indexnow.mjs ${{ inputs.dry_run && '--dry-run' || '' }}
         env:
-          SITE_URL: ${{ vars.SITE_URL }} # Settings → Secrets and variables → Actions → Variables
+          # the repository variable (Settings → Secrets and variables → Actions → Variables):
+          # https://getdaylab.com; the script stops without it
+          SITE_URL: ${{ vars.SITE_URL }}

@@ -6,8 +6,10 @@
  *   node scripts/indexnow.mjs              # submit
  *   node scripts/indexnow.mjs --dry-run    # only print what would be sent
  *
- * SITE_URL (default: the production URL) — the key file must be live at
- * <SITE_URL>/<key>.txt before engines accept the submission.
+ * SITE_URL is required (no default): the GitHub workflow passes the repository variable
+ * SITE_URL = https://getdaylab.com. The key file must be live at <SITE_URL>/<key>.txt
+ * (public/26cfe6cb41188849aa98efc345f4027b.txt) before engines accept the submission; the
+ * script checks it first and stops if it isn't.
  */
 if (!process.env.SITE_URL) {
   console.error("SITE_URL is not set (the GitHub workflow passes the repository variable SITE_URL)")

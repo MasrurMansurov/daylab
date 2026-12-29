@@ -60,15 +60,15 @@ export const GUIDES_INDEX: Record<Locale, { title: string; metaTitle: string; me
   en: {
     title: "Guides",
     metaTitle: "Guides: Habits, Experiments and What the Studies Say",
-    metaDescription: "Long answers to questions about habits: how to test one on yourself, what studies actually measured. Every fact has a source.",
-    lead: "Long answers to questions about habits. Every fact on these pages has a source you can open. Written by Masrur Mansurov, who makes Daylab.",
+    metaDescription: "Long answers to questions about habits: how to test one on yourself and what studies actually measured, with sources for the data.",
+    lead: "Long answers to questions about habits. For study data and facts about apps, the sources are given, and you can open them. Written by Masrur Mansurov, who makes Daylab.",
     footer: "Guides",
   },
   ru: {
     title: "Статьи",
     metaTitle: "Статьи о привычках, опытах на себе и исследованиях",
-    metaDescription: "Подробные ответы на вопросы о привычках: как проверить привычку на себе и что на самом деле измерили исследования. У каждого факта есть источник.",
-    lead: "Подробные ответы на вопросы о привычках. У каждого факта на этих страницах есть источник, который можно открыть. Пишет Масрур Мансуров, автор Daylab.",
+    metaDescription: "Подробные ответы на вопросы о привычках: как проверить привычку на себе и что на самом деле измерили исследования. Для данных указаны источники.",
+    lead: "Подробные ответы на вопросы о привычках. Для данных исследований и фактов о приложениях указаны источники, их можно открыть. Пишет Масрур Мансуров, автор Daylab.",
     footer: "Статьи",
   },
 }

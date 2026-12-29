@@ -18,6 +18,8 @@ separate "yes". The founder merges and pushes; nobody else touches `main`.
 - The public footer links to `/guides`.
 - `tools/lab-sim`: the 28-night simulation behind guide 1's table (reproduces 179/3000,
   1653/2000, 330/1000).
+- The IndexNow workflow can be run by hand (`workflow_dispatch`, with a dry run); nothing runs on
+  its own.
 
 Not touched: `src/lib/lab.ts`, `lab-day.ts`, `lab-copy.ts`, `src/app/actions/lab.ts`, joining an
 experiment, `src/proxy.ts`, the service worker, send-reminders, migrations, the experiments'
@@ -38,11 +40,18 @@ dictionary sections, and the experiment pages' titles and descriptions.
    `npx tsc --noEmit -p .`, then `npm run e2e` and `npm run e2e -- --confirm-email=off` (the local
    database; OrbStack running).
 4. **If `main` moved** (a bug fix since 29 Dec), merge `main` into `seo-1` first and run 1–3 again.
-5. **Facts that age.** On the release day, re-check the tracker comparison: each app's last commit
-   on the default branch, latest release and license (`gh api repos/<owner>/<repo>/commits/<branch>`,
-   `…/releases/latest`, `…/license`), then update the table, the entries and `updated` in
-   `src/content/articles/open-source-trackers.ts`. Set the other guides' `updated` to the release
-   day only if their sources were checked again that day.
+5. **Facts that age: all seven apps again, on the release day.** For every app in
+   `src/content/articles/open-source-trackers.ts` (Beaver Habit Tracker, Daylab, Habitica, Habo,
+   Loop Habit Tracker, OpenHabitTracker, Table Habit) check again:
+   - the license file (`gh api repos/<owner>/<repo>/license`);
+   - the last commit on the default branch (`gh api repos/<owner>/<repo>/commits/<branch>`);
+   - the latest release (`gh api repos/<owner>/<repo>/releases/latest`);
+   - every fact in its entry, in the README and on the official site or wiki the page cites
+     (beaverhabits.com and its wiki, Habitica's site texts, habo.space/sync, loophabits.org),
+     including prices.
+   Update the table, the entries, the header comment and `updated` (the date the page shows).
+   Set the other guides' `updated` to the release day only if their sources were checked again
+   that day.
 6. **The founder merges with `--no-ff`** (`git merge --no-ff seo-1`) and pushes.
 
 ## After the deploy (read only)
@@ -67,8 +76,15 @@ dictionary sections, and the experiment pages' titles and descriptions.
 16. No 5xx: Supabase logs (edge, function, auth, Postgres) and Vercel runtime logs for an hour
     after the deploy.
 17. The founder, in Search Console and Yandex Webmaster: resubmit the sitemap and request indexing
-    of `/guides` and the three guides. Running `scripts/indexnow.mjs` sends the sitemap's URLs to
-    IndexNow, an outside service: the founder decides.
+    of `/guides` and the three guides.
+18. **IndexNow, once, by hand** (the founder's decision, 29 Dec 2026), only after 8–13 pass, when
+    the new pages open on production: Actions → IndexNow → Run workflow, first with "Dry run"
+    (it prints how many URLs it would send), then without. It sends every URL of the live sitemap
+    to api.indexnow.org; the key file `/26cfe6cb41188849aa98efc345f4027b.txt` must answer 200 with
+    the key (the script checks it), and the repository variable `SITE_URL` is
+    `https://getdaylab.com`. Nothing is sent before that. The automatic trigger
+    (`deployment_status`) never fires, because Vercel has GitHub Deployments turned off for this
+    project; changing that is a separate decision.
 
 ## Rollback
 
