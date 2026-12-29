@@ -25,11 +25,37 @@ lead the evening push; pacts now live in Profile → Friends.
 | `comebackTitle` | Отличный день, чтобы вернуться | Вчера пропуск | Missed yesterday | Ayer sin marcar |
 | `comeback(name)` | Вчера был пропуск — отметьте «…» сегодня, и это засчитается как возвращение. | Отметьте «…» сегодня: это возвращение, и серия начнётся заново. | Check in “…” today: it's a comeback, and the streak starts again. | Marca «…» hoy: así vuelves y la racha empieza de nuevo. |
 | `labTitle(n, total)` | Ночь N из M | Ночь N из M · опыт | Night N of M · experiment | Noche N de M · experimento |
-| `labRate` | И оцените энергию за сегодня — это результат прошлой ночи. | Утром оцените энергию: это результат прошлой ночи. | In the morning, rate your energy: it's last night's result. | Por la mañana, puntúa tu energía: es el resultado de anoche. |
-| `labRateMood` | И оцените настроение за сегодня — это результат прошлой ночи. | Утром оцените настроение: это результат прошлой ночи. | In the morning, rate your mood: it's last night's result. | Por la mañana, puntúa tu ánimo: es el resultado de anoche. |
-| `labLast` | Оцените энергию за сегодня — это результат последней ночи. После этого откроется ваш результат. | Оцените энергию: это последняя ночь опыта. После оценки откроется результат. | Rate your energy: it's the experiment's last night. Your result opens after this rating. | Puntúa tu energía: es la última noche del experimento. Tras esta puntuación se abre tu resultado. |
-| `labLastMood` | (то же про настроение) | Оцените настроение: это последняя ночь опыта. После оценки откроется результат. | Rate your mood: it's the experiment's last night. Your result opens after this rating. | Puntúa tu ánimo: es la última noche del experimento. Tras esta puntuación se abre tu resultado. |
+| `labRate` | И оцените энергию за сегодня — это результат прошлой ночи. | И оцените энергию за сегодня: это результат прошлой ночи. | Rate today's energy too: it's last night's result. | Puntúa también tu energía de hoy: es el resultado de anoche. |
+| `labRateMood` | И оцените настроение за сегодня — это результат прошлой ночи. | И оцените настроение за сегодня: это результат прошлой ночи. | Rate today's mood too: it's last night's result. | Puntúa también tu ánimo de hoy: es el resultado de anoche. |
+| `labLast` | Оцените энергию за сегодня — это результат последней ночи. После этого откроется ваш результат. | Оцените энергию за сегодня: это последняя оценка опыта. После неё откроется результат. | Rate today's energy: it's the experiment's last rating. Your result opens right after. | Puntúa tu energía de hoy: es la última puntuación del experimento. Después se abre tu resultado. |
+| `labLastMood` | (то же про настроение) | Оцените настроение за сегодня: это последняя оценка опыта. После неё откроется результат. | Rate today's mood: it's the experiment's last rating. Your result opens right after. | Puntúa tu ánimo de hoy: es la última puntuación del experimento. Después se abre tu resultado. |
 | `checkIn(name)` | ✓ … | Отметить: … | Check in: … | Marcar: … |
+
+### When the function sends them (checked against index.ts on 30 December)
+
+| Key | Sent when |
+|---|---|
+| `title` | the daily push, no streak of 3+ days due, not the 1st of a month with a quiet habit, no comeback |
+| `riskTitle`, `risk` | a daily habit due today has a streak of 3+ days (the app's streak: freezes, vacation, repaired days) |
+| `comebackTitle`, `comeback` | no streak of 3+ at stake, and a daily habit's yesterday is not checked in, not repaired, not on vacation, with earlier check-ins. **A day saved by a freeze counts as missed here** (src/lib/comeback.ts) |
+| `checkIn` | the button of every daily push that names a habit |
+| `labTitle`, `labRate…` | the evening push of a participant, every night of their season; `labRate…` is added when today's rating (the result of last night) is still missing |
+| `labLast…` | the day after the last night (1 February for the pilot), at the reminder time, if that day isn't rated |
+
+Two things don't match, both open (the founder's decision; the function stays as it is until then):
+
+1. **`comeback`: "the streak starts again" is false after a freeze.** Two misses a month are frozen
+   automatically, so the streak is kept, and the app says so ("missed yesterday, streak kept"). With
+   a kept streak of 1–2 days the push still says the streak starts again. With 3+ the `risk` text
+   goes instead, which is right. A text true in both cases: RU «Отметьте «…» сегодня: это
+   возвращение.» · EN "Check in “…” today: it's a comeback." · ES «Marca «…» hoy: así vuelves.» —
+   or two texts, picked by `streak > 0` (a change in the function).
+2. **A reminder time before 05:00.** The function takes the night and "today's rating" by the
+   ordinary date; the app's experiment screens stay in last night until 05:00 (lib/lab-day.ts), and
+   the morning can't be rated before then. With a reminder at, say, 00:30, the push names the coming
+   night's number and condition and asks to rate a morning that can't be rated yet (on 1 February
+   too: "Rate today's energy: it's the experiment's last rating"). The default time is 20:00; any
+   minute can be chosen. This is in the current texts as well.
 
 ES: Spanish is in the i18n-es branch, in `supabase/functions/send-reminders/text-es.ts` (every key:
 the ones above from the new EN texts, the rest from today's EN) and `lab.ts` (`LAB_TONIGHT_B.es`). It
@@ -51,10 +77,10 @@ checkIn: (name: string) => `Check in: ${name}`,
 comebackTitle: "Missed yesterday",
 comeback: (name: string) => `Check in “${name}” today: it's a comeback, and the streak starts again.`,
 labTitle: (n: number, total: number) => `Night ${n} of ${total} · experiment`,
-labRate: "In the morning, rate your energy: it's last night's result.",
-labRateMood: "In the morning, rate your mood: it's last night's result.",
-labLast: "Rate your energy: it's the experiment's last night. Your result opens after this rating.",
-labLastMood: "Rate your mood: it's the experiment's last night. Your result opens after this rating.",
+labRate: "Rate today's energy too: it's last night's result.",
+labRateMood: "Rate today's mood too: it's last night's result.",
+labLast: "Rate today's energy: it's the experiment's last rating. Your result opens right after.",
+labLastMood: "Rate today's mood: it's the experiment's last rating. Your result opens right after.",
 
 // ru
 title: "Привычки на сегодня",
@@ -64,10 +90,10 @@ checkIn: (name: string) => `Отметить: ${name}`,
 comebackTitle: "Вчера пропуск",
 comeback: (name: string) => `Отметьте «${name}» сегодня: это возвращение, и серия начнётся заново.`,
 labTitle: (n: number, total: number) => `Ночь ${n} из ${total} · опыт`,
-labRate: "Утром оцените энергию: это результат прошлой ночи.",
-labRateMood: "Утром оцените настроение: это результат прошлой ночи.",
-labLast: "Оцените энергию: это последняя ночь опыта. После оценки откроется результат.",
-labLastMood: "Оцените настроение: это последняя ночь опыта. После оценки откроется результат.",
+labRate: "И оцените энергию за сегодня: это результат прошлой ночи.",
+labRateMood: "И оцените настроение за сегодня: это результат прошлой ночи.",
+labLast: "Оцените энергию за сегодня: это последняя оценка опыта. После неё откроется результат.",
+labLastMood: "Оцените настроение за сегодня: это последняя оценка опыта. После неё откроется результат.",
 ```
 
 After pasting: keep `src/i18n/dictionaries → push` in sync (the comment above `TEXT` says so) and

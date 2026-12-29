@@ -104,10 +104,10 @@
 | labTitle* | Noche N de M · experimento |
 | labA | Esta noche es normal: todo como siempre. |
 | labB / phone-night | Esta noche tu teléfono duerme fuera del dormitorio. |
-| labRate* · labRateMood* | Por la mañana, puntúa tu energía / tu ánimo: es el resultado de anoche. |
+| labRate* · labRateMood* | Puntúa también tu energía / tu ánimo de hoy: es el resultado de anoche. |
 | labAlso | Hoy queda 1 hábito. · Hoy quedan N hábitos. |
 | labLastTitle | La última mañana del experimento |
-| labLast* · labLastMood* | Puntúa tu energía / tu ánimo: es la última noche del experimento. Tras esta puntuación se abre tu resultado. |
+| labLast* · labLastMood* | Puntúa tu energía / tu ánimo de hoy: es la última puntuación del experimento. Después se abre tu resultado. |
 
 **Вечерние строки опытов** (`LAB_TONIGHT_B.es`): screens-off — «Esta noche: sin pantallas en la última hora antes de dormir.»; no-late-caffeine — «Hoy: nada de cafeína después de las 14:00.»; bed-by-23 — «Esta noche: en la cama antes de las 23:00.»; evening-walk — «Esta noche: camina 20 minutos.»; three-lines — «Esta noche: tres líneas sobre el día antes de dormir.»
 
@@ -120,7 +120,7 @@
 Вопросы к носителю по 2б:
 
 5. **«Márcalo hoy»** (lo = hábito) и **«Hay una marca nueva en tu pacto»** — не читается ли «marca» как «бренд»; в push оставили «marca» только там, где тесно.
-6. **«es la última noche del experimento»** в утреннем push (`labLast`) — переведено как EN/RU новые; по смыслу ночь уже прошла: не лучше ли «fue la última noche…».
+6. ~~«es la última noche del experimento»~~ — снято: основатель 30 декабря исправил labRate и labLast во всех трёх языках («Puntúa también tu energía de hoy…», «…es la última puntuación del experimento. Después se abre tu resultado.»).
 7. **«Pacto cumplido hoy»** и **«Te toca a ti»** — естественно ли в обоих регионах.
 8. **«dormitorio»** (Испания: habitación, Мексика: recámara) и **«Caminar 30 minutos» / «camina 20 minutos»** (paseo — Испания, caminata — ЛатАм) — выбраны как общие; подтвердить.
 9. **«Confirma tu nuevo correo»** — «correo» здесь адрес; в примечании поэтому «borra este mensaje», а не «este correo».
