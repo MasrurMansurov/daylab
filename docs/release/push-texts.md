@@ -1,8 +1,9 @@
-# Push texts for the redesign (apply after 2 February 2027)
+# Push texts for the redesign
 
-`supabase/functions/send-reminders/index.ts` is frozen until the pilot ends (2 Feb). These are the new
-texts for the redesign, ready to paste into its `TEXT` object, and the two links that change. Nothing
-here is deployed. Keys not listed stay as they are.
+`supabase/functions/send-reminders/index.ts` carries the January experiment's reminders: it is not
+deployed before 1 February, and a deploy needs the founder's consent (the rule of 29 December 2026).
+These are the new texts for the redesign, ready to paste into its `TEXT` object, and the two links
+that change. Nothing here is deployed. Keys not listed stay as they are.
 
 Why: the redesign puts the experiment first and drops pressure from the copy. No "at risk", no
 "keep it alive"; say what happened and what one check-in does. The experiment's night and condition
@@ -60,7 +61,7 @@ Two things don't match, both open (the founder's decision; the function stays as
 ES: Spanish is in the i18n-es branch, in `supabase/functions/send-reminders/text-es.ts` (every key:
 the ones above from the new EN texts, the rest from today's EN) and `lab.ts` (`LAB_TONIGHT_B.es`). It
 ships with Spanish (docs/release/es.md), with RU and EN in the function as they are now; their new
-texts above go out separately, after 2 February. A draft until a native speaker reads it
+texts above go out separately, not before 1 February. A draft until a native speaker reads it
 (docs/i18n-es/glossary.md).
 
 The `✓` in the action button goes: emoji-like marks are out of the interface copy (`lint:design`),
@@ -97,4 +98,4 @@ labLastMood: "Оцените настроение за сегодня: это п
 ```
 
 After pasting: keep `src/i18n/dictionaries → push` in sync (the comment above `TEXT` says so) and
-deploy the function with the rest of the release, not before 2 February.
+deploy the function with the rest of the release, not before 1 February and with the founder's consent.

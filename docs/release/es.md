@@ -1,13 +1,29 @@
-# Spanish: how to release and how to roll back (after 2 February 2027)
+# Spanish: how to release and how to roll back
 
-Branch `i18n-es`. Not before 2 February 2027, and only after the translation (stage 2c), the native
-speaker's reading (2d, docs/i18n-es/glossary.md) and a separate "yes" for each step below. The
-founder pushes. Nothing here has been applied to production: not the migration, not the function,
-not the templates, not the flag.
+Branch `i18n-es`. The founder's rule of 29 December 2026 replaces the earlier dates and the separate
+"yes" for each step: a finished part goes out at once (green checks → merge into `main` → push →
+deploy → a check on the live site → a short report), and Claude pushes. Claude stops and asks only
+for a write to the production database (the migration), the email templates, the Spanish flag or
+secrets; for anything touching the January experiment (the draw, the rating question, reminders,
+the analysis, lab.ts, lab-day.ts, lab-copy.ts, actions/lab.ts); or when checks are red or the live
+site breaks (then the previous deployment first).
+
+So, for Spanish:
+- **The code goes to `main` with the flag off** as soon as each stage is ready (stages 2a and 2b on
+  29 December): English and Russian stay as they are, `/es/…` answers 404.
+- **When the translation (2c) is ready, Spanish is switched on at once** — steps 1, 2 and 4 below
+  (migration, templates, flag) each with the founder's consent.
+- **`send-reminders` is not deployed before 1 February**: it carries the experiment's reminders.
+  Until it is, the production function sends English to `reminder_settings.locale = 'es'`
+  (`asLocale`: anything but `ru` is `en`; checked in the deployed version 21 on 29 December).
+  Step 3 below then comes after 1 February, with the founder's consent.
+
+Nothing here has been applied to production yet: not the migration, not the function, not the
+templates, not the flag.
 
 ## Before the first step
 
-- `main` has the seo-1 release, and `main` is merged into `i18n-es` (plan.md, stage 2c).
+- `main` is merged into `i18n-es` (seo-1 went out on 29 December).
 - The full checks on the branch, with the flag on and off: `npm run lint`, `npx tsc --noEmit`,
   `npm run lint:design`, `npx vitest run`, `npm run e2e`, `NEXT_PUBLIC_LOCALE_ES=1 npm run e2e`.
 - Read only, on production (Claude): the two checks are still named `reminder_settings_locale_check`
@@ -20,11 +36,11 @@ not the templates, not the flag.
 
 | Step | Who | What |
 |---|---|---|
-| 1. Migration | Claude, after "yes" | `supabase/migrations/20261229000000_spanish.sql` through the Supabase MCP (`apply_migration`), one migration, nothing else |
+| 1. Migration | Claude, with the founder's consent | `supabase/migrations/20261229000000_spanish.sql` through the Supabase MCP (`apply_migration`), one migration, nothing else |
 | 2. Emails | **the founder, by hand** | Supabase → Authentication → Emails: three templates and three subjects (below), then one real email |
-| 3. Push function | Claude, after "yes" | deploy `send-reminders` (index.ts, lab.ts, text-es.ts) through the MCP (`deploy_edge_function`) |
-| 4. Flag | **the founder** (or Claude with the CLI after "yes") | Vercel → daylab → Settings → Environment Variables: `NEXT_PUBLIC_LOCALE_ES` = `1`, Production only |
-| 5. Code | **the founder** | `git checkout main && git merge --no-ff i18n-es -m "Release Spanish" && git push origin main` |
+| 3. Push function | Claude, with the founder's consent, **not before 1 February** | deploy `send-reminders` (index.ts, lab.ts, text-es.ts) through the MCP (`deploy_edge_function`); until then Spanish rows get English |
+| 4. Flag | **the founder** (or Claude with the CLI, with consent) | Vercel → daylab → Settings → Environment Variables: `NEXT_PUBLIC_LOCALE_ES` = `1`, Production only |
+| 5. Code | Claude | already in `main` with the flag off; the flag (step 4) needs a new build: redeploy production after setting it |
 | 6. Checks | Claude, read only | the list below |
 | 7. Search | **the founder** | Search Console and Yandex Webmaster: resubmit the sitemap |
 
@@ -88,7 +104,7 @@ it too, overwriting ours with `es-419`. `daylab_locale` can't collide.
 
 Deploy the three files of `supabase/functions/send-reminders/` as they are on the merged branch.
 English and Russian texts in it are today's; the new ones (docs/release/push-texts.md) are a
-separate release after 2 February — if that one goes first, merge it into `i18n-es` before this
+separate release (not before 1 February) — if that one goes first, merge it into `i18n-es` before this
 step (`deno check` catches a key the Spanish file lacks: `TEXT.es satisfies typeof TEXT.en`).
 Right after: Edge Function logs for `send-reminders` show no errors for 15 minutes (it runs every
 minute).
