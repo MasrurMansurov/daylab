@@ -17,7 +17,7 @@ import { TimezoneSync } from "@/components/timezone-sync"
 import { VisualViewportVars } from "@/components/visual-viewport"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { getDictionary, isLocale, locales } from "@/i18n"
+import { getDictionary, isLocale, LOCALE_SETTINGS, locales } from "@/i18n"
 import { I18nProvider } from "@/i18n/client"
 import { getT } from "@/i18n/server"
 
@@ -43,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
     appleWebApp: { capable: true, title: BRAND_NAME, statusBarStyle: "default" },
     // no alternates here: each public page declares its own canonical + hreflang (lib/seo.ts);
     // a layout-wide map pointed every page's language versions at the landing page
-    openGraph: { siteName: BRAND_NAME, type: "website", locale: locale === "ru" ? "ru_RU" : "en_US" },
+    openGraph: { siteName: BRAND_NAME, type: "website", locale: LOCALE_SETTINGS[locale].og },
     twitter: { card: "summary_large_image" },
     // Search Console / Yandex Webmaster ownership (set the tokens in the hosting env)
     verification: {

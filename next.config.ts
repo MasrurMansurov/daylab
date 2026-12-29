@@ -6,7 +6,8 @@ const nextConfig: NextConfig = {
   // the domain move's pages: never cached, and the address they were opened at goes nowhere
   async headers() {
     return ["moving", "handoff"].map((page) => ({
-      source: `/:locale(en|ru)/${page}`,
+      // every language the code knows (src/i18n/locales.ts); a disabled one has no such page anyway
+      source: `/:locale(en|ru|es)/${page}`,
       headers: [
         { key: "Cache-Control", value: "no-store" },
         { key: "Referrer-Policy", value: "no-referrer" },

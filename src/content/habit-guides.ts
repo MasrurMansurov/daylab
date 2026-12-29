@@ -1,5 +1,5 @@
 import { BRAND_NAME } from "../lib/brand"
-import type { Locale } from "@/i18n"
+import { englishUntilTranslated, type Locale } from "@/i18n"
 import type { TemplateKey } from "@/lib/templates"
 
 /**
@@ -49,7 +49,7 @@ export const GUIDE_EXPERIMENTS: Partial<Record<TemplateKey, string[]>> = {
  * The template pages' own words for the if-then source and the experiment block. Kept here, not in
  * the dictionaries: those are shared with the experiments (the founder, 29 Dec 2026).
  */
-export const GUIDE_PAGE_COPY: Record<Locale, { cuesSource: string; testTitle: string; testLead: string; testHow: string }> = {
+export const GUIDE_PAGE_COPY: Record<Locale, { cuesSource: string; testTitle: string; testLead: string; testHow: string }> = englishUntilTranslated({
   en: {
     cuesSource: "Gollwitzer & Sheeran, 2006",
     testTitle: "Does it work for you?",
@@ -62,11 +62,11 @@ export const GUIDE_PAGE_COPY: Record<Locale, { cuesSource: string; testTitle: st
     testLead: `${BRAND_NAME} может проверить это вместе с вами за 28 ночей: жребий решает, в какие ночи вы это делаете, утренняя оценка — результат, а после последней ночи вы увидите, была ли разница.`,
     testHow: "Как устроена честная проверка",
   },
-}
+})
 
 export const slugToKey = (slug: string) => (Object.entries(GUIDE_SLUGS).find(([, s]) => s === slug)?.[0] ?? null) as TemplateKey | null
 
-export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {
+const GUIDE_TEXTS: Record<TemplateKey, { en: HabitGuide; ru: HabitGuide }> = {
   water: {
     en: {
       title: "Drink water habit",
@@ -308,3 +308,9 @@ export const GUIDES: Record<TemplateKey, Record<Locale, HabitGuide>> = {
     },
   },
 }
+
+/** Every guide in every language (Spanish = English until stage 2c translates them). */
+export const GUIDES = Object.fromEntries(Object.entries(GUIDE_TEXTS).map(([k, texts]) => [k, englishUntilTranslated(texts)])) as Record<
+  TemplateKey,
+  Record<Locale, HabitGuide>
+>

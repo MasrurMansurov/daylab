@@ -1,4 +1,49 @@
-<!-- Reset password
+{{ $l := printf "%v" .Data.daylab_locale }}{{ if eq $l "es" }}<!-- Reset password, in Spanish: accounts whose user_metadata.daylab_locale is "es" (Daylab writes it
+     with Spanish on). Every other account, including those without the key, gets the Russian +
+     English email that follows, unchanged. Paste the whole file into Supabase → Authentication → Emails. -->
+<!doctype html>
+<html lang="es">
+<body style="margin:0;padding:0;background:#fbfaf9;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fbfaf9;">
+    <tr>
+      <td align="center" style="padding:32px 16px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border:1px solid #e3e1df;border-radius:12px;font-family:'Golos Text',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+          <tr>
+            <td style="padding:28px 28px 0 28px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="padding:0 0 24px 0;"><img src="{{ .SiteURL }}/brand/lockup-email.png" width="112" height="32" alt="daylab" style="display:block;border:0;outline:none;"></td>
+          </tr>
+          <tr>
+            <td style="padding:0 0 8px 0;font-size:20px;line-height:28px;font-weight:600;color:#1a1816;">Nueva contraseña</td>
+          </tr>
+          <tr>
+            <td style="padding:0 0 20px 0;font-size:15px;line-height:23px;color:#4a4744;">Toca el botón para crear una nueva contraseña para {{ .Email }}.</td>
+          </tr>
+          <tr>
+            <td style="padding:0 0 16px 0;">
+              <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;redirect_to={{ .RedirectTo }}" style="display:inline-block;background:#cc3529;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;line-height:20px;padding:12px 20px;border-radius:10px;">Crear nueva contraseña</a>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 0 4px 0;font-size:13px;line-height:20px;color:#656360;">El enlace funciona una sola vez y en cualquier navegador. Si no lo pediste, no tienes que hacer nada: tu contraseña sigue siendo la misma.</td>
+          </tr>
+          <tr>
+            <td style="padding:0;font-size:12px;line-height:18px;color:#6f6c69;">Si el botón no se abre, usa este enlace:<br><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery" style="color:#cc3529;word-break:break-all;">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery</a></td>
+          </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:24px 28px 28px 28px;font-size:12px;line-height:18px;color:#6f6c69;">Daylab · {{ .SiteURL }}</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+{{ else }}<!-- Reset password
      Russian first, then English. The link goes to /auth/confirm (token_hash + verifyOtp on the
      server), so it works in any browser. Paste into Supabase → Authentication → Emails. -->
 <!doctype html>
@@ -63,3 +108,4 @@
   </table>
 </body>
 </html>
+{{ end }}

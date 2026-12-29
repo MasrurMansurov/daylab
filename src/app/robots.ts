@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next"
 
+import { locales } from "@/i18n"
+
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
 
 /**
@@ -11,7 +13,7 @@ const APP = ["/dashboard", "/experiments", "/progress", "/habits", "/friends", "
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: [...APP.flatMap((p) => [`/en${p}`, `/ru${p}`]), "/auth/"] },
+    rules: { userAgent: "*", allow: "/", disallow: [...APP.flatMap((p) => locales.map((l) => `/${l}${p}`)), "/auth/"] },
     sitemap: `${SITE}/sitemap.xml`,
   }
 }

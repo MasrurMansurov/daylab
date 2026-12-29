@@ -17,7 +17,12 @@ export function LanguageCard() {
         <CardDescription>{t.settings.language.text}</CardDescription>
       </CardHeader>
       <CardContent>
-        <div role="radiogroup" aria-label={t.settings.language.title} className="grid grid-cols-2 gap-1 rounded-lg border bg-muted/40 p-1">
+        {/* one column per language served: two, or three with Spanish on */}
+        <div
+          role="radiogroup"
+          aria-label={t.settings.language.title}
+          className={cn("grid gap-1 rounded-lg border bg-muted/40 p-1", locales.length > 2 ? "grid-cols-3" : "grid-cols-2")}
+        >
           {locales.map((l) => (
             <button
               key={l}

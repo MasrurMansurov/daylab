@@ -24,6 +24,7 @@ import postgres from "npm:postgres@3.4.5"
 import webpush from "npm:web-push@3.6.7"
 
 import { BRAND_NAME, LAB_TONIGHT_B, tonight } from "./lab.ts"
+import { PUSH_ES } from "./text-es.ts"
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { prepare: false, max: 3 })
 // the VAPID contact (any https URL or mailto:); not tied to the site's domain
@@ -157,7 +158,7 @@ async function dueHabits(userId: string, localDate: string, scope: { only?: stri
     order by h.position, h.created_at`
 }
 
-type Locale = "en" | "ru"
+type Locale = "en" | "ru" | "es"
 
 const ruPlural = (n: number, one: string, few: string, many: string) => {
   const rule = new Intl.PluralRules("ru-RU").select(n)
@@ -234,9 +235,13 @@ const TEXT = {
     labLast: "Оцените энергию за сегодня — это результат последней ночи. После этого откроется ваш результат.",
     labLastMood: "Оцените настроение за сегодня — это результат последней ночи. После этого откроется ваш результат.",
   },
+  es: { ...PUSH_ES, testTitle: BRAND_NAME },
 } satisfies Record<Locale, unknown>
 
-const asLocale = (value: unknown): Locale => (value === "ru" ? "ru" : "en")
+// Spanish has every key of English, with the same arguments (also src/lib/push-es.test.ts)
+TEXT.es satisfies typeof TEXT.en
+
+const asLocale = (value: unknown): Locale => (value === "ru" ? "ru" : value === "es" ? "es" : "en")
 
 const short = (s: string, n = 28) => (s.length > n ? `${s.slice(0, n - 1)}…` : s)
 

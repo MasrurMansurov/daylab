@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/json-ld"
 import { NightCell } from "@/components/lab/night-cell"
 import { Link } from "@/components/link"
 import { Button } from "@/components/ui/button"
-import { ARTICLES, articleBySlug, citeOf, GUIDES_INDEX, urlOf, type ArticleBlock } from "@/content/articles"
+import { ARTICLES, articleBySlug, citeOf, GUIDES_INDEX, guidesIn, urlOf, type ArticleBlock } from "@/content/articles"
 import { formatDay, type Locale } from "@/i18n"
 import { getT } from "@/i18n/server"
 import { BRAND_NAME } from "@/lib/brand"
@@ -18,6 +18,10 @@ import { cn } from "@/lib/utils"
 
 type Props = { params: Promise<{ slug: string }> }
 
+/**
+ * Every guide in every language: Cache Components wants at least one result per language, and
+ * where /guides isn't open yet (Spanish) the page itself answers 404 (guidesIn below).
+ */
 export function generateStaticParams() {
   return ARTICLES.map((a) => ({ slug: a.slug }))
 }
@@ -26,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const a = articleBySlug(slug)
   const { locale } = await getT()
-  if (!a) return {}
+  if (!a || !guidesIn(locale)) return {}
   const text = a[locale]
   return { title: text.metaTitle, description: text.metaDescription, ...indexableMetadata(locale, `/guides/${slug}`) }
 }
@@ -35,8 +39,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function GuidePage({ params }: Props) {
   const { slug } = await params
   const a = articleBySlug(slug)
-  if (!a) notFound()
   const { locale } = await getT()
+  if (!a || !guidesIn(locale)) notFound()
   const g = a[locale]
   const url = `${SITE_URL}/${locale}/guides/${slug}`
   const checked = formatDay(locale, a.updated, { day: "numeric", month: "long", year: "numeric" })

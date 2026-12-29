@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next"
 
 import { LEGAL_UPDATED } from "@/content/legal"
-import { locales } from "@/i18n"
+import { localesOf } from "@/i18n"
 import { alternatesFor, INDEXABLE_PATHS, SITE_URL } from "@/lib/seo"
 
 const absolute = (path: string) => `${SITE_URL}${path}`
@@ -12,8 +12,9 @@ const absolute = (path: string) => `${SITE_URL}${path}`
  * Sign-in, the app, invites and the year recap are noindex and stay out.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
+  // each page in the languages it exists in (Spanish only with its flag on, and never /guides yet)
   return INDEXABLE_PATHS.flatMap((path) =>
-    locales.map((locale) => {
+    localesOf(path).map((locale) => {
       const languages = alternatesFor(locale, path)!.languages as Record<string, string>
       return {
         url: absolute(`/${locale}${path}`),

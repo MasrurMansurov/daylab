@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
 
-import { isLocale, LOCALE_COOKIE, localeFromAcceptLanguage, splitLocale } from "@/i18n/config"
+import { isLocale, LOCALE_COOKIE, localeFromAcceptLanguage, localePattern, splitLocale } from "@/i18n/config"
 
 import { isLegacyHost, MOVED_PATH_HEADER, servedOnLegacyHost } from "./domain-move"
 
@@ -16,7 +16,7 @@ export function legacyHostResponse(request: NextRequest): NextResponse | null {
   // address): everyone gets the plain redirect, the moving page included. This is how the move
   // ends: remove SUPABASE_SECRET_KEY, redeploy, then revoke the key in Supabase.
   const canHandOver = Boolean(process.env.SUPABASE_SECRET_KEY)
-  const movingPage = /^\/(en|ru)\/moving\/?$/.test(pathname)
+  const movingPage = new RegExp(`^/${localePattern()}/moving/?$`).test(pathname)
   if (servedOnLegacyHost(pathname) && (canHandOver || !movingPage)) return null
 
   // an old tab still running the app: its Server Actions keep working until it reloads

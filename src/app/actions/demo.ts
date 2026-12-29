@@ -7,6 +7,7 @@ import { z } from "zod"
 import { joinPage } from "@/lib/auth-links"
 
 import { getActionLocale, getActionT, localeRedirect } from "@/i18n/server"
+import { guestSignIn } from "@/i18n/account"
 import { getCurrentUser } from "@/lib/data"
 import { DEFAULT_TIMEZONE, isValidTimezone, logicalToday, parseDayStart, TIMEZONE_COOKIE } from "@/lib/dates"
 import { authErrorKey } from "@/lib/auth-errors"
@@ -26,7 +27,8 @@ export async function startDemo(source?: DemoSource): Promise<ActionResult> {
   if (await getCurrentUser()) return localeRedirect("/dashboard")
 
   const supabase = await createClient()
-  const { error } = await supabase.auth.signInAnonymously()
+  // the guest's language, for the emails once they save their progress ({{ .Data.daylab_locale }})
+  const { error } = await supabase.auth.signInAnonymously(guestSignIn(locale))
   if (error) return { ok: false, error: error.status === 429 ? t.demo.rateLimited : t.demo.unavailable }
 
   const tz = (await cookies()).get(TIMEZONE_COOKIE)?.value
@@ -61,7 +63,7 @@ async function savedUrl(back?: string) {
  *
  * It's the same user throughout, so nothing moves. With "Confirm email" off the email and
  * password apply at once. With it on, Supabase keeps the address as `new_email` and sends a
- * link; the password is set now (checked locally with GoTrue v2.199, production's version),
+ * link; the password is set now (checked locally with GoTrue v2.199; production runs v2.200.0 since December 2026, unchanged here),
  * and until the link is opened the user is still a guest: the demo keeps working and the data
  * waits (the nightly cleanup removes guests only after 7 days without activity). The link signs the person in
  * through /auth/callback and lands on Today with "your progress is saved".

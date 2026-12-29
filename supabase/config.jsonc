@@ -287,18 +287,21 @@
 
       // The emails, in Russian and English, with links that work in any browser (/auth/confirm,
       // token_hash + verifyOtp on the server). Production uses the same HTML, pasted into the
-      // dashboard (Authentication → Emails); keep the two in sync.
+      // dashboard (Authentication → Emails); keep the two in sync. Spanish for accounts with
+      // user_metadata.daylab_locale = "es", in the subject and the body; everyone else gets the
+      // Russian + English email as before (the "else" branch is the old text, unchanged). The
+      // value is compared as a string (printf "%v"): no key, null or a number never fails the email.
       "template": {
         "confirmation": {
-          "subject": "Подтвердите почту · Confirm your email",
+          "subject": "{{ $l := printf \"%v\" .Data.daylab_locale }}{{ if eq $l \"es\" }}Confirma tu correo{{ else }}Подтвердите почту · Confirm your email{{ end }}",
           "content_path": "./supabase/templates/confirmation.html"
         },
         "email_change": {
-          "subject": "Подтвердите новый адрес · Confirm your new address",
+          "subject": "{{ $l := printf \"%v\" .Data.daylab_locale }}{{ if eq $l \"es\" }}Confirma tu nuevo correo{{ else }}Подтвердите новый адрес · Confirm your new address{{ end }}",
           "content_path": "./supabase/templates/email_change.html"
         },
         "recovery": {
-          "subject": "Новый пароль · Set a new password",
+          "subject": "{{ $l := printf \"%v\" .Data.daylab_locale }}{{ if eq $l \"es\" }}Nueva contraseña{{ else }}Новый пароль · Set a new password{{ end }}",
           "content_path": "./supabase/templates/recovery.html"
         }
       },

@@ -10,6 +10,15 @@ const OFFLINE_HTML = `<!doctype html><html><head><meta charset="utf-8"><meta nam
 <title>Daylab — offline</title><style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#fbfaf7;color:#1d1a15;text-align:center;padding:24px}
 p{color:#66635c;max-width:320px}@media(prefers-color-scheme:dark){body{background:#110f0c;color:#f2f0ec}p{color:#a8a49c}}</style></head>
 <body><div><h1>You're offline · Нет сети</h1><p>Open Daylab once while online and it will work offline next time.<br><br>Откройте Daylab один раз при подключении — и в следующий раз он заработает без сети.</p></div></body></html>`
+// /es/… pages get it in Spanish (a draft until a native speaker reads it, docs/i18n-es/glossary.md);
+// every other page gets the one above, unchanged
+const OFFLINE_HTML_ES = OFFLINE_HTML.replace("<html>", '<html lang="es">')
+  .replace("<title>Daylab — offline</title>", "<title>Daylab — sin conexión</title>")
+  .replace(
+    /<body>.*<\/body>/,
+    "<body><div><h1>Sin conexión</h1><p>Abre Daylab una vez con conexión y la próxima vez funcionará sin ella.</p></div></body>"
+  )
+const offlinePage = (url) => (/^\/es(?:\/|$)/.test(url.pathname) ? OFFLINE_HTML_ES : OFFLINE_HTML)
 
 self.addEventListener("install", () => self.skipWaiting())
 self.addEventListener("activate", (event) =>
@@ -67,7 +76,7 @@ self.addEventListener("fetch", (event) => {
         } catch {
           return (
             (await cache.match(request)) ||
-            new Response(OFFLINE_HTML, { headers: { "Content-Type": "text/html; charset=utf-8" } })
+            new Response(offlinePage(url), { headers: { "Content-Type": "text/html; charset=utf-8" } })
           )
         }
       })()

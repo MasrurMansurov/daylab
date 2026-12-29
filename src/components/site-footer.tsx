@@ -3,7 +3,7 @@ import { Suspense } from "react"
 import { BRAND_NAME } from "@/lib/brand"
 import { LanguageLinks } from "@/components/language-switcher"
 import { Link } from "@/components/link"
-import { GUIDES_INDEX } from "@/content/articles"
+import { GUIDES_INDEX, guidesIn } from "@/content/articles"
 import { LogoMark } from "@/components/logo"
 import { getT } from "@/i18n/server"
 import { REPO_URL } from "@/lib/seo"
@@ -40,9 +40,12 @@ export async function SiteFooter() {
             <Link href="/templates" className={link}>
               {t.guides.link}
             </Link>
-            <Link href="/guides" className={link}>
-              {GUIDES_INDEX[locale].footer}
-            </Link>
+            {/* only where the guides exist (not in Spanish yet) */}
+            {guidesIn(locale) && (
+              <Link href="/guides" className={link}>
+                {GUIDES_INDEX[locale].footer}
+              </Link>
+            )}
             <Link href="/habit-tracker-printable" className={link}>
               {t.printable.link}
             </Link>
