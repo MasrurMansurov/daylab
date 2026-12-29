@@ -1,5 +1,5 @@
 import { BRAND_NAME } from "../lib/brand"
-import { englishUntilTranslated, type Locale } from "@/i18n"
+import type { Locale } from "@/i18n"
 
 export type LegalDoc = {
   title: string
@@ -13,7 +13,7 @@ export type LegalDoc = {
 export const LEGAL_UPDATED = "2026-12-27"
 export const CONTACT_URL = "https://github.com/MasrurMansurov/daylab/issues"
 
-const privacy: Record<Locale, LegalDoc> = englishUntilTranslated({
+const privacy: Record<Locale, LegalDoc> = {
   en: {
     title: "Privacy Policy",
     updated: "Last updated",
@@ -212,9 +212,108 @@ const privacy: Record<Locale, LegalDoc> = englishUntilTranslated({
       },
     ],
   },
-})
+  es: {
+    title: "Política de privacidad",
+    updated: "Última actualización",
+    intro:
+      `${BRAND_NAME} es una app de hábitos gratis que crea y mantiene Masrur Mansurov como proyecto personal. Esta política explica qué datos guarda la app, para qué, quién los trata y cómo mantienes el control sobre ellos. No vendemos tus datos ni mostramos anuncios. Esta es una traducción: si difiere de la versión en inglés, prevalece la versión en inglés.`,
+    description: `Qué datos guarda ${BRAND_NAME} y para qué, cada cookie que usa, quién trata tus datos y cómo exportarlos o eliminarlos. No vendemos datos ni mostramos anuncios.`,
+    sections: [
+      {
+        heading: "Qué recogemos",
+        items: [
+          "Cuenta: tu correo electrónico y una contraseña guardada de forma segura (con hash), o tu perfil básico de GitHub/Google (nombre, correo, foto) si inicias sesión con ellos.",
+          "Perfil: nombre de usuario, nombre visible, biografía, foto de perfil y si tu perfil es público.",
+          "Tu actividad: hábitos, días marcados, notas en los días marcados y las personas que sigues. Cada cambio en un día marcado (hecho, hecho en versión mini, deshecho, y si vino de la app, de una notificación o de los pasos) se guarda como registro; solo tú lo ves y está en tu exportación JSON.",
+          "Cómo te sientes: las puntuaciones de ánimo y energía (1–5) que das a un día. Solo tú las ves; se usan para comparar días con y sin un hábito.",
+          "Experimentos, si te unes a uno: qué experimento, las fechas de la temporada de cada ronda, el orden al azar de tus noches, tus respuestas opcionales a «¿se cumplió?» y tu decisión al final (mantenerlo, dejarlo o repetirlo). Solo tú los ves; tu resultado se calcula a partir de ellos y de tus puntuaciones.",
+          "Recompensas del perfil: el banner o el color de acento que recibes de vez en cuando tras marcar un día, y el día en que lo recibiste.",
+          "Pactos y retos: a quién invitas, con qué hábito te comprometes y tus días marcados en él. Las fotos y notas de prueba que añades a un día marcado de un pacto.",
+          "Recordatorios: la hora, la zona horaria y el idioma que eliges, y la suscripción de notificaciones que crea tu navegador al activar los recordatorios.",
+          "De dónde llegaste la primera vez: el sitio que te envió o la etiqueta del enlace que seguiste (utm_source o ref), y la primera página que abriste. Se guarda con tu cuenta (o con tus datos sin cuenta) cuando empiezas a usar la app.",
+          "Algunas de tus acciones en la app, cada una con su hora y algunos detalles (por ejemplo, qué experimento): enviar, abrir o aceptar una invitación; abrir Compartir y compartir; ver y compartir tu resumen del año; empezar la demo y guardarla como cuenta; tu primer hábito en la pantalla de inicio; unirte a un experimento, abrir su resultado y tu decisión; unirte al reto abierto; las sugerencias de nuevo comienzo que viste y lo que hiciste con ellas. Se guardan con tu cuenta y se eliminan con ella.",
+          "Estadísticas de uso: visitas anónimas a páginas y métricas de rendimiento (Vercel Web Analytics y Speed Insights). No usan cookies ni te identifican.",
+        ],
+      },
+      {
+        heading: "Para qué lo usamos",
+        items: [
+          "Para que el servicio funcione: iniciar tu sesión, guardar tus hábitos y mostrar tus estadísticas y rachas.",
+          "Para enviar los recordatorios que pediste, y solo los días con hábitos pendientes.",
+          "Para mostrar tu perfil público a otras personas, solo si lo hiciste público.",
+          "Para encontrar errores y mantener la app rápida.",
+          "Para entender de dónde llega la gente y qué funciones usa. No para publicidad: no vendemos estos datos ni los pasamos a nadie, salvo a los servicios de abajo sobre los que funciona Daylab.",
+        ],
+        paragraphs: ["La base legal es la ejecución de nuestro acuerdo contigo (las Condiciones) y, para la analítica, nuestro interés legítimo en un servicio que funcione."],
+      },
+      {
+        heading: "Qué pueden ver otras personas",
+        paragraphs: [
+          "Por defecto tu perfil es privado. Si lo haces público, cualquiera con el enlace puede ver tu nombre, foto, biografía, hábitos activos, rachas, mapa de actividad y logros conseguidos. Las notas, los hábitos archivados y tu correo nunca son públicos.",
+          "En un pacto o un reto, los demás participantes ven tu nombre, tu foto y tus días marcados en el único hábito con el que te comprometiste, aunque tu perfil sea privado. Una foto o nota de prueba solo la ve la otra persona del pacto, y solo después de haber marcado ese día.",
+        ],
+      },
+      {
+        heading: "Quién trata tus datos",
+        items: [
+          "Supabase: base de datos, inicio de sesión y almacenamiento de archivos, alojados en Fráncfort, Alemania (UE).",
+          "Vercel: alojamiento; el código del servidor se ejecuta en Fráncfort y las páginas se entregan a través de una red global.",
+          "GitHub o Google: solo si eliges iniciar sesión con ellos.",
+          "El servicio de notificaciones de tu navegador (por ejemplo, Google, Apple, Mozilla): para entregar los recordatorios.",
+          "Anthropic (Claude): solo si pides la carta de la semana escrita por IA: los nombres de los hábitos que no son privados, los números de esa semana y tu ánimo y energía medios (sin notas, fotos ni correo).",
+          "Resend: envía nuestros correos: confirmar tu dirección, una nueva contraseña, un cambio de dirección. Recibe tu correo electrónico y el mensaje.",
+          "Have I Been Pwned: comprueba si tu nueva contraseña apareció en una filtración de datos, cuando creas una cuenta, guardas como cuenta el progreso sin cuenta o eliges una nueva contraseña. Nunca enviamos la contraseña: el servicio recibe solo los primeros 5 caracteres de su hash SHA-1 y no sabe quién eres.",
+        ],
+        paragraphs: ["Estos proveedores, salvo Have I Been Pwned, tratan los datos en nuestro nombre según sus propias condiciones de protección de datos. Have I Been Pwned no recibe de nosotros ningún dato personal: solo el inicio de un hash que coincide con muchas contraseñas."],
+      },
+      {
+        heading: "Cookies y almacenamiento local",
+        items: [
+          "Cookie de sesión (sb-…-auth-token): mantiene tu sesión iniciada, con cuenta o sin ella. Se elimina al cerrar la sesión y dura como máximo 400 días.",
+          "Cookie de idioma (NEXT_LOCALE): el idioma que elegiste, durante 1 año.",
+          "Cookie de zona horaria (tz): tu zona horaria, para que la app cuente tu «hoy» según tu reloj. 1 año.",
+          "Cookie de origen (st_attr): de dónde llegaste la primera vez (el sitio o la etiqueta del enlace, y la primera página). 90 días; cuando empiezas a usar la app, se guarda con tu cuenta.",
+          "Cookie de invitación (st_invite): el enlace de invitación que abriste, para que al crear tu cuenta quedes en contacto con quien te invitó. 30 días.",
+        ],
+        paragraphs: [
+          "Estas son todas las cookies que usa el sitio. Ninguna es para publicidad, y ninguna otra empresa pone cookies en el sitio; las estadísticas de Vercel no usan ninguna.",
+          "La app también guarda algunas cosas en el almacenamiento local de tu navegador, y se quedan en tu dispositivo: tu tema claro u oscuro, si la barra lateral está contraída, los días marcados sin conexión hasta que se envían, el ajuste del sonido del recordatorio, las indicaciones que ya viste, el año en píxeles que rellenas en el sitio y notas breves de la visita actual. Las páginas que abriste se guardan en la caché del navegador para que se abran sin conexión.",
+        ],
+      },
+      {
+        heading: "Cuánto tiempo lo guardamos",
+        paragraphs: [
+          "Guardamos tus datos mientras exista tu cuenta. Cuando eliminas tu cuenta, tu perfil, hábitos, días marcados, notas, puntuaciones de ánimo y energía, experimentos, recompensas del perfil, seguimientos, recordatorios y foto se eliminan al momento; pueden quedar copias en las copias de seguridad de los proveedores de alojamiento por poco tiempo, hasta que se sobrescriben.",
+          "De dónde llegaste y tus acciones en la app se guardan con tu cuenta y se eliminan con ella. Las cookies duran lo indicado arriba.",
+          "Las fotos de prueba de los pactos se guardan 30 días, y se eliminan antes si el pacto termina.",
+          "Modo sin cuenta: tus hábitos y días marcados se eliminan tras 7 días sin actividad (un día marcado, deshacer o un hábito nuevo), y como muy tarde 60 días después de empezar. Guardar tu progreso como cuenta los conserva. Cuando se eliminan unos datos sin cuenta, solo guardamos estadísticas anónimas de la primera semana: cómo empezaste (un hábito inicial, la demo o el registro), el primer día, el tiempo hasta el primer día marcado, qué días de los primeros tuvieron algo marcado y si se convirtió en cuenta; sin cuenta, correo ni nombres de hábitos.",
+        ],
+      },
+      {
+        heading: "Tus derechos y controles",
+        items: [
+          "Acceder y descargar: Ajustes → Tus datos → Exportar CSV.",
+          "Corregir: edita tu perfil y tus hábitos cuando quieras.",
+          "Eliminar: Ajustes → Tus datos → Eliminar la cuenta.",
+          "Hacer privado tu perfil o desactivar los recordatorios en Ajustes.",
+          "Según dónde vivas (por ejemplo, el RGPD en la UE), también puedes oponerte al tratamiento o reclamar ante tu autoridad de protección de datos.",
+        ],
+      },
+      {
+        heading: "Menores",
+        paragraphs: [`${BRAND_NAME} no está pensado para menores de 16 años. Si crees que un menor creó una cuenta, contáctanos y la eliminaremos.`],
+      },
+      {
+        heading: "Cambios y contacto",
+        paragraphs: [
+          "Si esta política cambia, actualizaremos la fecha de arriba; los cambios importantes se anunciarán en la app. Preguntas o solicitudes: abre un issue en el repositorio del proyecto en GitHub (enlace abajo).",
+        ],
+      },
+    ],
+  },
+}
 
-const terms: Record<Locale, LegalDoc> = englishUntilTranslated({
+const terms: Record<Locale, LegalDoc> = {
   en: {
     title: "Terms of Use",
     updated: "Last updated",
@@ -333,7 +432,66 @@ const terms: Record<Locale, LegalDoc> = englishUntilTranslated({
       },
     ],
   },
-})
+  es: {
+    title: "Condiciones de uso",
+    updated: "Última actualización",
+    intro:
+      `Estas condiciones se aplican cuando usas ${BRAND_NAME}. Al crear una cuenta las aceptas. En resumen: es un proyecto personal gratis, úsalo de forma justa, tus datos son tuyos. Esta es una traducción: si difiere de la versión en inglés, prevalece la versión en inglés.`,
+    sections: [
+      {
+        heading: "El servicio",
+        paragraphs: [
+          `Masrur Mansurov ofrece ${BRAND_NAME} de forma gratuita. Las funciones pueden cambiar, y el servicio puede pausarse o cerrarse; si se cierra, avisaremos con tiempo razonable para que puedas exportar tus datos.`,
+        ],
+      },
+      {
+        heading: "Tu cuenta",
+        items: [
+          "Debes tener al menos 16 años.",
+          "Guarda bien tu contraseña: eres responsable de la actividad de tu cuenta.",
+          "Una persona por cuenta; no te hagas pasar por otras personas ni elijas nombres de usuario engañosos.",
+        ],
+      },
+      {
+        heading: "Tu contenido",
+        paragraphs: [
+          "Los hábitos, las notas, tu perfil y tu foto siguen siendo tuyos. Solo nos das el permiso necesario para guardarlos y mostrarlos según funciona la app, incluido tu perfil público si lo activas. Puedes exportarlo o eliminarlo todo en cualquier momento.",
+        ],
+      },
+      {
+        heading: "Uso aceptable",
+        items: [
+          "Nada de contenido ilegal, de odio o de acoso en nombres de usuario, biografías, fotos o nombres de hábitos.",
+          "No intentes acceder a datos de otras personas, romper la seguridad ni sobrecargar el servicio.",
+          "No uses herramientas automáticas para crear cuentas ni para extraer perfiles.",
+        ],
+        paragraphs: ["Podemos retirar contenido o suspender cuentas que incumplan estas reglas."],
+      },
+      {
+        heading: "Código fuente y marca",
+        paragraphs: [
+          `El código fuente de la app es abierto, con licencia MIT. El nombre y el logotipo de ${BRAND_NAME} identifican este servicio; no presentes una copia como el ${BRAND_NAME} oficial.`,
+        ],
+      },
+      {
+        heading: "Sin garantía, responsabilidad limitada",
+        paragraphs: [
+          `El servicio se ofrece «tal cual», sin garantías de ningún tipo. En la medida en que la ley lo permita, no respondemos por datos perdidos, recordatorios que no llegaron ni daños indirectos. ${BRAND_NAME} es una herramienta de motivación, no un consejo médico ni psicológico.`,
+        ],
+      },
+      {
+        heading: "Dejar de usarlo",
+        paragraphs: ["Puedes dejarlo en cualquier momento eliminando tu cuenta en Ajustes."],
+      },
+      {
+        heading: "Cambios y contacto",
+        paragraphs: [
+          "Podemos actualizar estas condiciones; la fecha de arriba muestra la última versión, y los cambios importantes se anunciarán en la app. Preguntas: abre un issue en el repositorio del proyecto en GitHub (enlace abajo).",
+        ],
+      },
+    ],
+  },
+}
 
 export const LEGAL = { privacy, terms }
 export type LegalKind = keyof typeof LEGAL

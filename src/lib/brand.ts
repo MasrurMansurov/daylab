@@ -16,7 +16,7 @@ export const BRAND_NAME = "Daylab"
 /** Lowercase, for the wordmark and download file names. */
 export const BRAND_SLUG = "daylab"
 
-export const BRAND_TAGLINE = { en: "Habits, honestly.", ru: "Честно о привычках." } as const
+export const BRAND_TAGLINE = { en: "Habits, honestly.", ru: "Честно о привычках.", es: "Hábitos, con honestidad." } as const
 
 /** Paper, ink and coral (globals.css), as hex for places that can't read CSS variables: manifest, theme-color, emails. */
 export const BRAND_COLORS = {

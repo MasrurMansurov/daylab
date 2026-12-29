@@ -32,6 +32,17 @@ describe("experimentFor — an experiment that tests what a habit is about", () 
     expect(experimentFor("Sidewalk chalk with kids")).toBeNull() // not "walk"
   })
 
+  it("in Spanish too, without taking «diario» (daily) for a diary", () => {
+    expect(experimentFor("Caminar 30 minutos")?.slug).toBe("evening-walk")
+    expect(experimentFor("Escribir un diario")?.slug).toBe("three-lines")
+    expect(experimentFor("Sin cafeína después de comer")?.slug).toBe("no-late-caffeine")
+    expect(experimentFor("Acostarme antes de las 23:00")?.slug).toBe("bed-by-23")
+    expect(experimentFor("Una hora sin pantallas")?.slug).toBe("screens-off")
+    expect(experimentFor("Ejercicio diario")).toBeNull()
+    expect(experimentFor("Leer antes de dormir")).toBeNull()
+    expect(experimentFor("Llamar por teléfono a mamá")).toBeNull()
+  })
+
   it("suggests nothing when nothing fits — never the January experiment", () => {
     expect(experimentFor("Читать 10 страниц")).toBeNull()
     expect(experimentFor("Drink a glass of water")).toBeNull()

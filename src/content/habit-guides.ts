@@ -1,5 +1,5 @@
 import { BRAND_NAME } from "../lib/brand"
-import { englishUntilTranslated, type Locale } from "@/i18n"
+import type { Locale } from "@/i18n"
 import type { TemplateKey } from "@/lib/templates"
 
 /**
@@ -49,7 +49,7 @@ export const GUIDE_EXPERIMENTS: Partial<Record<TemplateKey, string[]>> = {
  * The template pages' own words for the if-then source and the experiment block. Kept here, not in
  * the dictionaries: those are shared with the experiments (the founder, 29 Dec 2026).
  */
-export const GUIDE_PAGE_COPY: Record<Locale, { cuesSource: string; testTitle: string; testLead: string; testHow: string }> = englishUntilTranslated({
+export const GUIDE_PAGE_COPY: Record<Locale, { cuesSource: string; testTitle: string; testLead: string; testHow: string }> = {
   en: {
     cuesSource: "Gollwitzer & Sheeran, 2006",
     testTitle: "Does it work for you?",
@@ -62,11 +62,17 @@ export const GUIDE_PAGE_COPY: Record<Locale, { cuesSource: string; testTitle: st
     testLead: `${BRAND_NAME} может проверить это вместе с вами за 28 ночей: жребий решает, в какие ночи вы это делаете, утренняя оценка — результат, а после последней ночи вы увидите, была ли разница.`,
     testHow: "Как устроена честная проверка",
   },
-})
+  es: {
+    cuesSource: "Gollwitzer & Sheeran, 2006",
+    testTitle: "¿Te funciona a ti?",
+    testLead: `${BRAND_NAME} puede ponerlo a prueba contigo durante 28 noches: un sorteo decide en qué noches lo haces, tu puntuación de la mañana es el resultado y, después de la última noche, ves si hubo una diferencia.`,
+    testHow: "Cómo funciona una prueba justa",
+  },
+}
 
 export const slugToKey = (slug: string) => (Object.entries(GUIDE_SLUGS).find(([, s]) => s === slug)?.[0] ?? null) as TemplateKey | null
 
-const GUIDE_TEXTS: Record<TemplateKey, { en: HabitGuide; ru: HabitGuide }> = {
+const GUIDE_TEXTS: Record<TemplateKey, Record<Locale, HabitGuide>> = {
   water: {
     en: {
       title: "Drink water habit",
@@ -94,6 +100,20 @@ const GUIDE_TEXTS: Record<TemplateKey, { en: HabitGuide; ru: HabitGuide }> = {
       pitfalls: [
         { t: "Нет видимой подсказки", d: "Бутылку в сумке забывают, бутылка на столе сама напоминает." },
         { t: "Погоня за цифрой", d: "Подсчёт миллилитров превращает простую привычку в обязанность — начните с нескольких стаканов в фиксированные моменты." },
+      ],
+    },
+    es: {
+      title: "Hábito de beber agua",
+      metaTitle: "Rastreador del hábito de beber agua: plantilla gratis y consejos",
+      metaDescription: `Crea un hábito de beber agua que dure: señales «si…, entonces…», una versión mini para los días con prisa, pasos y errores comunes. Regístralo gratis en ${BRAND_NAME}.`,
+      intro: "Beber suficiente agua es uno de los hábitos más fáciles de empezar y de olvidar. El truco no es la fuerza de voluntad, sino un momento fijo y una botella a la vista. Cuánto es suficiente cambia de una persona a otra: aquí el objetivo es la constancia, no una cifra mágica.",
+      frequency: "Todos los días",
+      cues: ["Cuando me siento a trabajar, lleno mi botella", "Después de cada comida, bebo un vaso de agua", "Cuando preparo café, primero bebo un vaso de agua"],
+      mini: "Un vaso de agua: en un día con prisa también cuenta y mantiene la racha.",
+      steps: ["Un vaso nada más despertar", "Una botella llena en la mesa antes del mediodía", "Un vaso con la cena"],
+      pitfalls: [
+        { t: "Sin una señal visible", d: "Una botella en la mochila se olvida; una botella en la mesa es un recordatorio." },
+        { t: "Perseguir una cifra", d: "Contar mililitros exactos convierte un hábito sencillo en una carga: empieza con unos vasos en momentos fijos." },
       ],
     },
   },
@@ -126,6 +146,20 @@ const GUIDE_TEXTS: Record<TemplateKey, { en: HabitGuide; ru: HabitGuide }> = {
         { t: "Мучить скучную книгу", d: "Бросить книгу — нормально. Привычка — это чтение, а не дочитывание каждой книги." },
       ],
     },
+    es: {
+      title: "Hábito de leer cada día",
+      metaTitle: "Rastreador del hábito de lectura: leer cada día, plantilla gratis",
+      metaDescription: `Crea un hábito de lectura diario: empieza con 10 páginas, una versión mini de 1 página, señales «si…, entonces…» y pasos. Registra tu racha de lectura gratis en ${BRAND_NAME}.`,
+      intro: "Leer cada día suma más rápido de lo que parece: diez páginas al día son una docena de libros al año. Lo que frena a la mayoría no es el tiempo, sino la fricción: el libro está en otra habitación y el teléfono, más cerca. Haz que el libro sea lo más fácil de alcanzar en un momento fijo.",
+      frequency: "Todos los días",
+      cues: ["Antes de dormir, leo 10 páginas", "En el tren al trabajo, abro el libro en vez del teléfono", "Después de comer, leo 10 minutos"],
+      mini: "Una página: abre el libro y lee una. A menudo se convierte en diez.",
+      steps: ["Deja el libro en la almohada o en la mesa", "El teléfono, en otra habitación", "Lee 10 páginas"],
+      pitfalls: [
+        { t: "Esperar una hora libre", d: "Los bloques grandes rara vez llegan. Diez páginas caben en casi cualquier día." },
+        { t: "Forzar un libro aburrido", d: "Está bien dejar un libro. El hábito es leer, no terminar cada título." },
+      ],
+    },
   },
   walk: {
     en: {
@@ -154,6 +188,20 @@ const GUIDE_TEXTS: Record<TemplateKey, { en: HabitGuide; ru: HabitGuide }> = {
       pitfalls: [
         { t: "Ждать хорошей погоды", d: "Заранее решите, что короткая прогулка засчитывается в любую погоду — мини-версия как раз для этого." },
         { t: "Нет конкретного времени", d: "«Когда-нибудь сегодня» обычно превращается в «никогда». Выберите момент, после которого вы идёте." },
+      ],
+    },
+    es: {
+      title: "Hábito de caminar cada día",
+      metaTitle: "Rastreador del hábito de caminar: 20 minutos al día, plantilla gratis",
+      metaDescription: `Convierte caminar cada día en un hábito: 20 minutos al aire libre, una versión mini de 5 minutos, señales «si…, entonces…» y pasos. Registra tu racha gratis en ${BRAND_NAME}.`,
+      intro: "Caminar cada día es la forma más suave de moverte más, despejar la cabeza y recibir luz del día. No necesita equipo ni gimnasio, solo un momento del día que llegue siempre. Átalo a algo que ya haces y deja el teléfono en el bolsillo.",
+      frequency: "Todos los días",
+      cues: ["Después de comer, camino 20 minutos", "Cuando termino de trabajar, doy una vuelta a la manzana antes de ir a casa", "Después de cenar, salgo a caminar un rato"],
+      mini: "Cinco minutos al aire libre: zapatos puestos y a la calle. Mantiene la racha en un día de lluvia.",
+      steps: ["Los zapatos junto a la puerta", "20 minutos al aire libre", "Sin teléfono, o solo con música"],
+      pitfalls: [
+        { t: "Esperar al buen tiempo", d: "Decide de antemano que una caminata corta cuenta con cualquier tiempo: para eso está la versión mini." },
+        { t: "Sin una hora fija", d: "«En algún momento de hoy» suele acabar en nunca. Elige después de qué va." },
       ],
     },
   },
@@ -186,6 +234,20 @@ const GUIDE_TEXTS: Record<TemplateKey, { en: HabitGuide; ru: HabitGuide }> = {
         { t: "Пропуск = неделя потеряна", d: "Один пропуск ничего не значит. Два подряд — момент, когда привычки угасают: вернитесь в следующий запланированный день." },
       ],
     },
+    es: {
+      title: "Hábito de entrenar",
+      metaTitle: "Rastreador del hábito de entrenar: 3 veces por semana, plantilla gratis",
+      metaDescription: `Crea un hábito de entrenar que aguante las semanas con mucho trabajo: 3 veces por semana, una versión mini de 10 flexiones, señales «si…, entonces…» y pasos. Regístralo gratis en ${BRAND_NAME}.`,
+      intro: `Un hábito de entrenar fracasa menos por falta de motivación que por un plan de todo o nada. Tres sesiones por semana, con espacio para una versión corta en los días difíciles, valen más que un plan ambicioso que abandonas la segunda semana. ${BRAND_NAME} cuenta los hábitos semanales por semanas, así que un día de descanso nunca rompe la racha.`,
+      frequency: "3 veces por semana",
+      cues: ["Después del trabajo, me pongo la ropa de entrenar", "Los lunes, miércoles y viernes por la mañana, entreno antes del desayuno", "Cuando acuesto a los niños, entreno en casa"],
+      mini: "Diez flexiones o una sesión de 10 minutos: cuenta y mantiene viva la semana.",
+      steps: ["Calentamiento, 5 minutos", "El entrenamiento principal", "Estiramientos, 5 minutos"],
+      pitfalls: [
+        { t: "Demasiado y demasiado pronto", d: "Empieza más suave de lo que crees que deberías. El dolor muscular de los primeros días es el motivo más común para dejarlo." },
+        { t: "Saltarse una sesión = abandonar la semana", d: "Un día sin entrenar no importa. Dos fallos seguidos es donde los hábitos se apagan: vuelve en el siguiente día previsto." },
+      ],
+    },
   },
   meditate: {
     en: {
@@ -214,6 +276,20 @@ const GUIDE_TEXTS: Record<TemplateKey, { en: HabitGuide; ru: HabitGuide }> = {
       pitfalls: [
         { t: "Ждать пустой головы", d: "Блуждающие мысли — это и есть практика, а не провал. Смысл в том, чтобы их замечать." },
         { t: "Слишком длинные сессии", d: "Тридцать минут в первый день редко приживаются. Десять или даже одна, но каждый день, — строят привычку." },
+      ],
+    },
+    es: {
+      title: "Hábito de meditar",
+      metaTitle: "Rastreador del hábito de meditar: 10 minutos al día, plantilla gratis",
+      metaDescription: `Empieza a meditar cada día: 10 minutos al despertar, una versión mini de 1 minuto, señales «si…, entonces…» y pasos. Registra tu racha de meditación gratis en ${BRAND_NAME}.`,
+      intro: "Meditar es fácil de empezar y difícil de mantener, porque el beneficio es silencioso y la excusa hace ruido. Átalo a los primeros minutos del día, cuando nada más ha empezado, y hazlo tan corto que no puedas decir que no. Siempre puedes quedarte más rato.",
+      frequency: "Todos los días",
+      cues: ["Nada más despertar, me siento 10 minutos", "Después de lavarme los dientes por la noche, medito", "Cuando me siento a trabajar, primero respiro despacio 3 veces"],
+      mini: "Un minuto, o tres respiraciones lentas: mantiene la racha en una mañana con prisa.",
+      steps: ["Siéntate con comodidad y pon un temporizador", "Sigue la respiración", "Una frase sobre cómo fue"],
+      pitfalls: [
+        { t: "Esperar una mente en blanco", d: "Los pensamientos que se van son la práctica, no un fracaso. Notarlos es justo la idea." },
+        { t: "Sesiones demasiado largas", d: "Treinta minutos el primer día rara vez duran. Diez, o incluso uno, cada día crean el hábito." },
       ],
     },
   },
@@ -246,6 +322,20 @@ const GUIDE_TEXTS: Record<TemplateKey, { en: HabitGuide; ru: HabitGuide }> = {
         { t: "Сдвиг на выходных", d: "Сильный сдвиг в выходные делает понедельник тяжёлым. Держите время отбоя в пределах примерно часа." },
       ],
     },
+    es: {
+      title: "Hábito de un horario de sueño",
+      metaTitle: "Rastreador del horario de sueño: a la cama a tiempo, plantilla gratis",
+      metaDescription: `Crea un horario de sueño constante: en la cama antes de las 23:00, pantallas fuera antes, una versión mini, señales «si…, entonces…» y pasos. Registra tu racha gratis en ${BRAND_NAME}.`,
+      intro: "Acostarse a una hora fija es un hábito de la tarde, no de la noche: lo que haces en la hora anterior decide cuándo te duermes de verdad. Registra la parte que controlas, apagar las pantallas y la luz a una hora fija, y deja que el resto venga solo.",
+      frequency: "Todos los días",
+      cues: ["A las 22:30, pongo el teléfono a cargar fuera del dormitorio", "Cuando pongo el lavavajillas, empiezo a prepararme para dormir", "Después de la ducha de la noche, no vuelvo a encender pantallas"],
+      mini: "Pantallas fuera 30 minutos más tarde de lo previsto: aun así es un paso en la buena dirección.",
+      steps: ["El teléfono a cargar fuera del dormitorio", "Baja las luces", "En la cama a la hora fijada"],
+      pitfalls: [
+        { t: "Registrar lo que no toca", d: "No puedes forzar el sueño, pero sí controlar cuándo se apagan las pantallas. Registra eso." },
+        { t: "El desfase del fin de semana", d: "Un gran cambio el fin de semana complica el lunes. Mantén la hora de acostarte del fin de semana a una hora de distancia, más o menos." },
+      ],
+    },
   },
   language: {
     en: {
@@ -274,6 +364,20 @@ const GUIDE_TEXTS: Record<TemplateKey, { en: HabitGuide; ru: HabitGuide }> = {
       pitfalls: [
         { t: "Только приложения, без речи", d: "Приложения хороши для серии, но добавляйте несколько минут разговора или письма каждую неделю." },
         { t: "Менять методы каждую неделю", d: "Выберите один курс и держитесь его месяц, прежде чем оценивать." },
+      ],
+    },
+    es: {
+      title: "Hábito de aprender un idioma",
+      metaTitle: "Rastreador del hábito de aprender un idioma: 15 minutos al día, gratis",
+      metaDescription: `Convierte aprender un idioma en un hábito diario: 15 minutos, 5 días por semana, una versión mini de 5 palabras, señales «si…, entonces…» y pasos. Regístralo gratis en ${BRAND_NAME}.`,
+      intro: "Los idiomas premian la frecuencia más que la intensidad: quince minutos la mayoría de los días valen más que una sesión de dos horas a la semana. Fija la hora, ten el material listo y deja que una versión de cinco palabras salve los días sin energía para más.",
+      frequency: "5 veces por semana",
+      cues: ["Después del café de la mañana, practico 15 minutos", "En el trayecto, escucho una lección", "Antes de abrir las redes sociales, repaso 5 palabras nuevas"],
+      mini: "Cinco palabras nuevas: un paso pequeño que mantiene el idioma en tu cabeza.",
+      steps: ["Repasa las palabras de ayer", "Una lección o un ejercicio nuevo", "Di o escribe tres frases"],
+      pitfalls: [
+        { t: "Solo apps, sin hablar", d: "Las apps son geniales para una racha, pero añade unos minutos de hablar o escribir cada semana." },
+        { t: "Cambiar de método cada semana", d: "Elige un curso y quédate con él un mes antes de juzgarlo." },
       ],
     },
   },
@@ -306,11 +410,25 @@ const GUIDE_TEXTS: Record<TemplateKey, { en: HabitGuide; ru: HabitGuide }> = {
         { t: "Писать только в плохие дни", d: "Хорошие дни тоже важны — они показывают, что работает." },
       ],
     },
+    es: {
+      title: "Hábito de escribir un diario",
+      metaTitle: "Rastreador del hábito de escribir un diario: tres líneas al día, plantilla gratis",
+      metaDescription: `Empieza un diario que vas a mantener: tres líneas al día, una versión mini de 1 línea, señales «si…, entonces…» e ideas para escribir. Registra tu racha gratis en ${BRAND_NAME}.`,
+      intro: "Un diario no necesita páginas. Tres líneas honestas al día, qué pasó, qué sentiste y qué harás mañana, bastan para notar patrones en un mes. Que sea corto y siempre en el mismo momento.",
+      frequency: "Todos los días",
+      cues: ["Antes de dormir, escribo tres líneas", "Cuando termino de trabajar, escribo qué salió bien", "Con el café de la mañana, escribo una intención para el día"],
+      mini: "Una línea: incluso «con cansancio, pero salí a caminar» mantiene el hábito.",
+      steps: ["Qué pasó hoy", "Cómo me sentí", "Una cosa para mañana"],
+      pitfalls: [
+        { t: "Escribir un ensayo", d: "Las entradas largas sientan genial una vez y pesan al día siguiente. Tres líneas se sostienen." },
+        { t: "Escribir solo en los días malos", d: "Los días buenos también importan: muestran lo que funciona." },
+      ],
+    },
   },
 }
 
 /** Every guide in every language (Spanish = English until stage 2c translates them). */
-export const GUIDES = Object.fromEntries(Object.entries(GUIDE_TEXTS).map(([k, texts]) => [k, englishUntilTranslated(texts)])) as Record<
+export const GUIDES = GUIDE_TEXTS as Record<
   TemplateKey,
   Record<Locale, HabitGuide>
 >
