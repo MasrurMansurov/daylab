@@ -54,6 +54,8 @@ test("join, see it on Today, leave", async ({ browser }) => {
   } finally {
     await page.goto(URL)
     await page.getByRole("button", { name: "Leave the experiment" }).click()
+    // leaving asks first (it deletes the nights and answers)
+    await page.getByRole("dialog").getByRole("button", { name: "Leave and delete" }).click()
     await expect(page.getByRole("button", { name: "Join the experiment" })).toBeVisible()
   }
 })

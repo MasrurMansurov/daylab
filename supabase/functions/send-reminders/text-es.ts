@@ -29,7 +29,7 @@ export const PUSH_ES = {
   nudgeTitle: (name: string) => `${name} te anima`,
   nudge: "Hoy aún no hay nada marcado. Un paso pequeño cuenta.",
   comebackTitle: "Ayer sin marcar",
-  comeback: (name: string) => `Marca «${name}» hoy: así vuelves y la racha empieza de nuevo.`,
+  comeback: (name: string) => `Marca «${name}» hoy: así vuelves.`,
   freshTitle: { year: "Hoy empieza un año nuevo", month: "Hoy empieza un mes nuevo" },
   fresh: (name: string) => `Buen día para retomar «${name}». Hoy basta con la versión mini.`,
   labTitle: (n: number, total: number) => `Noche ${n} de ${total} · experimento`,

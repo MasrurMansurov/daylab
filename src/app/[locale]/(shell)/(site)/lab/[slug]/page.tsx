@@ -214,6 +214,8 @@ function MySeason({ protocol, c, p, me, t, locale }: { protocol: AnyProtocol; c:
   const lastWithMorning = addDays(today, -p.outcomeLag) < p.end ? addDays(today, -p.outcomeLag) : p.end
   const elapsed = Math.max(0, diffDays(first, lastWithMorning) + 1)
   const open = revealOpen(p, me.ratings, today)
+  // the last night is over (by the run's own date: after 05:00 the next morning), the result not open yet
+  const nightsOver = today > p.end
 
   return (
     <div className="grid gap-4">
@@ -238,7 +240,8 @@ function MySeason({ protocol, c, p, me, t, locale }: { protocol: AnyProtocol; c:
       </div>
       </div>
 
-      {!me.remindersOn && !open && (
+      {/* the evening note names tonight's kind of night: none left after the last one */}
+      {!me.remindersOn && !open && !nightsOver && (
         <p className="text-sm">
           {l.remindersOff}{" "}
           <Link href="/settings#notifications" className="underline underline-offset-4">
@@ -259,7 +262,8 @@ function MySeason({ protocol, c, p, me, t, locale }: { protocol: AnyProtocol; c:
         today >= p.start && <p className="text-xs text-muted-foreground">{c.sealedUntil}</p>
       )}
 
-      {!open && <LeaveExperimentButton slug={p.slug} />}
+      {/* between the last night and the result, leaving would only throw the result away */}
+      {!open && !nightsOver && <LeaveExperimentButton slug={p.slug} />}
     </div>
   )
 }
