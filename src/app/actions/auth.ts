@@ -71,7 +71,7 @@ export async function signUp(input: AuthInput, back?: string): Promise<ActionRes
   const supabase = await createClient()
   const { data, error } = await supabase.auth.signUp({
     ...parsed.data,
-    // the account's language goes with it: the email templates read it ({{ .Data.locale }})
+    // the account's language goes with it: the email templates read it ({{ .Data.daylab_locale }})
     options: { emailRedirectTo: await confirmedUrl(back), ...accountLocale(locale) },
   })
   if (error) return failure(error)

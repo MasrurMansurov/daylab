@@ -27,10 +27,10 @@ describe("the push and the app agree on every night", () => {
 })
 
 describe("the evening push has a line for every protocol", () => {
-  it("in both languages", async () => {
+  it("in every language", async () => {
     const { LAB_TONIGHT_B } = await import("../../supabase/functions/send-reminders/lab")
     const { ALL_PROTOCOLS } = await import("./lab")
-    for (const locale of ["en", "ru"] as const) {
+    for (const locale of ["en", "ru", "es"] as const) {
       expect(Object.keys(LAB_TONIGHT_B[locale]).sort()).toEqual(ALL_PROTOCOLS.map((p) => p.slug).sort())
     }
   })

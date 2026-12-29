@@ -59,11 +59,11 @@ export function tonight(p: ProtocolDates, seed: string, joinedOn: string, day: s
 }
 
 /**
- * The evening line of each protocol's "change" night, in both languages. Every
+ * The evening line of each protocol's "change" night, in every language. Every
  * protocol in src/lib/lab.ts must have one (src/lib/lab-push.test.ts checks).
  * The "as usual" night has one shared line (in index.ts).
  */
-export const LAB_TONIGHT_B: Record<"en" | "ru", Record<string, string>> = {
+export const LAB_TONIGHT_B: Record<"en" | "ru" | "es", Record<string, string>> = {
   en: {
     "phone-night": "Tonight your phone sleeps outside the bedroom.",
     "screens-off": "Tonight: no screens in the last hour before bed.",
@@ -79,5 +79,14 @@ export const LAB_TONIGHT_B: Record<"en" | "ru", Record<string, string>> = {
     "bed-by-23": "Сегодня в постели до 23:00.",
     "evening-walk": "Сегодня 20 минут прогулки вечером.",
     "three-lines": "Сегодня перед сном — три строки о дне.",
+  },
+  // a draft until a native speaker reads it (docs/i18n-es/glossary.md)
+  es: {
+    "phone-night": "Esta noche tu teléfono duerme fuera del dormitorio.",
+    "screens-off": "Esta noche: sin pantallas en la última hora antes de dormir.",
+    "no-late-caffeine": "Hoy: nada de cafeína después de las 14:00.",
+    "bed-by-23": "Esta noche: en la cama antes de las 23:00.",
+    "evening-walk": "Esta noche: camina 20 minutos.",
+    "three-lines": "Esta noche: tres líneas sobre el día antes de dormir.",
   },
 }

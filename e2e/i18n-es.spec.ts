@@ -125,7 +125,7 @@ test.describe("Spanish on (NEXT_PUBLIC_LOCALE_ES=1)", () => {
     const { data } = await admin().auth.admin.listUsers({ perPage: 200 })
     const guest = data.users.filter((u) => u.is_anonymous && new Date(u.created_at) >= since)
     expect(guest.length).toBeGreaterThan(0)
-    expect(guest.at(-1)?.user_metadata?.locale).toBe("es")
+    expect(guest.at(-1)?.user_metadata?.daylab_locale).toBe("es")
   })
 
   test("choosing Spanish in Settings writes it into the account (and back), not on every app open", async ({ page }) => {
@@ -140,15 +140,15 @@ test.describe("Spanish on (NEXT_PUBLIC_LOCALE_ES=1)", () => {
     await page.getByRole("button", { name: "Sign in", exact: true }).last().click()
     await expect(page).toHaveURL(/\/en\/dashboard$/)
     // opening the app doesn't touch the account
-    expect((await tester()).user_metadata?.locale).toBeUndefined()
+    expect((await tester()).user_metadata?.daylab_locale).toBeUndefined()
 
     await page.goto("/en/settings")
     await page.getByRole("radiogroup", { name: "Language" }).getByRole("radio", { name: "Español" }).click()
     await expect(page).toHaveURL(/\/es\/settings/)
-    await expect.poll(async () => (await tester()).user_metadata?.locale).toBe("es")
+    await expect.poll(async () => (await tester()).user_metadata?.daylab_locale).toBe("es")
     await page.getByRole("radiogroup", { name: "Language" }).getByRole("radio", { name: "English" }).click()
     await expect(page).toHaveURL(/\/en\/settings/)
-    await expect.poll(async () => (await tester()).user_metadata?.locale).toBe("en")
+    await expect.poll(async () => (await tester()).user_metadata?.daylab_locale).toBe("en")
   })
 
   test("robots.txt keeps crawlers out of the Spanish app pages", async ({ request }) => {
@@ -157,8 +157,8 @@ test.describe("Spanish on (NEXT_PUBLIC_LOCALE_ES=1)", () => {
   })
 })
 
-// syncLocale writes { locale } with updateUser: Supabase merges user metadata, so the day's start
-// (day_start, set the same way) stays. Checked on the local stack, whatever the flag.
+// The language is written with updateUser({ data: { daylab_locale } }): Supabase merges user
+// metadata, so the day's start (day_start, set the same way) stays. Local stack, whatever the flag.
 test("writing the language into user metadata keeps what's already there", async () => {
   const a = admin()
   const email = `locale-merge-${Date.now()}@daylab.dev`
@@ -169,10 +169,30 @@ test("writing the language into user metadata keeps what's already there", async
     const { url, key } = e2eSupabase()
     const user = createClient(url, key, { auth: { persistSession: false } })
     expect((await user.auth.signInWithPassword({ email, password })).error).toBeNull()
-    expect((await user.auth.updateUser({ data: { locale: "es" } })).error).toBeNull()
+    expect((await user.auth.updateUser({ data: { daylab_locale: "es" } })).error).toBeNull()
     const { data } = await a.auth.admin.getUserById(created.user!.id)
-    expect(data.user?.user_metadata).toMatchObject({ day_start: 4, locale: "es" })
+    expect(data.user?.user_metadata).toMatchObject({ day_start: 4, daylab_locale: "es" })
   } finally {
     await a.auth.admin.deleteUser(created.user!.id)
+  }
+})
+
+// public/sw.js is the same file in every build: a page it has never seen, opened offline, gets
+// "no connection" in Spanish under /es/… and the old English + Russian page everywhere else.
+test("offline: a page never opened gets the old offline page, in Spanish under /es/…", async ({ page, context }) => {
+  await page.goto("/en/lab")
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.reload() // now the service worker answers this tab's navigations
+  try {
+    await context.setOffline(true)
+    await page.goto("/en/templates/journaling")
+    await expect(page.getByRole("heading", { name: "You're offline · Нет сети" })).toBeVisible()
+    await expect(page.locator("html")).not.toHaveAttribute("lang", /./)
+    await page.goto("/es/templates/journaling")
+    await expect(page.getByRole("heading", { name: "Sin conexión" })).toBeVisible()
+    await expect(page.getByText("Abre Daylab una vez con conexión y la próxima vez funcionará sin ella.")).toBeVisible()
+    await expect(page.locator("html")).toHaveAttribute("lang", "es")
+  } finally {
+    await context.setOffline(false)
   }
 })

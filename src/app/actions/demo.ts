@@ -27,7 +27,7 @@ export async function startDemo(source?: DemoSource): Promise<ActionResult> {
   if (await getCurrentUser()) return localeRedirect("/dashboard")
 
   const supabase = await createClient()
-  // the guest's language, for the emails once they save their progress ({{ .Data.locale }})
+  // the guest's language, for the emails once they save their progress ({{ .Data.daylab_locale }})
   const { error } = await supabase.auth.signInAnonymously(guestSignIn(locale))
   if (error) return { ok: false, error: error.status === 429 ? t.demo.rateLimited : t.demo.unavailable }
 

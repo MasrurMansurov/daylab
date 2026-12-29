@@ -35,7 +35,7 @@ export async function startWithHabit(input: z.infer<typeof startSchema>): Promis
   const supabase = await createClient()
   let guest = false
   if (!(await getCurrentUser())) {
-    // the guest's language, for the emails once they save their progress ({{ .Data.locale }})
+    // the guest's language, for the emails once they save their progress ({{ .Data.daylab_locale }})
     const { error } = await supabase.auth.signInAnonymously(guestSignIn(locale))
     if (error) return { ok: false, error: error.status === 429 ? t.demo.rateLimited : t.demo.unavailable }
     guest = true

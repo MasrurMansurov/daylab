@@ -87,6 +87,7 @@ for (const [file, banned] of [
   ["src/i18n/dictionaries/en.ts", BANNED_EN],
   ["src/i18n/dictionaries/ru.ts", BANNED_RU],
   ["src/i18n/dictionaries/es.ts", BANNED_ES],
+  ["supabase/functions/send-reminders/text-es.ts", BANNED_ES],
 ]) {
   const text = readFileSync(join(ROOT, file), "utf8")
   for (const m of text.matchAll(/(["`])((?:\\.|(?!\1)[^\\])*)\1/g)) {

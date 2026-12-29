@@ -63,3 +63,65 @@
 2. **«tu ánimo por la mañana fue mayor»** (rollingClear) — естественно ли «mayor» про настроение, или лучше «más alto» (тогда нужна разная форма для energía/ánimo, а функция lab-copy заморожена).
 3. **«noches como siempre» внутри фразы** («3,2 tras las noches como siempre») — не нужно ли «noches normales» или «noches habituales».
 4. **«chocar los cinco»** — одинаково ли понятно в Испании и Латинской Америке (кнопка «Chocar los cinco con X»).
+
+### Тексты этапа 2б (29 декабря), черновик — целиком на вычитку
+
+Где лежат: письма — supabase/templates/*.html (ветка `if eq $l "es"`) и темы в supabase/config.jsonc; push — supabase/functions/send-reminders/text-es.ts и lab.ts (`LAB_TONIGHT_B.es`); «нет сети» — public/sw.js; демо — supabase/migrations/20261229000000_spanish.sql; письмо недели — src/lib/letter.ts (`LANGUAGE_NOTE.es`).
+
+**Письма** (тема · заголовок · текст · кнопка · примечание; ниже во всех трёх — «Si el botón no se abre, usa este enlace:»):
+
+| Письмо | Тема и заголовок | Текст | Кнопка | Примечание |
+|---|---|---|---|---|
+| подтверждение | Confirma tu correo | Toca el botón para confirmar {почта} e iniciar sesión en Daylab. | Confirmar correo | El enlace funciona una sola vez y en cualquier navegador. Si no creaste una cuenta en Daylab, simplemente borra este mensaje. |
+| новый пароль | Nueva contraseña | Toca el botón para crear una nueva contraseña para {почта}. | Crear nueva contraseña | El enlace funciona una sola vez y en cualquier navegador. Si no lo pediste, no tienes que hacer nada: tu contraseña sigue siendo la misma. |
+| смена адреса (и гость сохраняет прогресс) | Confirma tu nuevo correo | Toca el botón para confirmar {новая почта}. Si estabas guardando tu progreso de la demo, se queda en tu cuenta. | Confirmar correo | El enlace funciona una sola vez y en cualquier navegador. Si no cambiaste nada, simplemente borra este mensaje. |
+
+**Push** (`text-es.ts`; помеченные * переведены с новых текстов docs/release/push-texts.md):
+
+| Ключ | ES |
+|---|---|
+| title* | Hábitos de hoy |
+| one | «X» todavía te espera hoy. |
+| many | Hoy quedan N hábitos: … |
+| testBody | Los recordatorios están activados. Hasta la noche. |
+| riskTitle* | Tu racha de N días te espera |
+| risk* | «X»: N días seguidos. Márcalo hoy y la cuenta sigue. |
+| checkIn* (кнопка в уведомлении) | Marcar: X |
+| done (после отметки из уведомления) | Marcado: X |
+| cue | {подсказка} → es hora de «X». |
+| pactTurnTitle | Hay una marca nueva en tu pacto |
+| pactTurn | {имя} ya marcó «X». Te toca a ti para mantener la racha compartida. |
+| pactBothTitle | Pacto cumplido hoy |
+| pactBoth | {имя} también marcó: la racha compartida crece. |
+| highFiveTitle | {имя} chocó los cinco contigo |
+| highFive | Por tus días marcados. |
+| nudgeTitle | {имя} te anima |
+| nudge | Hoy aún no hay nada marcado. Un paso pequeño cuenta. |
+| comebackTitle* | Ayer sin marcar |
+| comeback* | Marca «X» hoy: así vuelves y la racha empieza de nuevo. |
+| freshTitle | Hoy empieza un año nuevo · Hoy empieza un mes nuevo |
+| fresh | Buen día para retomar «X». Hoy basta con la versión mini. |
+| labTitle* | Noche N de M · experimento |
+| labA | Esta noche es normal: todo como siempre. |
+| labB / phone-night | Esta noche tu teléfono duerme fuera del dormitorio. |
+| labRate* · labRateMood* | Por la mañana, puntúa tu energía / tu ánimo: es el resultado de anoche. |
+| labAlso | Hoy queda 1 hábito. · Hoy quedan N hábitos. |
+| labLastTitle | La última mañana del experimento |
+| labLast* · labLastMood* | Puntúa tu energía / tu ánimo: es la última noche del experimento. Tras esta puntuación se abre tu resultado. |
+
+**Вечерние строки опытов** (`LAB_TONIGHT_B.es`): screens-off — «Esta noche: sin pantallas en la última hora antes de dormir.»; no-late-caffeine — «Hoy: nada de cafeína después de las 14:00.»; bed-by-23 — «Esta noche: en la cama antes de las 23:00.»; evening-walk — «Esta noche: camina 20 minutos.»; three-lines — «Esta noche: tres líneas sobre el día antes de dormir.»
+
+**«Нет сети»** (`sw.js`, для адресов /es/…): заголовок «Sin conexión», текст «Abre Daylab una vez con conexión y la próxima vez funcionará sin ella.»
+
+**Демо гостя** (`seed_demo`): Leer 10 páginas (мини: 1 página; подсказка: «Después de cenar, abro el libro»), Entrenamiento, Caminar 30 minutos, Meditar (мини: 3 respiraciones).
+
+**Письмо недели**: в промпт для es добавлено правило — нейтральный испанский, «tú», без «vosotros», без рода о человеке, без «¡», кавычки «…», время 14:00. Само письмо выключено (в Vercel нет ключа ANTHROPIC_API_KEY); после включения — прочитать носителю два-три настоящих письма.
+
+Вопросы к носителю по 2б:
+
+5. **«Márcalo hoy»** (lo = hábito) и **«Hay una marca nueva en tu pacto»** — не читается ли «marca» как «бренд»; в push оставили «marca» только там, где тесно.
+6. **«es la última noche del experimento»** в утреннем push (`labLast`) — переведено как EN/RU новые; по смыслу ночь уже прошла: не лучше ли «fue la última noche…».
+7. **«Pacto cumplido hoy»** и **«Te toca a ti»** — естественно ли в обоих регионах.
+8. **«dormitorio»** (Испания: habitación, Мексика: recámara) и **«Caminar 30 minutos» / «camina 20 minutos»** (paseo — Испания, caminata — ЛатАм) — выбраны как общие; подтвердить.
+9. **«Confirma tu nuevo correo»** — «correo» здесь адрес; в примечании поэтому «borra este mensaje», а не «este correo».
+10. **«Hasta la noche»** (testBody) — не звучит ли как прощание до ночи у одного региона.

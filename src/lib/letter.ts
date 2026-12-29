@@ -26,9 +26,19 @@ Rules:
 - Paragraph 3: one small, concrete suggestion for next week (an if-then plan, a mini version, protecting a helpful habit), then a one-line sign-off from "${BRAND_NAME}".
 - Write in the language given by "locale" (ru = Russian, en = English), addressing the person informally by first name if one is given.`
 
+/**
+ * Spanish isn't named in LETTER_SYSTEM (it stays as it is, cached, for en and ru): the language and
+ * its rules come with the facts (docs/i18n-es/glossary.md). The letter itself is off until an API
+ * key is set (letterEnabled); a draft until a native speaker reads a few letters.
+ */
+const LANGUAGE_NOTE: Partial<Record<LetterFacts["locale"], string>> = {
+  es: `language: write in Spanish (es) — neutral, understood in Spain and in Latin America; address the person as "tú", never "vosotros"; no gendered adjectives or participles about the person (say what they did, not what they are); no opening "¡"; quotes «…»; times like 14:00.
+`,
+}
+
 export function letterPrompt(f: LetterFacts): string {
   return `locale: ${f.locale}
-name: ${f.name || "(none)"}
+${LANGUAGE_NOTE[f.locale] ?? ""}name: ${f.name || "(none)"}
 facts (JSON):
 ${JSON.stringify(
   {
