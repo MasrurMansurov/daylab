@@ -6,7 +6,7 @@ const p = (n: number, one: string, other: string) => plural("es", n, { one, othe
 
 /**
  * Spanish (stage 2c, docs/i18n-es/plan.md): neutral Spanish for Spain and Latin America, "tú",
- * no gendered words about the person, «…» quotes, times like 14:00, no opening "¡"
+ * no gendered words about the person, «…» quotes, times like 14:00, no inverted exclamation mark
  * (docs/i18n-es/glossary.md). A draft until a native speaker reads it.
  */
 export const es: Dictionary = {
