@@ -50,6 +50,31 @@ dictionary sections, and the experiment pages' titles and descriptions.
      (beaverhabits.com and its wiki, Habitica's site texts, habo.space/sync, loophabits.org),
      including prices.
    Update the table, the entries, the header comment and `updated` (the date the page shows).
+
+   Two edits to make on that day as well, in EN and RU (the founder, 29 Dec 2026; checked in the
+   sources that day):
+   - **Loop, "Sync".** The FAQ ([#689](https://github.com/iSoron/uhabits/discussions/689)) says
+     Android's backup "can be unreliable at times" and that "uninstalling the app will delete all
+     your data, in addition to all the backups stored in the cloud"; "you can export a full backup
+     of your data manually". Replace the last sentence of the field with:
+     - EN: "The FAQ points to Android's own backup, which restores the data on a new phone, but
+       warns that it can be unreliable and is deleted together with the app; a full backup can
+       also be exported by hand[13][15]"
+     - RU: «FAQ советует встроенную резервную копию Android: она восстанавливает данные на новом
+       телефоне, но, как предупреждает FAQ, бывает ненадёжной и удаляется вместе с приложением;
+       полную копию можно сохранить и вручную[13][15]»
+   - **Beaver, "Account" (the iOS app).** Its iOS Privacy
+     ([1.3 "Optional Self-Hosted Sync"](https://beaverhabits.com/privacy/ios)): besides the paid
+     iCloud sync, the app can sync with a self-hosted server you connect and sign in to. Replace
+     the part about the iOS app with:
+     - EN: "the iOS app works without an account; it syncs through iCloud with a paid
+       subscription, or with your own server once you sign in to it[4]"
+     - RU: «приложение для iOS работает без аккаунта; синхронизируется через iCloud по платной
+       подписке или со своим сервером, если войти в него[4]»
+
+     and source note 4 with "The iOS app's privacy page: no account; iCloud sync by subscription
+     or sync with your own server" / «Страница конфиденциальности приложения для iOS: без
+     аккаунта; iCloud по подписке или синхронизация со своим сервером».
    Set the other guides' `updated` to the release day only if their sources were checked again
    that day.
 6. **The founder merges with `--no-ff`** (`git merge --no-ff seo-1`) and pushes.
