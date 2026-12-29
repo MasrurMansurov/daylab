@@ -1,7 +1,12 @@
 # SEO (branch `seo-1`): what changes, how to release, what to check
 
-One exception to the January freeze, between 11 and 15 January 2027, and only after the founder's
-separate "yes". The founder merges and pushes; nobody else touches `main`.
+Released on 29 December 2026 under the founder's rule of that day, which replaces the earlier
+dates (11–15 January) and the separate "yes": every finished part goes out as soon as its checks
+are green — merge into `main`, push, deploy, a check on the live site, a short report. Claude
+merges and pushes. Stop and ask only for a write to the production database, email templates, the
+Spanish flag or secrets; for anything that touches the January experiment (the draw, the rating
+question, reminders, the analysis, lab.ts, lab-day.ts, lab-copy.ts, actions/lab.ts); or when checks
+are red or the live site breaks (then roll back to the previous deployment first).
 
 ## What changes on the site
 
@@ -77,7 +82,7 @@ dictionary sections, and the experiment pages' titles and descriptions.
      аккаунта; iCloud по подписке или синхронизация со своим сервером».
    Set the other guides' `updated` to the release day only if their sources were checked again
    that day.
-6. **The founder merges with `--no-ff`** (`git merge --no-ff seo-1`) and pushes.
+6. **Merge with `--no-ff`** (`git merge --no-ff seo-1`) and push (Claude, under the rule above).
 
 ## After the deploy (read only)
 

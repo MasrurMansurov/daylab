@@ -5,23 +5,29 @@ import type { Article } from "./index"
  * Guide 2 of the plan: open-source habit trackers side by side (the founder, 29 Dec 2026).
  * Alphabetical, Daylab like any other row, no places or scores, written by Daylab's maker.
  *
- * Repositories checked on 28 Dec 2026, 21:11 UTC, with the GitHub API (gh): the default branch's
+ * Checked again on the release day, 29 Dec 2026, 14:19 UTC (docs/release/seo-1.md, item 5): the
+ * same licenses and releases; newer last commits for Beaver and OpenHabitTracker (code and
+ * screenshots, no README change) and Daylab (the release itself); the sites and wikis below say the
+ * same, prices included. Two edits that day: Loop's FAQ on Android's backup (unreliable, deleted
+ * with the app, a full backup by hand) and Beaver's iOS sync with your own server (iOS Privacy 1.3).
+ * First checked on 28 Dec 2026, 21:11 UTC, with the GitHub API (gh): the default branch's
  * last commit (repos/…/commits/<branch>), the latest release (repos/…/releases/latest), the
  * license file (repos/…/license) and the README. Where a README is silent, the official site or
  * wiki (29 Dec 2026): beaverhabits.com (plans; Get Started → /register), its Privacy Policy
- * ("When you create an account"), its iOS Privacy (no account; iCloud sync is a subscription) and
+ * ("When you create an account"), its iOS Privacy (no account; iCloud sync is a subscription; 1.3
+ * self-hosted sync once you sign in to your server) and
  * the Beaver wiki (export); Habitica's site texts in its repository (sign-up); habo.space/sync (the
  * subscription), habo.space/terms 2–2.1 (sync "by creating an account") and Habo's
  * supabase/README.md step 7 (sign up on your own server too); loophabits.org, its privacy page, the
  * FAQ (discussion #689), docs/ and the wiki (no sync between devices anywhere; the FAQ points to
  * Android's backup). Where the cloud keeps Beaver's data: not in the README, the site, its privacy
  * policy, terms, iOS privacy or the wiki. Never "not checked".
- *   beaverhabits   main    2026-12-28  v0.11.2 2026-12-28        BSD-3-Clause
- *   daylab         main    2026-12-27  no GitHub releases         MIT (created 2026-11-23, 1 contributor)
+ *   beaverhabits   main    2026-12-29  v0.11.2 2026-12-28        BSD-3-Clause
+ *   daylab         main    2026-12-29  no GitHub releases         MIT (created 2026-11-23, 1 contributor)
  *   habitica       develop 2026-12-21  v5.55.4 2026-12-21        code GPL-3.0, art CC BY-SA 3.0 / CC BY-NC-SA 3.0
  *   Habo           master  2026-05-06  v4.0.0-foss 2026-10-02    GPL-3.0
  *   uhabits (Loop) dev     2026-10-22  v2.3.2 2026-10-17         GPL-3.0
- *   OpenHabitTracker main  2026-12-28  1.2.8 2026-12-28          GPL-3.0
+ *   OpenHabitTracker main  2026-12-29  1.2.8 2026-12-28          GPL-3.0
  *   mhabit (Table Habit) main 2026-12-23 v1.27.30+219 2026-12-23 Apache-2.0
  */
 export const openTrackers: Article = {
@@ -69,12 +75,12 @@ export const openTrackers: Article = {
             kind: "table",
             head: ["", "License", "Last commit", "Last release"],
             rows: [
-              ["Beaver Habit Tracker", "BSD-3-Clause", "28 Dec 2026 (main)", "v0.11.2, 28 Dec 2026"],
-              [BRAND_NAME, "MIT", "27 Dec 2026 (main)", "no releases on GitHub"],
+              ["Beaver Habit Tracker", "BSD-3-Clause", "29 Dec 2026 (main)", "v0.11.2, 28 Dec 2026"],
+              [BRAND_NAME, "MIT", "29 Dec 2026 (main)", "no releases on GitHub"],
               ["Habitica", "code GPL-3.0; art CC BY-SA 3.0 and CC BY-NC-SA 3.0", "21 Dec 2026 (develop)", "v5.55.4, 21 Dec 2026"],
               ["Habo", "GPL-3.0", "6 May 2026 (master)", "v4.0.0-foss, 2 Oct 2026"],
               ["Loop Habit Tracker", "GPL-3.0", "22 Oct 2026 (dev)", "v2.3.2, 17 Oct 2026"],
-              ["OpenHabitTracker", "GPL-3.0", "28 Dec 2026 (main)", "1.2.8, 28 Dec 2026"],
+              ["OpenHabitTracker", "GPL-3.0", "29 Dec 2026 (main)", "1.2.8, 28 Dec 2026"],
               ["Table Habit", "Apache-2.0", "23 Dec 2026 (main)", "v1.27.30+219, 23 Dec 2026"],
             ],
           },
@@ -89,7 +95,7 @@ export const openTrackers: Article = {
             facts: [
               ["Runs on", "the web, on your own server (Docker); an iOS and iPadOS app on the App Store; a cloud service at beaverhabits.com with a free plan, while unlimited habits come with the paid lifetime license, $9.90[1][2]"],
               ["Data", "in your own install, on your server, in a SQLite database or a JSON file[1]; where the cloud service keeps it isn't stated in the README, on the site, in its privacy policy or in the wiki"],
-              ["Account", "your own install has sign-in, and a setting (TRUSTED_LOCAL_EMAIL) skips it[1]; the cloud service needs one: you sign up for it[2][3]; the iOS app works without an account, and its iCloud sync is a paid subscription[4]"],
+              ["Account", "your own install has sign-in, and a setting (TRUSTED_LOCAL_EMAIL) skips it[1]; the cloud service needs one: you sign up for it[2][3]; the iOS app works without an account; it syncs through iCloud with a paid subscription, or with your own server once you sign in to it[4]"],
               ["Export", "export and import in an open JSON format, the app's own[2][5]; there is also a REST API[1][2]"],
             ],
             fits: "Suits you if you already run a home server and want a web habit tracker you can connect to other tools through its API.",
@@ -141,7 +147,7 @@ export const openTrackers: Article = {
             facts: [
               ["Runs on", "Android: Google Play, F-Droid or an APK from the releases page[13][14]"],
               ["Account", "not required; works offline[13]"],
-              ["Sync", "between devices: not described in the README, on the site, in its privacy policy, in the FAQ or in the docs. The FAQ points to Android's own backup, which restores the data on a new phone[13][15]"],
+              ["Sync", "between devices: not described in the README, on the site, in its privacy policy, in the FAQ or in the docs. The FAQ points to Android's own backup, which restores the data on a new phone, but warns that it can be unreliable and is deleted together with the app; a full backup can also be exported by hand[13][15]"],
               ["Widgets", "yes, on the home screen[13]"],
               ["Export", "CSV and SQLite[13]"],
             ],
@@ -205,7 +211,7 @@ export const openTrackers: Article = {
       "README, license file and releases page.",
       "The official site: plans, the iOS app, export.",
       "The cloud service's privacy policy: accounts.",
-      "The iOS app's privacy page: no account, iCloud sync by subscription.",
+      "The iOS app's privacy page: no account; iCloud sync by subscription or sync with your own server.",
       "The project's wiki: the export format.",
       "README, docs, license file; no releases on GitHub.",
       "README, license file and releases page.",
@@ -240,12 +246,12 @@ export const openTrackers: Article = {
             kind: "table",
             head: ["", "Лицензия", "Последний коммит", "Последний релиз"],
             rows: [
-              ["Beaver Habit Tracker", "BSD-3-Clause", "28 декабря 2026 (main)", "v0.11.2, 28 декабря 2026"],
-              [BRAND_NAME, "MIT", "27 декабря 2026 (main)", "релизов на GitHub нет"],
+              ["Beaver Habit Tracker", "BSD-3-Clause", "29 декабря 2026 (main)", "v0.11.2, 28 декабря 2026"],
+              [BRAND_NAME, "MIT", "29 декабря 2026 (main)", "релизов на GitHub нет"],
               ["Habitica", "код GPL-3.0; графика CC BY-SA 3.0 и CC BY-NC-SA 3.0", "21 декабря 2026 (develop)", "v5.55.4, 21 декабря 2026"],
               ["Habo", "GPL-3.0", "6 мая 2026 (master)", "v4.0.0-foss, 2 октября 2026"],
               ["Loop Habit Tracker", "GPL-3.0", "22 октября 2026 (dev)", "v2.3.2, 17 октября 2026"],
-              ["OpenHabitTracker", "GPL-3.0", "28 декабря 2026 (main)", "1.2.8, 28 декабря 2026"],
+              ["OpenHabitTracker", "GPL-3.0", "29 декабря 2026 (main)", "1.2.8, 28 декабря 2026"],
               ["Table Habit", "Apache-2.0", "23 декабря 2026 (main)", "v1.27.30+219, 23 декабря 2026"],
             ],
           },
@@ -260,7 +266,7 @@ export const openTrackers: Article = {
             facts: [
               ["Где работает", "в браузере, на вашем сервере (Docker); приложение для iOS и iPadOS в App Store; облачный сервис beaverhabits.com с бесплатным тарифом, а неограниченное число привычек входит в платную бессрочную лицензию за $9,90[1][2]"],
               ["Данные", "при своей установке — на вашем сервере, в базе SQLite или в файле JSON[1]; где их хранит облачный сервис, не указано ни в README, ни на сайте, ни в политике конфиденциальности, ни в вики"],
-              ["Аккаунт", "в своей установке есть вход, и его можно отключить настройкой TRUSTED_LOCAL_EMAIL[1]; для облачного сервиса аккаунт нужен, в нём регистрируются[2][3]; приложение для iOS работает без аккаунта, а синхронизация через iCloud — платная подписка[4]"],
+              ["Аккаунт", "в своей установке есть вход, и его можно отключить настройкой TRUSTED_LOCAL_EMAIL[1]; для облачного сервиса аккаунт нужен, в нём регистрируются[2][3]; приложение для iOS работает без аккаунта; синхронизируется через iCloud по платной подписке или со своим сервером, если войти в него[4]"],
               ["Экспорт", "экспорт и импорт в открытом формате JSON — собственном формате приложения[2][5]; есть и REST API[1][2]"],
             ],
             fits: "Подходит, если у вас уже есть домашний сервер и нужен трекер в браузере, который можно связать с другими инструментами через API.",
@@ -312,7 +318,7 @@ export const openTrackers: Article = {
             facts: [
               ["Где работает", "Android: Google Play, F-Droid или APK со страницы релизов[13][14]"],
               ["Аккаунт", "не нужен; работает без интернета[13]"],
-              ["Синхронизация", "между устройствами не описана ни в README, ни на сайте, ни в его политике конфиденциальности, ни в FAQ, ни в документации. FAQ советует встроенную резервную копию Android: она восстанавливает данные на новом телефоне[13][15]"],
+              ["Синхронизация", "между устройствами не описана ни в README, ни на сайте, ни в его политике конфиденциальности, ни в FAQ, ни в документации. FAQ советует встроенную резервную копию Android: она восстанавливает данные на новом телефоне, но, как предупреждает FAQ, бывает ненадёжной и удаляется вместе с приложением; полную копию можно сохранить и вручную[13][15]"],
               ["Виджеты", "есть, на главном экране[13]"],
               ["Экспорт", "CSV и SQLite[13]"],
             ],
@@ -376,7 +382,7 @@ export const openTrackers: Article = {
       "README, файл лицензии и страница релизов.",
       "Официальный сайт: тарифы, приложение для iOS, экспорт.",
       "Политика конфиденциальности облачного сервиса: аккаунты.",
-      "Страница конфиденциальности приложения для iOS: без аккаунта, iCloud по подписке.",
+      "Страница конфиденциальности приложения для iOS: без аккаунта; iCloud по подписке или синхронизация со своим сервером.",
       "Вики проекта: формат экспорта.",
       "README, документация, файл лицензии; релизов на GitHub нет.",
       "README, файл лицензии и страница релизов.",
