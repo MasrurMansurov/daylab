@@ -48,6 +48,8 @@ test("guest → the experiment's page → save progress → (confirm the email) 
 
   await page.goto("/en/lab/phone-night")
   await page.getByRole("button", { name: "Leave the experiment" }).click()
+  // leaving asks first (it deletes the nights and answers)
+  await page.getByRole("dialog").getByRole("button", { name: "Leave and delete" }).click()
   await expect(page.getByRole("button", { name: "Join the experiment" })).toBeVisible()
   await deleteAccount(page)
 })
@@ -91,6 +93,8 @@ test("during an experiment: how many nights are rated, of about 20 — and nothi
     await a.from("daily_moods").delete().eq("user_id", tester.id)
     await page.goto("/en/lab/screens-off")
     await page.getByRole("button", { name: "Leave the experiment" }).click()
+    // leaving asks first (it deletes the nights and answers)
+    await page.getByRole("dialog").getByRole("button", { name: "Leave and delete" }).click()
     await expect(page.getByRole("button", { name: "Join the experiment" })).toBeVisible()
   }
 })

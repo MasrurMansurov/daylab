@@ -46,7 +46,9 @@ export default async function ExperimentsPage() {
 
 async function Body({ t, locale }: { t: T["t"]; locale: Locale }) {
   const e = t.experiments
-  const { today, isGuest, current, past } = await getMyExperiments()
+  const { today, isGuest, current, past, nextFrom } = await getMyExperiments()
+  // 1 February after the last rating: the result is open, but a new season can only start the next day
+  const from = nextFrom ? formatDay(locale, nextFrom, { day: "numeric", month: "long" }) : null
   const pilotOpen = today <= PHONE_NIGHT.joinUntil && !current && !past.some((x) => x.slug === PHONE_NIGHT.slug)
   const [latest, ...older] = past
   // no experiment yet: the choice comes first — the one taking people now, with one button
@@ -95,7 +97,7 @@ async function Body({ t, locale }: { t: T["t"]; locale: Locale }) {
             <Current x={current} today={current.me.day} t={t} locale={locale} />
           </section>
         ) : (
-          <Featured protocol={pilotOpen ? PHONE_NIGHT : ROLLING_PROTOCOLS.find((p) => !past.some((x) => x.slug === p.slug)) ?? ROLLING_PROTOCOLS[0]} isGuest={isGuest} t={t} locale={locale} />
+          <Featured protocol={pilotOpen ? PHONE_NIGHT : ROLLING_PROTOCOLS.find((p) => !past.some((x) => x.slug === p.slug)) ?? ROLLING_PROTOCOLS[0]} isGuest={isGuest} from={from} t={t} locale={locale} />
         )}
 
         <section aria-labelledby="results" className="grid gap-3">
@@ -148,7 +150,7 @@ async function Body({ t, locale }: { t: T["t"]; locale: Locale }) {
                 <Row
                   href={`/lab/${p.slug}`}
                   title={c.title}
-                  meta={`${e.nights(p.seasonDays)} · ${t.lab.outcomeName[p.outcome]}${current ? ` · ${e.afterCurrent}` : ""}`}
+                  meta={`${e.nights(p.seasonDays)} · ${t.lab.outcomeName[p.outcome]}${current ? ` · ${e.afterCurrent}` : from ? ` · ${e.fromDate(from)}` : ""}`}
                 />
               </li>
             )
@@ -159,8 +161,11 @@ async function Body({ t, locale }: { t: T["t"]; locale: Locale }) {
   )
 }
 
-/** The experiment to start now: what it asks, its two kinds of nights and one Join button (or saving a guest's progress). */
-function Featured({ protocol, isGuest, t, locale }: { protocol: AnyProtocol; isGuest: boolean; t: T["t"]; locale: Locale }) {
+/**
+ * The experiment to start now: what it asks, its two kinds of nights and one Join button (or saving
+ * a guest's progress). `from`: a finished run still holds me today, so it says from which day instead.
+ */
+function Featured({ protocol, isGuest, from = null, t, locale }: { protocol: AnyProtocol; isGuest: boolean; from?: string | null; t: T["t"]; locale: Locale }) {
   const c = labCopy(t, protocol)
   const e = t.experiments
   return (
@@ -183,7 +188,7 @@ function Featured({ protocol, isGuest, t, locale }: { protocol: AnyProtocol; isG
               <>
                 <p className="text-sm text-muted-foreground">{typo(locale, t.lab.consent)}</p>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-                  <JoinExperimentButton slug={protocol.slug} />
+                  {from ? <p className="text-sm">{typo(locale, e.startsFrom(from))}</p> : <JoinExperimentButton slug={protocol.slug} />}
                   <Link href={`/lab/${protocol.slug}`} className="group flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
                     {e.howItWorks}
                     <ChevronRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />

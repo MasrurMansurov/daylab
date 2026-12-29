@@ -98,7 +98,7 @@
 | nudgeTitle | {имя} te anima |
 | nudge | Hoy aún no hay nada marcado. Un paso pequeño cuenta. |
 | comebackTitle* | Ayer sin marcar |
-| comeback* | Marca «X» hoy: así vuelves y la racha empieza de nuevo. |
+| comeback* | Marca «X» hoy: así vuelves. |
 | freshTitle | Hoy empieza un año nuevo · Hoy empieza un mes nuevo |
 | fresh | Buen día para retomar «X». Hoy basta con la versión mini. |
 | labTitle* | Noche N de M · experimento |
