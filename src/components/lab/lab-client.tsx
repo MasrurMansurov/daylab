@@ -1,10 +1,11 @@
 "use client"
 
-import { useEffect, useOptimistic, useTransition } from "react"
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react"
 import { toast } from "sonner"
 
 import { decideExperiment, joinExperiment, leaveExperiment, markNight, revealedExperiment } from "@/app/actions/lab"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useI18n } from "@/i18n/client"
 import type { ISODate } from "@/lib/dates"
 import { cn } from "@/lib/utils"
@@ -30,24 +31,54 @@ export function JoinExperimentButton({ slug }: { slug: string }) {
   )
 }
 
+/**
+ * Leaving deletes the run: its night layout (the seed) and the "did it happen?" answers go with
+ * the row (experiment_nights cascades); the morning ratings (daily_moods) stay. So it asks first,
+ * with the focus on staying.
+ */
 export function LeaveExperimentButton({ slug }: { slug: string }) {
   const { t } = useI18n()
+  const [asking, setAsking] = useState(false)
   const [pending, start] = useTransition()
+  const stay = useRef<HTMLButtonElement>(null)
   return (
-    <button
-      type="button"
-      disabled={pending}
-      className="w-fit text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-50"
-      onClick={() =>
-        start(async () => {
-          const res = await leaveExperiment(slug)
-          if (res.ok) toast(res.message ?? t.lab.left)
-          else toast.error(res.error)
-        })
-      }
-    >
-      {t.lab.leave}
-    </button>
+    <>
+      <button
+        type="button"
+        disabled={pending}
+        className="w-fit text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-50"
+        onClick={() => setAsking(true)}
+      >
+        {t.lab.leave}
+      </button>
+      <Dialog open={asking} onOpenChange={setAsking}>
+        <DialogContent initialFocus={stay}>
+          <DialogHeader>
+            <DialogTitle>{t.lab.leaveTitle}</DialogTitle>
+            <DialogDescription>{t.lab.leaveText}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button ref={stay} variant="outline" onClick={() => setAsking(false)}>
+              {t.lab.leaveStay}
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={pending}
+              onClick={() =>
+                start(async () => {
+                  const res = await leaveExperiment(slug)
+                  setAsking(false)
+                  if (res.ok) toast(res.message ?? t.lab.left)
+                  else toast.error(res.error)
+                })
+              }
+            >
+              {t.lab.leaveConfirm}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
 

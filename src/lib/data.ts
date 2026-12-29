@@ -9,7 +9,7 @@ import { cache } from "react"
 import type { Pact, PactProof } from "./pacts"
 import type { PauseReason } from "./pause"
 import { buildChallenges, type Challenge } from "./challenges"
-import { anyProtocol, assignment, labLine, PHONE_NIGHT, type Condition, type LabLine, type Season } from "./lab"
+import { anyProtocol, assignment, labLine, PHONE_NIGHT, revealOpen, type Condition, type LabLine, type Season } from "./lab"
 import { experimentDay, labDate, morningOpen, morningTime, seasonRunning } from "./lab-day"
 import { parseBoard, timing, type OpenBoard, type OpenLine } from "./open-challenge"
 import { periodRange, type SharePeriod, type ShareHabit } from "./share"
@@ -1014,9 +1014,16 @@ export type MyExperiment = { slug: string; me: LabMe; holdsUntil: ISODate }
  * start or waiting for its last morning) and the finished ones, newest first. A guest has
  * none (guests can't join; they see what's on offer).
  */
-export async function getMyExperiments(): Promise<{ today: ISODate; isGuest: boolean; current: MyExperiment | null; past: MyExperiment[] }> {
+export async function getMyExperiments(): Promise<{
+  today: ISODate
+  isGuest: boolean
+  current: MyExperiment | null
+  past: MyExperiment[]
+  /** when a run whose result is already open still holds me: the first day another one can start */
+  nextFrom: ISODate | null
+}> {
   const user = await requireUser()
-  if (user.isGuest) return { today: (await getToday()).today, isGuest: true, current: null, past: [] }
+  if (user.isGuest) return { today: (await getToday()).today, isGuest: true, current: null, past: [], nextFrom: null }
   const [clockToday, supabase] = await Promise.all([getToday(), createClient()])
   const { today } = clockToday
   const clock = labClock(clockToday)
@@ -1029,8 +1036,18 @@ export async function getMyExperiments(): Promise<{ today: ISODate; isGuest: boo
   const known = (rows ?? []).filter((e) => anyProtocol(e.protocol))
   const all = await Promise.all(known.map(async (e) => ({ slug: e.protocol, me: await loadMe(supabase, user.id, e, clock), holdsUntil: holdsUntil(e) })))
   // by the run's own date: until 05:00 on the day after the last morning it still holds me
-  const current = all.find((x) => x.holdsUntil >= x.me.day) ?? null
-  return { today, isGuest: false, current, past: all.filter((x) => x !== current && x.holdsUntil < x.me.day) }
+  const holding = all.find((x) => x.holdsUntil >= x.me.day) ?? null
+  // its result is open (the last morning is rated, e.g. on 1 February): it goes with the results,
+  // though it holds me until that day is over — the database starts the next season the day after
+  const revealed = holding && revealOpen(holding.me.season, holding.me.ratings, holding.me.day) ? holding : null
+  const current = revealed ? null : holding
+  return {
+    today,
+    isGuest: false,
+    current,
+    past: all.filter((x) => x === revealed || (x !== holding && x.holdsUntil < x.me.day)),
+    nextFrom: revealed ? addDays(revealed.holdsUntil, 1) : null,
+  }
 }
 
 /**

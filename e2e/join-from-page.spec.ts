@@ -44,6 +44,8 @@ for (const { name, path, join, leave } of [
     await page.getByRole("main").getByRole("button", { name: join, exact: true }).click()
     await expect(page.getByRole("main").getByRole("button", { name: leave })).toBeVisible()
     await page.getByRole("main").getByRole("button", { name: leave }).click()
+    // leaving an experiment asks first (it deletes the nights and answers); a challenge doesn't
+    if (name === "experiment") await page.getByRole("dialog").getByRole("button", { name: "Leave and delete" }).click()
     await expect(page.getByRole("main").getByRole("button", { name: join, exact: true })).toBeVisible()
     await deleteAccount(page)
   })

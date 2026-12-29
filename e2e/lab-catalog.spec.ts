@@ -53,6 +53,8 @@ test("a rolling experiment starts tonight; meanwhile the January one says: one a
   } finally {
     await page.goto("/en/lab/three-lines")
     await page.getByRole("button", { name: "Leave the experiment" }).click()
+    // leaving asks first (it deletes the nights and answers)
+    await page.getByRole("dialog").getByRole("button", { name: "Leave and delete" }).click()
     await expect(page.getByRole("button", { name: "Join the experiment" })).toBeVisible()
   }
 })

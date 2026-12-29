@@ -24,7 +24,7 @@ lead the evening push; pacts now live in Profile → Friends.
 | `riskTitle(n)` | Серия N дней под угрозой | Серия N дней ждёт отметки | Your N-day streak is waiting | Tu racha de N días te espera |
 | `risk(name, n)` | «…» — N дней подряд. Одна отметка сегодня — и серия продолжится. | «…»: N дней подряд. Одна отметка сегодня — и счёт идёт дальше. | “…”: N days in a row. One check-in today and the count goes on. | «…»: N días seguidos. Márcalo hoy y la cuenta sigue. |
 | `comebackTitle` | Отличный день, чтобы вернуться | Вчера пропуск | Missed yesterday | Ayer sin marcar |
-| `comeback(name)` | Вчера был пропуск — отметьте «…» сегодня, и это засчитается как возвращение. | Отметьте «…» сегодня: это возвращение, и серия начнётся заново. | Check in “…” today: it's a comeback, and the streak starts again. | Marca «…» hoy: así vuelves y la racha empieza de nuevo. |
+| `comeback(name)` | Вчера был пропуск — отметьте «…» сегодня, и это засчитается как возвращение. | Отметьте «…» сегодня: это возвращение. | Check in “…” today: it's a comeback. | Marca «…» hoy: así vuelves. |
 | `labTitle(n, total)` | Ночь N из M | Ночь N из M · опыт | Night N of M · experiment | Noche N de M · experimento |
 | `labRate` | И оцените энергию за сегодня — это результат прошлой ночи. | И оцените энергию за сегодня: это результат прошлой ночи. | Rate today's energy too: it's last night's result. | Puntúa también tu energía de hoy: es el resultado de anoche. |
 | `labRateMood` | И оцените настроение за сегодня — это результат прошлой ночи. | И оцените настроение за сегодня: это результат прошлой ночи. | Rate today's mood too: it's last night's result. | Puntúa también tu ánimo de hoy: es el resultado de anoche. |
@@ -43,15 +43,15 @@ lead the evening push; pacts now live in Profile → Friends.
 | `labTitle`, `labRate…` | the evening push of a participant, every night of their season; `labRate…` is added when today's rating (the result of last night) is still missing |
 | `labLast…` | the day after the last night (1 February for the pilot), at the reminder time, if that day isn't rated |
 
-Two things don't match, both open (the founder's decision; the function stays as it is until then):
+Two things didn't match (30 December); the founder decided both:
 
-1. **`comeback`: "the streak starts again" is false after a freeze.** Two misses a month are frozen
+1. **`comeback`: "the streak starts again" was false after a freeze** — fixed in the texts above (the founder took the text true in both cases). Two misses a month are frozen
    automatically, so the streak is kept, and the app says so ("missed yesterday, streak kept"). With
    a kept streak of 1–2 days the push still says the streak starts again. With 3+ the `risk` text
    goes instead, which is right. A text true in both cases: RU «Отметьте «…» сегодня: это
    возвращение.» · EN "Check in “…” today: it's a comeback." · ES «Marca «…» hoy: así vuelves.» —
    or two texts, picked by `streak > 0` (a change in the function).
-2. **A reminder time before 05:00.** The function takes the night and "today's rating" by the
+2. **A reminder time before 05:00** — to be fixed together with the function's deploy after 1 February (the founder). The function takes the night and "today's rating" by the
    ordinary date; the app's experiment screens stay in last night until 05:00 (lib/lab-day.ts), and
    the morning can't be rated before then. With a reminder at, say, 00:30, the push names the coming
    night's number and condition and asks to rate a morning that can't be rated yet (on 1 February
@@ -76,7 +76,7 @@ riskTitle: (n: number) => `Your ${n}-day streak is waiting`,
 risk: (name: string, n: number) => `“${name}”: ${n} days in a row. One check-in today and the count goes on.`,
 checkIn: (name: string) => `Check in: ${name}`,
 comebackTitle: "Missed yesterday",
-comeback: (name: string) => `Check in “${name}” today: it's a comeback, and the streak starts again.`,
+comeback: (name: string) => `Check in “${name}” today: it's a comeback.`,
 labTitle: (n: number, total: number) => `Night ${n} of ${total} · experiment`,
 labRate: "Rate today's energy too: it's last night's result.",
 labRateMood: "Rate today's mood too: it's last night's result.",
@@ -89,7 +89,7 @@ riskTitle: (n: number) => `Серия ${n} ${ruPlural(n, "день", "дня", "
 risk: (name: string, n: number) => `«${name}»: ${n} ${ruPlural(n, "день", "дня", "дней")} подряд. Одна отметка сегодня — и счёт идёт дальше.`,
 checkIn: (name: string) => `Отметить: ${name}`,
 comebackTitle: "Вчера пропуск",
-comeback: (name: string) => `Отметьте «${name}» сегодня: это возвращение, и серия начнётся заново.`,
+comeback: (name: string) => `Отметьте «${name}» сегодня: это возвращение.`,
 labTitle: (n: number, total: number) => `Ночь ${n} из ${total} · опыт`,
 labRate: "И оцените энергию за сегодня: это результат прошлой ночи.",
 labRateMood: "И оцените настроение за сегодня: это результат прошлой ночи.",
